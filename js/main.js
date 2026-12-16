@@ -86,18 +86,26 @@ for (const [title, fields] of FIELDS) {
   $('panel').append(sec);
 }
 
-// Presets: 16/32/48 Seiten = 4/8/12 A4-Blätter (je 4 A5-Seiten)
-const presets = Object.assign(document.createElement('div'), { className: 'presets' });
-for (const n of [4, 8, 12]) {
-  const btn = Object.assign(document.createElement('button'), { type: 'button', textContent: `${4 * n} S.`, title: `${n} A4-Blatt` });
-  btn.addEventListener('click', () => {
-    set.sheets = n;
-    $('panel').querySelector('[name=sheets]').value = n;
-    draw();
-  });
-  presets.append(btn);
+// Preset-Buttons unter dem Feld `after`; setzen alle `keys` auf den Wert.
+function presets(after, keys, values, text) {
+  const row = Object.assign(document.createElement('div'), { className: 'presets' });
+  for (const v of values) {
+    const btn = Object.assign(document.createElement('button'), { type: 'button', textContent: text(v) });
+    btn.addEventListener('click', () => {
+      for (const k of keys) {
+        set[k] = v;
+        $('panel').querySelector(`[name=${k}]`).value = v;
+      }
+      draw();
+    });
+    row.append(btn);
+  }
+  $('panel').querySelector(`[name=${after}]`).closest('section').append(row);
 }
-$('panel').querySelector('[name=sheets]').closest('section').append(presets);
+
+// 16/32/48 Seiten = 4/8/12 A4-Blätter (je 4 A5-Seiten)
+presets('sheets', ['sheets'], [4, 8, 12], (n) => `${4 * n} S.`);
+presets('mo', ['mt', 'mb', 'mi', 'mo'], [0, 5, 10], (mm) => `${mm} mm`);
 
 for (const l of LAYOUTS) {
   const btn = Object.assign(document.createElement('button'), { type: 'button', textContent: l.label });
