@@ -1,5 +1,6 @@
 import { render as renderA5 } from './a5.js';
 import { INFO } from './info.js';
+import { initZoom } from './zoom.js';
 
 // `render: null` = Platzhalter, noch ohne Implementierung.
 const LAYOUTS = [
@@ -51,14 +52,17 @@ try { Object.assign(set, JSON.parse(localStorage.getItem('jt-settings'))); } cat
 let layout = LAYOUTS[0];
 
 const $ = (id) => document.getElementById(id);
+const zoom = initZoom($('stage'), $('zoom'));
 
 function draw() {
   try { localStorage.setItem('jt-settings', JSON.stringify(set)); } catch {}
   $('panel').hidden = !!layout.info;
   $('print').hidden = !!layout.info;
+  $('zoom').hidden = !layout.render;
   $('stage').innerHTML = layout.info ? INFO : layout.render
     ? layout.render(set).map((s) => `<figure><figcaption>${s.title}</figcaption>${s.svg}</figure>`).join('')
     : `<p class="placeholder">${layout.label}: noch nicht implementiert</p>`;
+  zoom.apply();
   $('info').textContent = layout.render ? `${4 * set.sheets} Seiten` : '';
 }
 

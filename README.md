@@ -29,5 +29,6 @@ js/page.js     Muster + Seitenzahl einer Seite (wiederverwendbar)
 js/a5.js       A5-Heft auf A4: Seitenfolge/Aufteilung
 js/main.js     Panel, Presets, Rendering
 js/info.js     Inhalt des Info-Reiters
+js/zoom.js     Zoom der Vorschau (Fit-Presets, Strg+Mausrad)
 legacy/        alter Stand, nur als Referenz (v. a. A6-Logik)
 ```
