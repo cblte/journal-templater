@@ -1,0 +1,105 @@
+import { render as renderA5 } from './a5.js';
+
+// `render: null` = Platzhalter, noch ohne Implementierung.
+const LAYOUTS = [
+  { id: 'a5', label: 'DIN A5 Notebook auf A4', render: renderA5 },
+  { id: 'a6', label: 'DIN A6 Notebook auf A4', render: null },
+];
+
+const DEFAULTS = {
+  sheets: 5, type: 'dots', gap: 5, color: '#dcdcdc', width: 0.2,
+  mt: 10, mb: 10, mi: 10, mo: 10,
+  numH: 'outer', numV: 'bottom', numRot: 0, numOff: 6, numSize: 3.5,
+  flip: 'short',
+};
+
+// [Gruppe, [[key, Label, Typ, Optionen]]] – Reihenfolge = Reihenfolge im Panel
+const SEL = (o) => ({ opts: o });
+const FIELDS = [
+  ['Heft', [['sheets', 'A4-Blätter', 'number', { min: 1, max: 40, step: 1 }]]],
+  ['Muster', [
+    ['type', 'Muster', 'select', SEL({ lines: 'Linien', grid: 'Kariert', dots: 'Punkte', blank: 'Blanko' })],
+    ['gap', 'Abstand (mm)', 'number', { min: 2, step: 0.5 }],
+    ['color', 'Farbe', 'color'],
+    ['width', 'Strichstärke (mm)', 'number', { min: 0.05, step: 0.05 }],
+  ]],
+  ['Ränder (mm)', [
+    ['mt', 'Oben', 'number', { min: 0 }], ['mb', 'Unten', 'number', { min: 0 }],
+    ['mi', 'Innen (Falz)', 'number', { min: 0 }], ['mo', 'Außen', 'number', { min: 0 }],
+  ]],
+  ['Seitenzahl', [
+    ['numH', 'Horizontal', 'select', SEL({ outer: 'Außen', center: 'Mitte', inner: 'Innen', none: 'Keine' })],
+    ['numV', 'Vertikal', 'select', SEL({ top: 'Oben', bottom: 'Unten' })],
+    ['numRot', 'Drehung', 'select', SEL({ 0: '0°', 90: '90°', 270: '270°' })],
+    ['numOff', 'Abstand zum Rand (mm)', 'number', { min: 0 }],
+    ['numSize', 'Größe (mm)', 'number', { min: 1, step: 0.5 }],
+  ]],
+  ['Duplex', [['flip', 'Wenden über', 'select', SEL({ short: 'Kurze Kante', long: 'Lange Kante' })]]],
+];
+
+let set = { ...DEFAULTS };
+try { Object.assign(set, JSON.parse(localStorage.getItem('jt-settings'))); } catch {}
+let layout = LAYOUTS[0];
+
+const $ = (id) => document.getElementById(id);
+
+function draw() {
+  try { localStorage.setItem('jt-settings', JSON.stringify(set)); } catch {}
+  $('stage').innerHTML = layout.render
+    ? layout.render(set).map((s) => `<figure><figcaption>${s.title}</figcaption>${s.svg}</figure>`).join('')
+    : `<p class="placeholder">${layout.label}: noch nicht implementiert</p>`;
+  $('info').textContent = layout.render ? `${4 * set.sheets} Seiten` : '';
+}
+
+function field([key, label, type, o = {}]) {
+  const el = document.createElement(type === 'select' ? 'select' : 'input');
+  if (type === 'select') {
+    el.innerHTML = Object.entries(o.opts).map(([v, t]) => `<option value="${v}">${t}</option>`).join('');
+  } else {
+    el.type = type;
+    Object.assign(el, o);
+  }
+  el.name = key;
+  el.value = set[key];
+  el.addEventListener('input', () => {
+    const v = type === 'number' ? el.valueAsNumber : type === 'select' && !isNaN(el.value) ? +el.value : el.value;
+    if (v === v) { set[key] = v; draw(); }
+  });
+  const wrap = document.createElement('label');
+  wrap.append(label, el);
+  return wrap;
+}
+
+$('panel').append(Object.assign(document.createElement('p'), { id: 'info' }));
+for (const [title, fields] of FIELDS) {
+  const sec = document.createElement('section');
+  sec.append(Object.assign(document.createElement('h2'), { textContent: title }), ...fields.map(field));
+  $('panel').append(sec);
+}
+
+// Presets: Anzahl A4-Blätter (je 4 A5-Seiten); 2 Blätter = 8 Seiten zum Testen
+const presets = Object.assign(document.createElement('div'), { className: 'presets' });
+for (const n of [1, 2, 5, 10]) {
+  const btn = Object.assign(document.createElement('button'), { type: 'button', textContent: `${4 * n} S.`, title: `${n} A4-Blatt` });
+  btn.addEventListener('click', () => {
+    set.sheets = n;
+    $('panel').querySelector('[name=sheets]').value = n;
+    draw();
+  });
+  presets.append(btn);
+}
+$('panel').querySelector('[name=sheets]').closest('section').append(presets);
+
+for (const l of LAYOUTS) {
+  const btn = Object.assign(document.createElement('button'), { type: 'button', textContent: l.label });
+  btn.addEventListener('click', () => {
+    layout = l;
+    for (const b of $('layouts').children) b.setAttribute('aria-current', String(b === btn));
+    draw();
+  });
+  $('layouts').append(btn);
+}
+$('layouts').firstChild.setAttribute('aria-current', 'true');
+$('print').addEventListener('click', () => window.print());
+
+draw();

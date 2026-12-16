@@ -1,0 +1,103 @@
+:root {
+  --bg: #f4f4f2;
+  --fg: #1d1d1b;
+  --muted: #8a8a85;
+  --line: #d9d9d4;
+  --accent: #2b5fd9;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+  color: var(--fg);
+  font: 15px/1.4 system-ui, sans-serif;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  padding: 0 16px;
+  height: 48px;
+  background: #fff;
+  border-bottom: 1px solid var(--line);
+}
+
+.brand { font-weight: 600; }
+
+.layouts { display: flex; gap: 4px; height: 100%; }
+
+.layouts button {
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: none;
+  padding: 0 14px;
+  font: inherit;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.layouts button[aria-current="true"] {
+  color: var(--fg);
+  border-bottom-color: var(--accent);
+}
+
+.stage {
+  flex: 1;
+  display: grid;
+  place-items: center;
+}
+
+.placeholder { color: var(--muted); }
+
+.topbar button#print {
+  margin-left: auto;
+  border: 0;
+  border-radius: 6px;
+  padding: 6px 14px;
+  background: var(--accent);
+  color: #fff;
+  font: inherit;
+  cursor: pointer;
+}
+
+.body { flex: 1; display: flex; min-height: 0; }
+
+.panel {
+  width: 240px;
+  flex: none;
+  padding: 16px;
+  overflow-y: auto;
+  background: #fff;
+  border-right: 1px solid var(--line);
+}
+
+.panel h2 { margin: 18px 0 6px; font-size: 12px; text-transform: uppercase; color: var(--muted); }
+.panel #info { margin: 0; color: var(--muted); }
+.panel label { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin: 4px 0; }
+.panel input, .panel select { width: 90px; font: inherit; }
+.panel input[type="color"] { padding: 0; }
+
+.stage { flex: 1; padding: 24px; overflow-y: auto; display: block; }
+.stage figure { margin: 0 auto 24px; max-width: 760px; }
+.stage figcaption { margin-bottom: 4px; font-size: 12px; color: var(--muted); }
+.stage svg { display: block; width: 100%; height: auto; background: #fff; box-shadow: 0 1px 6px #0003; }
+.placeholder { text-align: center; }
+
+@page { size: A4 landscape; margin: 0; }
+
+@media print {
+  .topbar, .panel, figcaption { display: none; }
+  body, .body, .stage { display: block; padding: 0; background: none; overflow: visible; }
+  .stage figure { max-width: none; margin: 0; break-after: page; }
+  .stage figure:last-child { break-after: auto; }
+  .stage svg { width: 297mm; height: 210mm; box-shadow: none; }
+}
+
+.presets { display: flex; gap: 4px; margin-top: 6px; }
+.presets button { flex: 1; padding: 4px 0; font: inherit; border: 1px solid var(--line); border-radius: 4px; background: #fff; cursor: pointer; }

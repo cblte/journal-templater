@@ -1,0 +1,31 @@
+# Journal Templater
+
+Kleine Web-App (HTML/CSS/JS, kein Build) zum Drucken von Notizbuch-Vorlagen auf A4.
+
+Layouts (Topbar):
+- **DIN A5 Notebook auf A4** – A4 quer, mittig gefaltet, Blätter ineinandergelegt. Seitenfolge für Duplex stimmt (kurze oder lange Kante).
+- **DIN A6 Notebook auf A4** – noch nicht implementiert.
+
+Einstellbar: Blattzahl (Presets 4/8/20/40 Seiten), Muster (Linien, Kariert, Punkte, Blanko), Abstand, Farbe (Standard #dcdcdc), Strichstärke (0,2 mm), Ränder, Seitenzahl (Position, 90°-Drehung), Duplex-Kante.
+
+## Starten
+
+```bash
+python3 -m http.server 9000
+# http://localhost:9000
+```
+
+## Druck
+
+A4 quer, Skalierung 100 %, Ränder keine, Hintergrundgrafiken an, Duplex über die kurze Kante.
+
+## Aufbau
+
+```text
+index.html     Grundgerüst
+css/app.css    Oberfläche + Druck-CSS
+js/page.js     Muster + Seitenzahl einer Seite (wiederverwendbar)
+js/a5.js       A5-Heft auf A4: Seitenfolge/Aufteilung
+js/main.js     Panel, Presets, Rendering
+legacy/        alter Stand, nur als Referenz (v. a. A6-Logik)
+```
