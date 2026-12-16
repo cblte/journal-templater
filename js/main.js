@@ -11,7 +11,7 @@ const LAYOUTS = [
 const DEFAULTS = {
   sheets: 5, type: 'dots', gap: 5, color: '#dcdcdc', width: 0.2,
   mt: 10, mb: 10, mi: 10, mo: 10,
-  numH: 'outer', numV: 'bottom', numRot: 0, numOff: 6, numX: 0, numSize: 3.5,
+  numH: 'right', numV: 'top', headRows: 2, numRot: 0, numOff: 6, numX: 0, numSize: 3.5,
   flip: 'short', foldMarks: true, guides: false,
 };
 
@@ -30,10 +30,11 @@ const FIELDS = [
     ['mi', 'Innen (Falz)', 'number', { min: 0 }], ['mo', 'Außen', 'number', { min: 0 }],
   ]],
   ['Seitenzahl', [
-    ['numH', 'Horizontal', 'select', SEL({ outer: 'Außen', center: 'Mitte', inner: 'Innen', none: 'Keine' })],
+    ['headRows', 'Kopfzone (Zeilen)', 'number', { min: 0, step: 1 }],
+    ['numH', 'Horizontal', 'select', SEL({ outer: 'Außen', inner: 'Innen', center: 'Mitte', left: 'Links', right: 'Rechts', none: 'Keine' })],
     ['numV', 'Vertikal', 'select', SEL({ top: 'Oben', bottom: 'Unten' })],
     ['numRot', 'Drehung', 'select', SEL({ 0: '0°', 90: '90°', 270: '270°' })],
-    ['numX', 'Versatz nach außen (mm)', 'number', { step: 0.5 }],
+    ['numX', 'Versatz zum Rand (mm)', 'number', { step: 0.5 }],
     ['numOff', 'Abstand zum Rand (mm)', 'number', { min: 0 }],
     ['numSize', 'Größe (mm)', 'number', { min: 1, step: 0.5 }],
   ]],
