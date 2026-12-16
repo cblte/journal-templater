@@ -81,9 +81,9 @@ for (const [title, fields] of FIELDS) {
   $('panel').append(sec);
 }
 
-// Presets: Anzahl A4-Blätter (je 4 A5-Seiten); 2 Blätter = 8 Seiten zum Testen
+// Presets: 16/32/48 Seiten = 4/8/12 A4-Blätter (je 4 A5-Seiten)
 const presets = Object.assign(document.createElement('div'), { className: 'presets' });
-for (const n of [1, 2, 5, 10]) {
+for (const n of [4, 8, 12]) {
   const btn = Object.assign(document.createElement('button'), { type: 'button', textContent: `${4 * n} S.`, title: `${n} A4-Blatt` });
   btn.addEventListener('click', () => {
     set.sheets = n;

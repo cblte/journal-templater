@@ -26,7 +26,7 @@ export const INFO = `
     <li>Layout oben wählen, Muster, Abstand und Ränder einstellen.</li>
     <li>Im Druckdialog: <b>A4 quer</b>, Skalierung <b>100 %</b>, Ränder <b>keine</b>, Hintergrundgrafiken <b>an</b>.</li>
     <li>Beidseitig drucken, <b>Wenden über die kurze Kante</b>. Bei „Lange Kante“ im Panel umstellen.</li>
-    <li>Zum Testen reichen 2 Blätter (8 Seiten).</li>
+    <li>Zum Testen genügt 1 A4-Blatt (4 Seiten).</li>
   </ol>
 
   <h2>A5-Heft falten und binden</h2>
