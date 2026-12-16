@@ -51,6 +51,7 @@ export function page({ id, label, side, ox = 0, oy = 0, w, h }, set) {
   // Kopfzone: die obersten headRows Rasterzeilen bleiben frei (Platz für die Seitenzahl)
   const rows = Math.min(set.headRows || 0, g.ny);
   const header = rows * set.gap;
+  const o = set.type === 'dots' ? set.width : set.width / 2;
   // Seitenzahl orientiert sich an den Rastergrenzen, nicht am Rand
   const s = { ...set, mo_l: g.gx - ox, mo_r: ox + w - (g.gx + g.nx * set.gap) };
   // Hilfslinien (class "guides") erscheinen nur in der Vorschau, nie im Druck
@@ -60,7 +61,8 @@ export function page({ id, label, side, ox = 0, oy = 0, w, h }, set) {
       `<rect x="${f(area.x)}" y="${f(area.y)}" width="${f(area.w)}" height="${f(area.h)}"/></g>`
     : '';
   const head = header
-    ? `<rect x="${f(g.gx)}" y="${f(g.gy)}" width="${f(g.nx * set.gap)}" height="${f(header)}" fill="${set.headColor}"/>`
+    // um o erweitert, damit Punkte/Linien auf den Rasterkanten nicht über die Fläche hinausragen
+    ? `<rect x="${f(g.gx - o)}" y="${f(g.gy - o)}" width="${f(g.nx * set.gap + 2 * o)}" height="${f(header + 2 * o)}" fill="${set.headColor}"/>`
     : '';
   return head + pattern(id, set, g, rows) + number(label, side, s, { x: ox, y: oy, w, h }, g.gy - oy, header) + guides;
 }
