@@ -101,3 +101,13 @@ body {
 
 .presets { display: flex; gap: 4px; margin-top: 6px; }
 .presets button { flex: 1; padding: 4px 0; font: inherit; border: 1px solid var(--line); border-radius: 4px; background: #fff; cursor: pointer; }
+
+.layouts button:last-child { margin-left: 16px; }
+
+.info { max-width: 760px; margin: 0 auto; }
+.info h1 { margin: 0 0 8px; }
+.info h2 { margin: 24px 0 6px; font-size: 16px; }
+.swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+.swatch { display: flex; flex-direction: column; gap: 2px; padding: 8px; text-align: left; font: inherit; font-size: 13px; background: #fff; border: 1px solid var(--line); border-radius: 6px; cursor: pointer; }
+.swatch span { height: 48px; margin-bottom: 4px; border-radius: 4px; }
+.swatch code { color: var(--muted); }

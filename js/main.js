@@ -1,9 +1,11 @@
 import { render as renderA5 } from './a5.js';
+import { INFO } from './info.js';
 
 // `render: null` = Platzhalter, noch ohne Implementierung.
 const LAYOUTS = [
   { id: 'a5', label: 'DIN A5 Notebook auf A4', render: renderA5 },
   { id: 'a6', label: 'DIN A6 Notebook auf A4', render: null },
+  { id: 'info', label: 'Info', info: true },
 ];
 
 const DEFAULTS = {
@@ -45,7 +47,9 @@ const $ = (id) => document.getElementById(id);
 
 function draw() {
   try { localStorage.setItem('jt-settings', JSON.stringify(set)); } catch {}
-  $('stage').innerHTML = layout.render
+  $('panel').hidden = !!layout.info;
+  $('print').hidden = !!layout.info;
+  $('stage').innerHTML = layout.info ? INFO : layout.render
     ? layout.render(set).map((s) => `<figure><figcaption>${s.title}</figcaption>${s.svg}</figure>`).join('')
     : `<p class="placeholder">${layout.label}: noch nicht implementiert</p>`;
   $('info').textContent = layout.render ? `${4 * set.sheets} Seiten` : '';
@@ -100,6 +104,10 @@ for (const l of LAYOUTS) {
   $('layouts').append(btn);
 }
 $('layouts').firstChild.setAttribute('aria-current', 'true');
+$('stage').addEventListener('click', (e) => {
+  const hex = e.target.closest('[data-hex]')?.dataset.hex;
+  if (hex) navigator.clipboard?.writeText(hex);
+});
 $('print').addEventListener('click', () => window.print());
 
 draw();
