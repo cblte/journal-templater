@@ -42,5 +42,11 @@ export function page({ id, label, side, ox = 0, oy = 0, w, h }, set) {
   const box = { x: ox, y: oy, w, h };
   const area = { x: ox + ml, y: oy + set.mt, w: w - ml - mr, h: h - set.mt - set.mb };
   const s = { ...set, mo_l: ml, mo_r: mr };
-  return pattern(id, set, area) + number(label, side, s, box);
+  // Hilfslinien (class "guides") erscheinen nur in der Vorschau, nie im Druck
+  const guides = set.guides
+    ? `<g class="guides" fill="none" stroke="#2b5fd9" stroke-width="0.2" stroke-dasharray="1 1">` +
+      `<rect x="${ox}" y="${oy}" width="${w}" height="${h}"/>` +
+      `<rect x="${f(area.x)}" y="${f(area.y)}" width="${f(area.w)}" height="${f(area.h)}"/></g>`
+    : '';
+  return pattern(id, set, area) + number(label, side, s, box) + guides;
 }

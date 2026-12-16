@@ -92,7 +92,7 @@ body {
 @page { size: A4 landscape; margin: 0; }
 
 @media print {
-  .topbar, .panel, figcaption { display: none; }
+  .topbar, .panel, figcaption, .guides { display: none; }
   body, .body, .stage { display: block; padding: 0; background: none; overflow: visible; }
   .stage figure { max-width: none; margin: 0; break-after: page; }
   .stage figure:last-child { break-after: auto; }
@@ -111,3 +111,4 @@ body {
 .swatch { display: flex; flex-direction: column; gap: 2px; padding: 8px; text-align: left; font: inherit; font-size: 13px; background: #fff; border: 1px solid var(--line); border-radius: 6px; cursor: pointer; }
 .swatch span { height: 48px; margin-bottom: 4px; border-radius: 4px; }
 .swatch code { color: var(--muted); }
+.panel input[type="checkbox"] { width: auto; }

@@ -7,7 +7,7 @@ Layouts (Topbar):
 - **DIN A6 Notebook auf A4** – noch nicht implementiert.
 - **Info** – Hinweise, Druck- und Bindeanleitung, Farben nach Monat für Cover.
 
-Einstellbar: Blattzahl (Presets 16/32/48 Seiten), Muster (Linien, Kariert, Punkte, Blanko), Abstand, Farbe (Standard #dcdcdc), Strichstärke (0,2 mm), Ränder, Seitenzahl (Position, 90°-Drehung), Duplex-Kante.
+Einstellbar: Falzmarken, Hilfslinien (nur Vorschau), Blattzahl (Presets 16/32/48 Seiten), Muster (Linien, Kariert, Punkte, Blanko), Abstand, Farbe (Standard #dcdcdc), Strichstärke (0,2 mm), Ränder, Seitenzahl (Position, 90°-Drehung), Duplex-Kante.
 
 ## Starten
 

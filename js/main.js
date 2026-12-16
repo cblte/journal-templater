@@ -12,7 +12,7 @@ const DEFAULTS = {
   sheets: 5, type: 'dots', gap: 5, color: '#dcdcdc', width: 0.2,
   mt: 10, mb: 10, mi: 10, mo: 10,
   numH: 'outer', numV: 'bottom', numRot: 0, numOff: 6, numX: 0, numSize: 3.5,
-  flip: 'short',
+  flip: 'short', foldMarks: true, guides: false,
 };
 
 // [Gruppe, [[key, Label, Typ, Optionen]]] – Reihenfolge = Reihenfolge im Panel
@@ -36,6 +36,10 @@ const FIELDS = [
     ['numX', 'Versatz nach außen (mm)', 'number', { step: 0.5 }],
     ['numOff', 'Abstand zum Rand (mm)', 'number', { min: 0 }],
     ['numSize', 'Größe (mm)', 'number', { min: 1, step: 0.5 }],
+  ]],
+  ['Marken', [
+    ['foldMarks', 'Falzmarken drucken', 'checkbox'],
+    ['guides', 'Hilfslinien (Vorschau)', 'checkbox'],
   ]],
   ['Duplex', [['flip', 'Wenden über', 'select', SEL({ short: 'Kurze Kante', long: 'Lange Kante' })]]],
 ];
@@ -65,9 +69,9 @@ function field([key, label, type, o = {}]) {
     Object.assign(el, o);
   }
   el.name = key;
-  el.value = set[key];
+  if (type === 'checkbox') el.checked = set[key]; else el.value = set[key];
   el.addEventListener('input', () => {
-    const v = type === 'number' ? el.valueAsNumber : type === 'select' && !isNaN(el.value) ? +el.value : el.value;
+    const v = type === 'checkbox' ? el.checked : type === 'number' ? el.valueAsNumber : type === 'select' && !isNaN(el.value) ? +el.value : el.value;
     if (v === v) { set[key] = v; draw(); }
   });
   const wrap = document.createElement('label');

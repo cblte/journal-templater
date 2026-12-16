@@ -16,7 +16,10 @@ export function render(set) {
     for (const back of [false, true]) {
       const id = `p${k}${back ? 'b' : 'f'}`;
       const [l, r] = sheetPages(set.sheets, k, back);
-      const body = page({ id: id + 'L', label: l, side: 'L', ox: 0, w: PW, h: H }, set) +
+      // Falzmarken (gedruckt) und Falzlinie (nur Vorschau) in der Blattmitte
+      const marks = (set.foldMarks ? `<path d="M${PW} 3V8M${PW} ${H - 8}V${H - 3}" stroke="#999" stroke-width="0.2"/>` : '') +
+        (set.guides ? `<path class="guides" d="M${PW} 0V${H}" stroke="#2b5fd9" stroke-width="0.2" stroke-dasharray="1 1"/>` : '');
+      const body = marks + page({ id: id + 'L', label: l, side: 'L', ox: 0, w: PW, h: H }, set) +
         page({ id: id + 'R', label: r, side: 'R', ox: PW, w: PW, h: H }, set);
       // Langkanten-Duplex: Rückseite steht für den Drucker auf dem Kopf
       const g = back && set.flip === 'long' ? `<g transform="rotate(180 ${W / 2} ${H / 2})">${body}</g>` : body;
