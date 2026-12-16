@@ -41,6 +41,16 @@ function number(label, side, set, { x, y, w, h }, headTop, header) {
     `transform="rotate(${set.numRot} ${f(x + px)} ${f(y + py)})">${label}</text>`;
 }
 
+// Hilfslinien-Zählung: Spalten in der ersten Rasterzeile unter der Kopfzone, Reihen in der ersten Spalte.
+function counts({ nx, ny, gx, gy }, skip, gap) {
+  const t = (n, x, y) => `<text x="${f(x)}" y="${f(y)}" text-anchor="middle" dominant-baseline="central" ` +
+    `font-family="sans-serif" font-size="${Math.min(gap * 0.45, 3)}" fill="#2b5fd9" stroke="none">${n}</text>`;
+  let out = '';
+  for (let i = 0; i < nx; i++) out += t(i + 1, gx + (i + 0.5) * gap, gy + (skip + 0.5) * gap);
+  for (let j = 1; j < ny - skip; j++) out += t(j + 1, gx + 0.5 * gap, gy + (skip + j + 0.5) * gap);
+  return out;
+}
+
 // Eine Seite an Position (ox, oy). side: 'L' (Falz rechts) oder 'R' (Falz links).
 export function page({ id, label, side, ox = 0, oy = 0, w, h }, set) {
   const left = side === 'L';
@@ -58,7 +68,7 @@ export function page({ id, label, side, ox = 0, oy = 0, w, h }, set) {
   const guides = set.guides
     ? `<g class="guides" fill="none" stroke="#2b5fd9" stroke-width="0.2" stroke-dasharray="1 1">` +
       `<rect x="${ox}" y="${oy}" width="${w}" height="${h}"/>` +
-      `<rect x="${f(area.x)}" y="${f(area.y)}" width="${f(area.w)}" height="${f(area.h)}"/></g>`
+      `<rect x="${f(area.x)}" y="${f(area.y)}" width="${f(area.w)}" height="${f(area.h)}"/>${counts(g, rows, set.gap)}</g>`
     : '';
   const head = header
     // um o erweitert, damit Punkte/Linien auf den Rasterkanten nicht über die Fläche hinausragen
