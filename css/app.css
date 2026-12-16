@@ -95,14 +95,12 @@ body {
 .stage svg { display: block; width: 100%; height: auto; background: #fff; box-shadow: 0 1px 6px #0003; }
 .placeholder { text-align: center; }
 
-@page { size: A4 landscape; margin: 0; }
-
 @media print {
   .topbar, .panel, .zoom, figcaption, .guides { display: none; }
   body, .body, .stage { display: block; height: auto; padding: 0; background: none; overflow: visible; }
   .stage figure { width: auto; margin: 0; break-after: page; }
   .stage figure:last-child { break-after: auto; }
-  .stage svg { width: 297mm; height: 210mm; box-shadow: none; }
+  .stage svg { width: auto; height: auto; box-shadow: none; }
 }
 
 .presets { display: flex; gap: 4px; margin-top: 6px; }

@@ -1,22 +1,25 @@
 // Zoom der Vorschau: Fit-Presets oder fester Faktor. Setzt die Blattbreite als CSS-Variable --w.
 
-const PX = (297 / 25.4) * 96; // Blattbreite (A4 quer) bei 100 % in px
+const MM = 96 / 25.4; // px pro mm bei 100 %
 const PAD = 48; // Stage-Innenabstand links+rechts bzw. oben+unten
+// Blattbreite in px je Fit-Modus; s = Blatt {w, h, pw} in mm
 const FIT = {
-  sheet: (w, h) => Math.min(w, (h * 297) / 210), // ganzes Blatt
-  page: (w) => 2 * w, // eine A5-Seite füllt die Breite
+  sheet: (w, h, s) => Math.min(w, (h * s.w) / s.h), // ganzes Blatt
+  page: (w, h, s) => (w * s.w) / s.pw, // eine A5-Seite füllt die Breite
   width: (w) => w,
 };
 
 export function initZoom(stage, bar) {
   let zoom = 'sheet';
   let factor = 1;
+  let sheet = { w: 297, h: 210, pw: 148.5 };
 
   const apply = () => {
     const w = stage.clientWidth - PAD, h = stage.clientHeight - PAD;
-    const px = typeof zoom === 'number' ? zoom * PX : FIT[zoom](w, h);
-    factor = Math.max(120, px) / PX;
-    stage.style.setProperty('--w', `${Math.round(factor * PX)}px`);
+    const full = sheet.w * MM; // Blattbreite bei 100 %
+    const px = typeof zoom === 'number' ? zoom * full : FIT[zoom](w, h, sheet);
+    factor = Math.max(120, px) / full;
+    stage.style.setProperty('--w', `${Math.round(factor * full)}px`);
     bar.querySelector('output').textContent = `${Math.round(factor * 100)} %`;
     for (const b of bar.querySelectorAll('[data-z]')) b.setAttribute('aria-pressed', String(b.dataset.z === String(zoom)));
   };
@@ -39,5 +42,5 @@ export function initZoom(stage, bar) {
     step(e.deltaY < 0 ? 1.1 : 1 / 1.1);
   }, { passive: false });
   window.addEventListener('resize', apply);
-  return { apply };
+  return { apply, setSheet: (s) => { sheet = s; } };
 }

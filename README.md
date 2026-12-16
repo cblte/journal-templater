@@ -3,7 +3,7 @@
 Kleine Web-App (HTML/CSS/JS, kein Build) zum Drucken von Notizbuch-Vorlagen auf A4.
 
 Layouts (Topbar):
-- **DIN A5 Notebook auf A4** – A4 quer, mittig gefaltet, Blätter ineinandergelegt. Seitenfolge für Duplex stimmt (kurze oder lange Kante).
+- **DIN A5 Notebook auf A4** – A4 quer (A5 hoch) oder A4 hoch (A5 quer, oben gebunden), mittig gefaltet, Blätter ineinandergelegt. Seitenfolge für Duplex stimmt (kurze oder lange Kante).
 - **DIN A6 Notebook auf A4** – noch nicht implementiert.
 - **Info** – Hinweise, Druck- und Bindeanleitung, Farben nach Monat für Cover.
 

@@ -1,16 +1,16 @@
-import { render as renderA5 } from './a5.js';
+import { render as renderA5, size as sizeA5 } from './a5.js';
 import { INFO } from './info.js';
 import { initZoom } from './zoom.js';
 
 // `render: null` = Platzhalter, noch ohne Implementierung.
 const LAYOUTS = [
-  { id: 'a5', label: 'DIN A5 Notebook auf A4', render: renderA5 },
+  { id: 'a5', label: 'DIN A5 Notebook auf A4', render: renderA5, size: sizeA5 },
   { id: 'a6', label: 'DIN A6 Notebook auf A4', render: null },
   { id: 'info', label: 'Info', info: true },
 ];
 
 const DEFAULTS = {
-  sheets: 5, type: 'dots', gap: 5, color: '#dcdcdc', width: 0.2,
+  orient: 'landscape', sheets: 5, type: 'dots', gap: 5, color: '#dcdcdc', width: 0.2,
   mt: 10, mb: 10, mi: 10, mo: 10,
   numH: 'right', numV: 'top', headRows: 2, headColor: '#f2f2f2', numRot: 0, numOff: 6, numX: -2, numSize: 3.5,
   flip: 'short', foldMarks: true, guides: false,
@@ -19,7 +19,9 @@ const DEFAULTS = {
 // [Gruppe, [[key, Label, Typ, Optionen]]] – Reihenfolge = Reihenfolge im Panel
 const SEL = (o) => ({ opts: o });
 const FIELDS = [
-  ['Heft', [['sheets', 'A4-Blätter', 'number', { min: 1, max: 40, step: 1 }]]],
+  ['Heft', [
+    ['orient', 'Blatt', 'select', SEL({ landscape: 'A4 quer (A5 hoch)', portrait: 'A4 hoch (A5 quer)' })],
+    ['sheets', 'A4-Blätter', 'number', { min: 1, max: 40, step: 1 }]]],
   ['Muster', [
     ['type', 'Muster', 'select', SEL({ lines: 'Linien', grid: 'Kariert', dots: 'Punkte', blank: 'Blanko' })],
     ['gap', 'Abstand (mm)', 'number', { min: 2, step: 0.5 }],
@@ -28,7 +30,7 @@ const FIELDS = [
   ]],
   ['Ränder (mm)', [
     ['mt', 'Oben', 'number', { min: 0 }], ['mb', 'Unten', 'number', { min: 0 }],
-    ['mi', 'Innen (Falz)', 'number', { min: 0 }], ['mo', 'Außen', 'number', { min: 0 }],
+    ['mi', ['Innen (Falz)', 'Links'], 'number', { min: 0 }], ['mo', ['Außen', 'Rechts'], 'number', { min: 0 }],
   ]],
   ['Seitenzahl', [
     ['headRows', 'Kopfzone (Zeilen)', 'number', { min: 0, step: 1 }],
@@ -62,9 +64,15 @@ function draw() {
   $('stage').innerHTML = layout.info ? INFO : layout.render
     ? layout.render(set).map((s) => `<figure><figcaption>${s.title}</figcaption>${s.svg}</figure>`).join('')
     : `<p class="placeholder">${layout.label}: noch nicht implementiert</p>`;
+  for (const [node, land, port] of dynLabels) node.data = set.orient === 'portrait' ? port : land;
+  document.getElementById('pagestyle').textContent = `@page { size: A4 ${set.orient === 'portrait' ? 'portrait' : 'landscape'}; margin: 0; }`;
+  if (layout.size) zoom.setSheet(layout.size(set));
   zoom.apply();
   $('info').textContent = layout.render ? `${4 * set.sheets} Seiten` : '';
 }
+
+// Felder mit je einer Beschriftung für Quer-/Hochformat: [Textknoten, quer, hoch]
+const dynLabels = [];
 
 function field([key, label, type, o = {}]) {
   const el = document.createElement(type === 'select' ? 'select' : 'input');
@@ -81,7 +89,9 @@ function field([key, label, type, o = {}]) {
     if (v === v) { set[key] = v; draw(); }
   });
   const wrap = document.createElement('label');
-  wrap.append(label, el);
+  const text = document.createTextNode(Array.isArray(label) ? label[0] : label);
+  if (Array.isArray(label)) dynLabels.push([text, ...label]);
+  wrap.append(text, el);
   return wrap;
 }
 

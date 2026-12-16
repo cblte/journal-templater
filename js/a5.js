@@ -1,9 +1,13 @@
-// A5-Heft auf A4 quer: Blätter werden mittig gefaltet und ineinandergelegt (Bindung in der Mitte).
+// A5-Heft auf A4: Blätter werden mittig gefaltet und ineinandergelegt (Bindung in der Mitte).
+// landscape: A4 quer, zwei A5-Hochformat-Seiten nebeneinander (Falz senkrecht).
+// portrait:  A4 hoch, zwei A5-Querformat-Seiten übereinander (Falz waagrecht, oben gebunden).
 import { page } from './page.js';
 
-const W = 297, H = 210, PW = W / 2;
+// Blattgröße und Seitenbreite in mm
+export const size = (set) => (set.orient === 'portrait' ? { w: 210, h: 297, pw: 210 } : { w: 297, h: 210, pw: 148.5 });
 
-// Seitenzahlen (links, rechts) für Blatt k von n; Kurzkanten-Duplex (Rückseite wie Buchseite gewendet).
+// Seitenzahlen (erste, zweite Position) für Blatt k von n; Kurzkanten-Duplex.
+// Gilt für beide Ausrichtungen: links/oben = erste, rechts/unten = zweite Position.
 export function sheetPages(n, k, back) {
   const total = 4 * n;
   return back ? [2 * k, total - 2 * k + 1] : [total - 2 * k + 2, 2 * k - 1];
@@ -11,20 +15,29 @@ export function sheetPages(n, k, back) {
 
 // Liefert eine Liste { title, svg } – Vorder- und Rückseite je Blatt.
 export function render(set) {
+  const portrait = set.orient === 'portrait';
+  const { w: W, h: H } = size(set);
+  const pw = portrait ? W : W / 2, ph = portrait ? H / 2 : H;
+  // Falzmarken (gedruckt) und Falzlinie (nur Vorschau) in der Blattmitte
+  const fold = portrait
+    ? { marks: `M3 ${ph}H8M${W - 8} ${ph}H${W - 3}`, line: `M0 ${ph}H${W}` }
+    : { marks: `M${pw} 3V8M${pw} ${H - 8}V${H - 3}`, line: `M${pw} 0V${H}` };
+  const marks = (set.foldMarks ? `<path d="${fold.marks}" stroke="#999" stroke-width="0.2"/>` : '') +
+    (set.guides ? `<path class="guides" d="${fold.line}" stroke="#2b5fd9" stroke-width="0.2" stroke-dasharray="1 1"/>` : '');
+
   const out = [];
   for (let k = 1; k <= set.sheets; k++) {
     for (const back of [false, true]) {
       const id = `p${k}${back ? 'b' : 'f'}`;
-      const [l, r] = sheetPages(set.sheets, k, back);
-      // Falzmarken (gedruckt) und Falzlinie (nur Vorschau) in der Blattmitte
-      const marks = (set.foldMarks ? `<path d="M${PW} 3V8M${PW} ${H - 8}V${H - 3}" stroke="#999" stroke-width="0.2"/>` : '') +
-        (set.guides ? `<path class="guides" d="M${PW} 0V${H}" stroke="#2b5fd9" stroke-width="0.2" stroke-dasharray="1 1"/>` : '');
-      const body = marks + page({ id: id + 'L', label: l, side: 'L', ox: 0, w: PW, h: H }, set) +
-        page({ id: id + 'R', label: r, side: 'R', ox: PW, w: PW, h: H }, set);
+      const [a, b] = sheetPages(set.sheets, k, back);
+      // Querformat-Seiten haben keinen Innen/Außen-Wechsel: Rand links = „Innen“-Feld, rechts = „Außen“-Feld
+      const body = marks +
+        page({ id: id + 'A', label: a, side: portrait ? 'R' : 'L', w: pw, h: ph }, set) +
+        page({ id: id + 'B', label: b, side: 'R', ox: portrait ? 0 : pw, oy: portrait ? ph : 0, w: pw, h: ph }, set);
       // Langkanten-Duplex: Rückseite steht für den Drucker auf dem Kopf
       const g = back && set.flip === 'long' ? `<g transform="rotate(180 ${W / 2} ${H / 2})">${body}</g>` : body;
       out.push({
-        title: `Blatt ${k} · ${back ? 'Rückseite' : 'Vorderseite'} (Seite ${l} | ${r})`,
+        title: `Blatt ${k} · ${back ? 'Rückseite' : 'Vorderseite'} (Seite ${a} | ${b})`,
         svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}mm" height="${H}mm">${g}</svg>`,
       });
     }

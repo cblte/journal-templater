@@ -24,7 +24,7 @@ export const INFO = `
   <h2>Drucken</h2>
   <ol>
     <li>Layout oben wählen, Muster, Abstand und Ränder einstellen.</li>
-    <li>Im Druckdialog: <b>A4 quer</b>, Skalierung <b>100 %</b>, Ränder <b>keine</b>, Hintergrundgrafiken <b>an</b>.</li>
+    <li>Im Druckdialog: <b>A4 quer</b> (bei „A4 hoch“ entsprechend Hochformat), Skalierung <b>100 %</b>, Ränder <b>keine</b>, Hintergrundgrafiken <b>an</b>.</li>
     <li>Beidseitig drucken, <b>Wenden über die kurze Kante</b>. Bei „Lange Kante“ im Panel umstellen.</li>
     <li>Zum Testen genügt 1 A4-Blatt (4 Seiten).</li>
   </ol>
