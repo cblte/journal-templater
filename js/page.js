@@ -25,7 +25,8 @@ function number(label, side, set, { x, y, w, h }) {
   if (set.numH === 'none') return '';
   const left = side === 'L';
   const edge = { outer: left ? 'l' : 'r', inner: left ? 'r' : 'l', center: 'c' }[set.numH];
-  const px = { l: set.mo_l, r: w - set.mo_r, c: w / 2 }[edge];
+  // numX: Versatz nach außen (negativ = nach innen), auf linken/rechten Seiten gespiegelt
+  const px = { l: set.mo_l, r: w - set.mo_r, c: w / 2 }[edge] + (left ? -set.numX : set.numX);
   const anchor = { l: 'start', r: 'end', c: 'middle' }[edge];
   const py = set.numV === 'top' ? set.numOff : h - set.numOff;
   return `<text x="${f(x + px)}" y="${f(y + py)}" text-anchor="${anchor}" dominant-baseline="central" ` +
