@@ -44,7 +44,6 @@ const FIELDS = [
   ]],
   ['Marken', [
     ['foldMarks', 'Falzmarken drucken', 'checkbox'],
-    ['guides', 'Hilfslinien (Vorschau)', 'checkbox'],
   ]],
   ['Duplex', [['flip', 'Wenden über', 'select', SEL({ short: 'Kurze Kante', long: 'Lange Kante' })]]],
 ];
@@ -55,6 +54,12 @@ let layout = LAYOUTS[0];
 
 const $ = (id) => document.getElementById(id);
 const zoom = initZoom($('stage'), $('zoom'));
+
+// Hilfslinien-Schalter (nur Vorschau) in der Leiste über der Vorschau
+const guides = Object.assign(document.createElement('label'), { className: 'guides-toggle', innerHTML: '<input type="checkbox"> Hilfslinien' });
+guides.firstChild.checked = set.guides;
+guides.firstChild.addEventListener('input', (e) => { set.guides = e.target.checked; draw(); });
+$('zoom').append(guides);
 
 function draw() {
   try { localStorage.setItem('jt-settings', JSON.stringify(set)); } catch {}

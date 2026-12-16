@@ -116,3 +116,4 @@ body {
 .swatch span { height: 48px; margin-bottom: 4px; border-radius: 4px; }
 .swatch code { color: var(--muted); }
 .panel input[type="checkbox"] { width: auto; }
+.guides-toggle { margin-left: auto; display: flex; align-items: center; gap: 6px; cursor: pointer; }
