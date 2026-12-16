@@ -52,5 +52,8 @@ export function page({ id, label, side, ox = 0, oy = 0, w, h }, set) {
       `<rect x="${ox}" y="${oy}" width="${w}" height="${h}"/>` +
       `<rect x="${f(area.x)}" y="${f(area.y)}" width="${f(area.w)}" height="${f(area.h)}"/></g>`
     : '';
-  return pattern(id, set, area) + number(label, side, s, box, header) + guides;
+  const head = header
+    ? `<rect x="${f(ox + ml)}" y="${f(oy + set.mt)}" width="${f(w - ml - mr)}" height="${f(header)}" fill="${set.headColor}"/>`
+    : '';
+  return head + pattern(id, set, area) + number(label, side, s, box, header) + guides;
 }
