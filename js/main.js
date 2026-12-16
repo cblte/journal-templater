@@ -88,11 +88,12 @@ for (const [title, fields] of FIELDS) {
   $('panel').append(sec);
 }
 
-// Preset-Buttons unter dem Feld `after`; setzen alle `keys` auf den Wert.
-function presets(after, keys, values, text) {
+// Preset-Buttons (paint = Wert als Hintergrundfarbe) unter dem Feld `after`; setzen alle `keys` auf den Wert.
+function presets(after, keys, values, text, paint) {
   const row = Object.assign(document.createElement('div'), { className: 'presets' });
   for (const v of values) {
     const btn = Object.assign(document.createElement('button'), { type: 'button', textContent: text(v) });
+    if (paint) btn.style.background = v;
     btn.addEventListener('click', () => {
       for (const k of keys) {
         set[k] = v;
@@ -102,7 +103,7 @@ function presets(after, keys, values, text) {
     });
     row.append(btn);
   }
-  $('panel').querySelector(`[name=${after}]`).closest('section').append(row);
+  $('panel').querySelector(`[name=${after}]`).closest('label').after(row);
 }
 
 // 16/32/48 Seiten = 4/8/12 A4-Blätter (je 4 A5-Seiten)
@@ -126,3 +127,6 @@ $('stage').addEventListener('click', (e) => {
 $('print').addEventListener('click', () => window.print());
 
 draw();
+const gray = (v) => parseInt(v.slice(1, 3), 16); // Grauwert 0–255 als Beschriftung
+presets('color', ['color'], ['#e6e6e6', '#dcdcdc', '#d2d2d2', '#c8c8c8', '#bebebe'], gray, true);
+presets('headColor', ['headColor'], ['#f5f5f5', '#f0f0f0', '#ebebeb', '#e6e6e6'], gray, true);
