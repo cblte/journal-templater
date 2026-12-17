@@ -32,4 +32,5 @@ js/a6.js       A6-Heft: A4 schneiden, A5 falten (quer oder hoch)
 js/info.js     Inhalt des Info-Reiters
 js/zoom.js     Zoom der Vorschau (Fit-Presets, Strg+Mausrad)
 legacy/        alter Stand, nur als Referenz (v. a. A6-Logik)
+archiv/        zurückgestellt: einzelseiten/ (A5-Vorlagen für 6-Loch-Ringordner, läuft unter /archiv/einzelseiten/)
 ```
