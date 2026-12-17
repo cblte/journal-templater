@@ -40,10 +40,10 @@ const chipHead = (x, y, w, h, num, name, color, op = 0.25, chipW = 10) =>
 
 function goals(set, b) {
   const { L, R, T, cw } = b;
-  const y0 = T + 19, hy = y0 + 11, bx = L + cw * 0.5, bw = cw * 0.32, cell = bw / 10;
+  const y0 = T + 19, hy = y0 + 11, bx = L + cw * 0.4, bw = cw * 0.42, cell = bw / 10;
   let s = head(b, 'Jahresziele') + text(L, y0, 'MANTRA DES JAHRES', { size: 2.6, ls: 0.4 }) + line(L + 38, y0 + 2, R, y0 + 2, { c: INK, w: 0.3 });
-  s += text(L, hy, 'ZIEL', { size: 2.6, ls: 0.4 }) + text(bx, hy, 'BEGONNEN', { size: 2, ls: 0.2 }) +
-    text(bx + bw / 2, hy, 'IN ARBEIT', { size: 2, anchor: 'middle', ls: 0.2 }) + text(bx + bw, hy, 'ERLEDIGT', { size: 2, anchor: 'end', ls: 0.2 }) +
+  s += text(L, hy, 'ZIEL', { size: 2.6, ls: 0.4 }) + text(bx, hy, 'BEGONNEN', { size: 1.9, ls: 0.1 }) +
+    text(bx + bw / 2, hy, 'IN ARBEIT', { size: 1.9, anchor: 'middle', ls: 0.1 }) + text(bx + bw, hy, 'ERLEDIGT', { size: 1.9, anchor: 'end', ls: 0.1 }) +
     text(R, hy, 'FRIST', { size: 2.6, anchor: 'end', ls: 0.4 });
   const pitch = 13, gap = 6;
   for (let i = 0; i < 10; i++) {
