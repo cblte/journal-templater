@@ -14,7 +14,7 @@ const DEFAULTS = {
   orient: 'landscape', a6: 'landscape', sheets: 4, cellFrac: 80, type: 'dots', gap: 5, color: '#dcdcdc', width: 0.2,
   mt: 10, mb: 10, mi: 10, mo: 10,
   numH: 'right', numV: 'top', headRows: 2, headColor: '#f2f2f2', numRot: 0, numOff: 6, numX: -2, numSize: 3.5,
-  flip: 'short', foldMarks: true, guides: false,
+  flip: 'short', numBg: true, foldMarks: true, guides: false,
 };
 
 // [Gruppe, [[key, Label, Typ, Optionen, nur-für-Layout]]] – Reihenfolge = Reihenfolge im Panel
@@ -44,6 +44,7 @@ const FIELDS = [
     ['numX', 'Versatz zum Rand (mm)', 'number', { step: 0.5 }],
     ['numOff', 'Abstand zum Rand (mm)', 'number', { min: 0 }],
     ['numSize', 'Größe (mm)', 'number', { min: 1, step: 0.5 }],
+    ['numBg', 'Weiß hinterlegen (freigestellt)', 'checkbox'],
   ]],
   ['Marken', [
     ['foldMarks', 'Falz-/Schnittmarken drucken', 'checkbox'],

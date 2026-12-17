@@ -39,9 +39,16 @@ function number(label, side, set, { x, y, w, h }, headTop, header) {
   const px = { l: set.mo_l, r: w - set.mo_r, c: w / 2 }[edge] + dx;
   const anchor = { l: 'start', r: 'end', c: 'middle' }[edge];
   const py = set.numV === 'top' ? (header ? headTop + header / 2 : set.numOff) : h - set.numOff;
-  return `<text x="${f(x + px)}" y="${f(y + py)}" text-anchor="${anchor}" dominant-baseline="central" ` +
-    `font-family="sans-serif" font-size="${set.numSize}" fill="#444" ` +
-    `transform="rotate(${set.numRot} ${f(x + px)} ${f(y + py)})">${label}</text>`;
+  const [tx, ty] = [f(x + px), f(y + py)];
+  // Freisteller: weißes Rechteck hinter der Zahl (Breite grob nach Ziffernzahl), im Anker passend verschoben
+  let bg = '';
+  if (set.numBg) {
+    const bw = String(label).length * set.numSize * 0.62 + 2.4, bh = set.numSize * 1.5;
+    const bx = tx - { start: 0, middle: bw / 2, end: bw }[anchor] - (anchor === 'start' ? 1.2 : anchor === 'end' ? -1.2 : 0);
+    bg = `<rect x="${f(bx)}" y="${f(ty - bh / 2)}" width="${f(bw)}" height="${f(bh)}" fill="#fff"/>`;
+  }
+  return `<g transform="rotate(${set.numRot} ${tx} ${ty})">${bg}<text x="${tx}" y="${ty}" text-anchor="${anchor}" dominant-baseline="central" ` +
+    `font-family="sans-serif" font-size="${set.numSize}" fill="#444">${label}</text></g>`;
 }
 
 // Hilfslinien-Zählung: Spalten in der ersten Rasterzeile unter der Kopfzone, Reihen in der ersten Spalte.
