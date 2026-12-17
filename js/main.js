@@ -118,11 +118,23 @@ function field([key, label, type, o = {}, only]) {
 }
 
 $('panel').append(Object.assign(document.createElement('p'), { id: 'info' }));
-for (const [title, fields] of FIELDS) {
-  const sec = document.createElement('section');
-  sec.append(Object.assign(document.createElement('h2'), { textContent: title }), ...fields.map(field));
+// Einklappbare Blöcke mit eigener Tönung; offen/zu wird gemerkt
+const TINTS = ['#e8826f', '#8fb59c', '#e6b85c', '#9db8d2', '#b9a5cf', '#a7aeb8'];
+let openState = {};
+try { openState = JSON.parse(localStorage.getItem('jt-open')) || {}; } catch {}
+FIELDS.forEach(([title, fields], i) => {
+  const sec = document.createElement('details');
+  sec.open = openState[title] !== false;
+  sec.style.setProperty('--tint', TINTS[i % TINTS.length]);
+  sec.addEventListener('toggle', () => {
+    openState[title] = sec.open;
+    try { localStorage.setItem('jt-open', JSON.stringify(openState)); } catch {}
+  });
+  const body = Object.assign(document.createElement('div'), { className: 'fields' });
+  body.append(...fields.map(field));
+  sec.append(Object.assign(document.createElement('summary'), { textContent: title }), body);
   $('panel').append(sec);
-}
+});
 
 // Preset-Buttons (paint = Wert als Hintergrundfarbe) unter dem Feld `after`; setzen alle `keys` auf den Wert.
 function presets(after, keys, values, text, paint, map = (v) => v) {

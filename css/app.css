@@ -126,3 +126,12 @@ body {
 
 button, input, select { color: inherit; }
 .panel select, .panel input:not([type="checkbox"]):not([type="color"]) { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 2px 4px; }
+
+/* Panel-Blöcke: einklappbar, gerahmt, Kopf in Blocktönung */
+.panel details { margin: 10px 0; background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--tint); border-radius: var(--radius); overflow: hidden; }
+.panel summary { display: flex; justify-content: space-between; align-items: center; padding: 6px 10px; cursor: pointer; list-style: none; user-select: none; font: italic 14px var(--serif); background: color-mix(in srgb, var(--tint) 28%, var(--surface)); }
+.panel summary::-webkit-details-marker { display: none; }
+.panel summary::after { content: '▸'; font-style: normal; transition: transform 0.15s; }
+.panel details[open] > summary::after { transform: rotate(90deg); }
+.panel details[open] > summary { border-bottom: 1px solid var(--line); }
+.panel .fields { padding: 6px 10px 10px; }
