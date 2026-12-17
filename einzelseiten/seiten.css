@@ -1,0 +1,4 @@
+/* Einzelseiten: schmalere Tabs, Info-Zusatz */
+.layouts button { padding: 0 9px; font-size: 13px; }
+.layouts button:last-child { margin-left: 8px; }
+.info .when { color: var(--muted); font-size: 13px; }

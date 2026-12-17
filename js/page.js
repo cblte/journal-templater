@@ -4,13 +4,13 @@
 const f = (n) => +n.toFixed(3);
 
 // Raster zentriert in der Nutzfläche: nx × ny Zellen, Ursprung (gx, gy).
-function grid({ x, y, w, h }, gap) {
+export function grid({ x, y, w, h }, gap) {
   const nx = Math.floor(w / gap), ny = Math.floor(h / gap);
   return { nx, ny, gx: x + (w - nx * gap) / 2, gy: y + (h - ny * gap) / 2 };
 }
 
 // Muster als SVG-<pattern> ab Rasterzeile `skip` (darüber liegt die Kopfzone), Linien/Punkte auf Rasterpunkten.
-function pattern(id, { type, gap, color, width: lw, cellFrac }, { nx, ny, gx, gy }, skip) {
+export function pattern(id, { type, gap, color, width: lw, cellFrac }, { nx, ny, gx, gy }, skip) {
   const rows = ny - skip;
   if (type === 'blank' || gap <= lw * 2 || nx < 1 || rows < 1) return '';
   const o = type === 'dots' ? lw : lw / 2;
