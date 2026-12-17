@@ -44,9 +44,13 @@ function number(label, side, set, { nx, ny, gx, gy }, header) {
   const top = set.numV === 'top';
   const cx = f(gx + c0 * gap + bw / 2 + dx);
   const cy = f((top ? (header ? gy + header / 2 : gy + bh / 2) : gy + ny * gap - bh / 2) + (top ? -set.numY : set.numY));
-  // Linienraster: Feld um halbe Strichstärke (+ Reserve) vergrößern, damit die Randlinien ganz verschwinden
-  const e = ['grid', 'cells', 'lines'].includes(set.type) ? set.width / 2 + 0.05 : 0;
-  const bg = set.numBg ? `<rect x="${f(cx - bw / 2 - e)}" y="${f(cy - bh / 2 - e)}" width="${f(bw + 2 * e)}" height="${f(bh + 2 * e)}" fill="#fff"/>` : '';
+  // Linienraster: zur Seitenkante hin um halbe Strichstärke (+ Reserve) vergrößern, damit die Randlinien ganz verschwinden;
+  // zu den Nachbarzellen hin um halbe Strichstärke verkleinern, damit deren Linien unversehrt bleiben
+  const lined = ['grid', 'cells', 'lines'].includes(set.type), h = set.width / 2;
+  const grow = (outer) => !lined ? 0 : outer ? h + 0.05 : -h;
+  const eL = grow(edge === 'l'), eR = grow(edge === 'r'), eT = grow(top), eB = grow(!top);
+  const box = (extra) => `<rect${extra} x="${f(cx - bw / 2 - eL)}" y="${f(cy - bh / 2 - eT)}" width="${f(bw + eL + eR)}" height="${f(bh + eT + eB)}"`;
+  const bg = set.numBg ? `${box('')} fill="#fff"/>` : '';
   // Hilfslinien: Feld warm eingefärbt (class "guides" = nie im Druck)
   const tint = set.guides ? `<rect class="guides" x="${f(cx - bw / 2)}" y="${f(cy - bh / 2)}" width="${f(bw)}" height="${f(bh)}" fill="#ff8a00" fill-opacity="0.3"/>` : '';
   // Grundlinie statt "central": Ziffern (Höhe ≈ 0,7 em) sitzen so in jedem Browser mittig im Feld
