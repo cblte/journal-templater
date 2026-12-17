@@ -22,7 +22,7 @@ export function render(set) {
   const fold = portrait
     ? { marks: `M3 ${ph}H8M${W - 8} ${ph}H${W - 3}`, line: `M0 ${ph}H${W}` }
     : { marks: `M${pw} 3V8M${pw} ${H - 8}V${H - 3}`, line: `M${pw} 0V${H}` };
-  const marks = (set.foldMarks ? `<path d="${fold.marks}" stroke="#999" stroke-width="0.2"/>` : '') +
+  const marks = (set.foldMarks ? `<path d="${fold.marks}" stroke="#dcdcdc" stroke-width="0.2"/>` : '') +
     (set.guides ? `<path class="guides" d="${fold.line}" stroke="#2b5fd9" stroke-width="0.2" stroke-dasharray="1 1"/>` : '');
 
   const out = [];

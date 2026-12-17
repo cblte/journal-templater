@@ -18,7 +18,7 @@ export function render(set) {
 
   // Schnitt- (durchgezogen) und Falzmarken (gestrichelt) sowie Hilfslinien
   const marks = (set.foldMarks
-    ? `<g stroke="#999" stroke-width="0.2"><path d="M${CUT} 3V8M${CUT} ${H - 8}V${H - 3}"/>` +
+    ? `<g stroke="#dcdcdc" stroke-width="0.2"><path d="M${CUT} 3V8M${CUT} ${H - 8}V${H - 3}"/>` +
       `<path stroke-dasharray="1 1" d="M3 ${FOLD}H8M${CUT - 8} ${FOLD}H${CUT - 3}M${CUT + 3} ${FOLD}H${CUT + 8}M${W - 8} ${FOLD}H${W - 3}"/></g>`
     : '') +
     (set.guides
