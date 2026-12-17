@@ -1,26 +1,28 @@
 import { render as renderA5, size as sizeA5 } from './a5.js';
+import { render as renderA6, size as sizeA6, perSheet as psA6, mirrored as mirA6 } from './a6.js';
 import { INFO } from './info.js';
 import { initZoom } from './zoom.js';
 
-// `render: null` = Platzhalter, noch ohne Implementierung.
+// perSheet = Seiten je A4-Blatt, mirrored(set) = wechseln Innen/Außen-Ränder (sonst Links/Rechts)
 const LAYOUTS = [
-  { id: 'a5', label: 'DIN A5 Notebook auf A4', render: renderA5, size: sizeA5 },
-  { id: 'a6', label: 'DIN A6 Notebook auf A4', render: null },
+  { id: 'a5', label: 'DIN A5 Notebook auf A4', render: renderA5, size: sizeA5, perSheet: 4, mirrored: (s) => s.orient !== 'portrait' },
+  { id: 'a6', label: 'DIN A6 Notebook auf A4', render: renderA6, size: sizeA6, perSheet: psA6, mirrored: mirA6 },
   { id: 'info', label: 'Info', info: true },
 ];
 
 const DEFAULTS = {
-  orient: 'landscape', sheets: 5, type: 'dots', gap: 5, color: '#dcdcdc', width: 0.2,
+  orient: 'landscape', a6: 'landscape', sheets: 4, type: 'dots', gap: 5, color: '#dcdcdc', width: 0.2,
   mt: 10, mb: 10, mi: 10, mo: 10,
   numH: 'right', numV: 'top', headRows: 2, headColor: '#f2f2f2', numRot: 0, numOff: 6, numX: -2, numSize: 3.5,
   flip: 'short', foldMarks: true, guides: false,
 };
 
-// [Gruppe, [[key, Label, Typ, Optionen]]] – Reihenfolge = Reihenfolge im Panel
+// [Gruppe, [[key, Label, Typ, Optionen, nur-für-Layout]]] – Reihenfolge = Reihenfolge im Panel
 const SEL = (o) => ({ opts: o });
 const FIELDS = [
   ['Heft', [
-    ['orient', 'Blatt', 'select', SEL({ landscape: 'A4 quer (A5 hoch)', portrait: 'A4 hoch (A5 quer)' })],
+    ['orient', 'Blatt', 'select', SEL({ landscape: 'A4 quer (A5 hoch)', portrait: 'A4 hoch (A5 quer)' }), 'a5'],
+    ['a6', 'Seiten', 'select', SEL({ landscape: 'A6 quer', portrait: 'A6 hoch (90° gedreht)' }), 'a6'],
     ['sheets', 'A4-Blätter', 'number', { min: 1, max: 40, step: 1 }]]],
   ['Muster', [
     ['type', 'Muster', 'select', SEL({ lines: 'Linien', grid: 'Kariert', dots: 'Punkte', blank: 'Blanko' })],
@@ -43,7 +45,7 @@ const FIELDS = [
     ['numSize', 'Größe (mm)', 'number', { min: 1, step: 0.5 }],
   ]],
   ['Marken', [
-    ['foldMarks', 'Falzmarken drucken', 'checkbox'],
+    ['foldMarks', 'Falz-/Schnittmarken drucken', 'checkbox'],
   ]],
   ['Duplex', [['flip', 'Wenden über', 'select', SEL({ short: 'Kurze Kante', long: 'Lange Kante' })]]],
 ];
@@ -69,17 +71,22 @@ function draw() {
   $('stage').innerHTML = layout.info ? INFO : layout.render
     ? layout.render(set).map((s) => `<figure><figcaption>${s.title}</figcaption>${s.svg}</figure>`).join('')
     : `<p class="placeholder">${layout.label}: noch nicht implementiert</p>`;
-  for (const [node, land, port] of dynLabels) node.data = set.orient === 'portrait' ? port : land;
-  document.getElementById('pagestyle').textContent = `@page { size: A4 ${set.orient === 'portrait' ? 'portrait' : 'landscape'}; margin: 0; }`;
-  if (layout.size) zoom.setSheet(layout.size(set));
+  for (const [node, mirrored, plain] of dynLabels) node.data = layout.mirrored?.(set) ? mirrored : plain;
+  for (const [el, only] of onlyFor) el.hidden = only !== layout.id;
+  if (layout.size) {
+    const sheet = layout.size(set);
+    document.getElementById('pagestyle').textContent = `@page { size: A4 ${sheet.w > sheet.h ? 'landscape' : 'portrait'}; margin: 0; }`;
+    zoom.setSheet(sheet);
+  }
   zoom.apply();
-  $('info').textContent = layout.render ? `${4 * set.sheets} Seiten` : '';
+  $('info').textContent = layout.render ? `${layout.perSheet * set.sheets} Seiten` : '';
 }
 
-// Felder mit je einer Beschriftung für Quer-/Hochformat: [Textknoten, quer, hoch]
+// Felder mit zwei Beschriftungen: [Textknoten, Innen/Außen-Variante, Links/Rechts-Variante]
 const dynLabels = [];
+const onlyFor = []; // Felder, die nur für ein Layout gelten: [Element, Layout-ID]
 
-function field([key, label, type, o = {}]) {
+function field([key, label, type, o = {}, only]) {
   const el = document.createElement(type === 'select' ? 'select' : 'input');
   if (type === 'select') {
     el.innerHTML = Object.entries(o.opts).map(([v, t]) => `<option value="${v}">${t}</option>`).join('');
@@ -97,6 +104,7 @@ function field([key, label, type, o = {}]) {
   const text = document.createTextNode(Array.isArray(label) ? label[0] : label);
   if (Array.isArray(label)) dynLabels.push([text, ...label]);
   wrap.append(text, el);
+  if (only) onlyFor.push([wrap, only]);
   return wrap;
 }
 
@@ -108,15 +116,15 @@ for (const [title, fields] of FIELDS) {
 }
 
 // Preset-Buttons (paint = Wert als Hintergrundfarbe) unter dem Feld `after`; setzen alle `keys` auf den Wert.
-function presets(after, keys, values, text, paint) {
+function presets(after, keys, values, text, paint, map = (v) => v) {
   const row = Object.assign(document.createElement('div'), { className: 'presets' });
   for (const v of values) {
     const btn = Object.assign(document.createElement('button'), { type: 'button', textContent: text(v) });
     if (paint) btn.style.background = v;
     btn.addEventListener('click', () => {
       for (const k of keys) {
-        set[k] = v;
-        $('panel').querySelector(`[name=${k}]`).value = v;
+        set[k] = map(v);
+        $('panel').querySelector(`[name=${k}]`).value = map(v);
       }
       draw();
     });
@@ -125,8 +133,8 @@ function presets(after, keys, values, text, paint) {
   $('panel').querySelector(`[name=${after}]`).closest('label').after(row);
 }
 
-// 16/32/48 Seiten = 4/8/12 A4-Blätter (je 4 A5-Seiten)
-presets('sheets', ['sheets'], [4, 8, 12], (n) => `${4 * n} S.`);
+// 16/32/48 Seiten → A4-Blätter je nach Layout (A5: 4 Seiten/Blatt, A6: 8)
+presets('sheets', ['sheets'], [16, 32, 48], (n) => `${n} S.`, false, (n) => n / layout.perSheet);
 presets('mo', ['mt', 'mb', 'mi', 'mo'], [0, 5, 10], (mm) => `${mm} mm`);
 
 for (const l of LAYOUTS) {
