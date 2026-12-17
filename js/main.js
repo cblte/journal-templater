@@ -11,7 +11,7 @@ const LAYOUTS = [
 ];
 
 const DEFAULTS = {
-  orient: 'landscape', a6: 'landscape', sheets: 4, type: 'dots', gap: 5, color: '#dcdcdc', width: 0.2,
+  orient: 'landscape', a6: 'landscape', sheets: 4, cellFrac: 80, type: 'dots', gap: 5, color: '#dcdcdc', width: 0.2,
   mt: 10, mb: 10, mi: 10, mo: 10,
   numH: 'right', numV: 'top', headRows: 2, headColor: '#f2f2f2', numRot: 0, numOff: 6, numX: -2, numSize: 3.5,
   flip: 'short', foldMarks: true, guides: false,
@@ -25,8 +25,9 @@ const FIELDS = [
     ['a6', 'Seiten', 'select', SEL({ landscape: 'A6 quer', portrait: 'A6 hoch (90° gedreht)' }), 'a6'],
     ['sheets', 'A4-Blätter', 'number', { min: 1, max: 40, step: 1 }]]],
   ['Muster', [
-    ['type', 'Muster', 'select', SEL({ lines: 'Linien', grid: 'Kariert', dots: 'Punkte', blank: 'Blanko' })],
+    ['type', 'Muster', 'select', SEL({ lines: 'Linien', grid: 'Kariert', cells: 'Kariert (U-Form)', dots: 'Punkte', blank: 'Blanko' })],
     ['gap', 'Abstand (mm)', 'number', { min: 2, step: 0.5 }],
+    ['cellFrac', 'U-Form: Strichhöhe (%)', 'number', { min: 30, max: 100, step: 5 }, (s) => s.type === 'cells'],
     ['color', 'Farbe', 'color'],
     ['width', 'Strichstärke (mm)', 'number', { min: 0.05, step: 0.05 }],
   ]],
@@ -72,7 +73,7 @@ function draw() {
     ? layout.render(set).map((s) => `<figure><figcaption>${s.title}</figcaption>${s.svg}</figure>`).join('')
     : `<p class="placeholder">${layout.label}: noch nicht implementiert</p>`;
   for (const [node, mirrored, plain] of dynLabels) node.data = layout.mirrored?.(set) ? mirrored : plain;
-  for (const [el, only] of onlyFor) el.hidden = only !== layout.id;
+  for (const [el, only] of onlyFor) el.hidden = typeof only === 'function' ? !only(set) : only !== layout.id;
   if (layout.size) {
     const sheet = layout.size(set);
     document.getElementById('pagestyle').textContent = `@page { size: A4 ${sheet.w > sheet.h ? 'landscape' : 'portrait'}; margin: 0; }`;
@@ -84,7 +85,7 @@ function draw() {
 
 // Felder mit zwei Beschriftungen: [Textknoten, Innen/Außen-Variante, Links/Rechts-Variante]
 const dynLabels = [];
-const onlyFor = []; // Felder, die nur für ein Layout gelten: [Element, Layout-ID]
+const onlyFor = []; // Felder mit Bedingung: [Element, Layout-ID oder Funktion(set)]
 
 function field([key, label, type, o = {}, only]) {
   const el = document.createElement(type === 'select' ? 'select' : 'input');

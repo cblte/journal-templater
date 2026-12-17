@@ -10,14 +10,17 @@ function grid({ x, y, w, h }, gap) {
 }
 
 // Muster als SVG-<pattern> ab Rasterzeile `skip` (darüber liegt die Kopfzone), Linien/Punkte auf Rasterpunkten.
-function pattern(id, { type, gap, color, width: lw }, { nx, ny, gx, gy }, skip) {
+function pattern(id, { type, gap, color, width: lw, cellFrac }, { nx, ny, gx, gy }, skip) {
   const rows = ny - skip;
   if (type === 'blank' || gap <= lw * 2 || nx < 1 || rows < 1) return '';
   const o = type === 'dots' ? lw : lw / 2;
   const ox = f(gx - o), oy = f(gy + skip * gap - o);
+  // U-Form: senkrechte Striche steigen von der Linie darunter nur bis frac der Zellhöhe auf (Lücke zur Linie darüber)
+  const frac = Math.min(1, Math.max(0.3, (cellFrac || 80) / 100));
   const tile = {
     lines: `<rect width="${gap}" height="${lw}"/>`,
     grid: `<rect width="${gap}" height="${lw}"/><rect width="${lw}" height="${gap}"/>`,
+    cells: `<rect width="${gap}" height="${lw}"/><rect y="${f(gap * (1 - frac))}" width="${lw}" height="${f(gap * frac)}"/>`,
     dots: `<circle cx="${lw}" cy="${lw}" r="${lw}"/>`,
   }[type];
   return `<pattern id="${id}" x="${ox}" y="${oy}" width="${gap}" height="${gap}" patternUnits="userSpaceOnUse">` +
