@@ -28,27 +28,24 @@ export function pattern(id, { type, gap, color, width: lw, cellFrac }, { nx, ny,
     `<rect x="${ox}" y="${oy}" width="${f(nx * gap + 2 * o)}" height="${f(rows * gap + 2 * o)}" fill="url(#${id})"/>`;
 }
 
-// Seitenzahl: horizontal außen/Mitte/innen (relativ zum Falz) oder absolut links/rechts, oben/unten, optional gedreht.
-// Mit Kopfzone (header > 0) sitzt eine Zahl oben mittig in der Zone.
-function number(label, side, set, { x, y, w, h }, headTop, header) {
+// Seitenzahl: sitzt mittig in einem Feld aus ganzen Rasterzellen (numBoxW × numBoxH), unabhängig von der Ziffernzahl.
+// Horizontal außen/innen/Mitte (relativ zum Falz) oder absolut links/rechts; vertikal oben/unten.
+// Das Feld ist auf Zellmitten gerastert: 2 × 2 Zellen überdecken genau 4 Punkte.
+// Mit Kopfzone (header > 0) liegt eine obere Zahl mittig in der Zone.
+function number(label, side, set, { nx, ny, gx, gy }, header) {
   if (set.numH === 'none') return '';
-  const left = side === 'L';
+  const left = side === 'L', gap = set.gap;
   const edge = { outer: left ? 'l' : 'r', inner: left ? 'r' : 'l', center: 'c', left: 'l', right: 'r' }[set.numH];
-  // numX: Versatz zum Rand, an dem die Zahl verankert ist (Mitte: nach außen)
+  // Zellindex der Feldmitte; numX/numY verschieben zum Rand hin (Mitte: nach außen/oben bzw. unten)
+  const col = { l: 0, r: nx - 1, c: Math.floor((nx - 1) / 2) }[edge];
   const dx = (edge === 'l' || (edge === 'c' && left)) ? -set.numX : set.numX;
-  const px = { l: set.mo_l, r: w - set.mo_r, c: w / 2 }[edge] + dx;
-  const anchor = { l: 'start', r: 'end', c: 'middle' }[edge];
-  const py = set.numV === 'top' ? (header ? headTop + header / 2 : set.numOff) : h - set.numOff;
-  const [tx, ty] = [f(x + px), f(y + py)];
-  // Freisteller: weißes Rechteck hinter der Zahl (Breite grob nach Ziffernzahl), im Anker passend verschoben
-  let bg = '';
-  if (set.numBg) {
-    const bw = String(label).length * set.numSize * 0.62 + 2.4, bh = set.numSize * 1.5;
-    const bx = tx - { start: 0, middle: bw / 2, end: bw }[anchor] - (anchor === 'start' ? 1.2 : anchor === 'end' ? -1.2 : 0);
-    bg = `<rect x="${f(bx)}" y="${f(ty - bh / 2)}" width="${f(bw)}" height="${f(bh)}" fill="#fff"/>`;
-  }
-  return `<g transform="rotate(${set.numRot} ${tx} ${ty})">${bg}<text x="${tx}" y="${ty}" text-anchor="${anchor}" dominant-baseline="central" ` +
-    `font-family="sans-serif" font-size="${set.numSize}" fill="#444">${label}</text></g>`;
+  const top = set.numV === 'top';
+  const cx = f(gx + (col + 0.5) * gap + dx);
+  const cy = f((top ? (header ? gy + header / 2 : gy + gap / 2) : gy + (ny - 0.5) * gap) + (top ? -set.numY : set.numY));
+  const bw = set.numBoxW * gap, bh = set.numBoxH * gap;
+  const bg = set.numBg ? `<rect x="${f(cx - bw / 2)}" y="${f(cy - bh / 2)}" width="${f(bw)}" height="${f(bh)}" fill="#fff"/>` : '';
+  return `${bg}<text x="${cx}" y="${cy}" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" ` +
+    `font-size="${set.numSize}" fill="#444" transform="rotate(${set.numRot} ${cx} ${cy})">${label}</text>`;
 }
 
 // Hilfslinien-Zählung: Spalten in der ersten Rasterzeile unter der Kopfzone, Reihen in der ersten Spalte.
@@ -72,8 +69,6 @@ export function page({ id, label, side, ox = 0, oy = 0, w, h }, set) {
   const rows = Math.min(set.headRows || 0, g.ny);
   const header = rows * set.gap;
   const o = set.type === 'dots' ? set.width : set.width / 2;
-  // Seitenzahl orientiert sich an den Rastergrenzen, nicht am Rand
-  const s = { ...set, mo_l: g.gx - ox, mo_r: ox + w - (g.gx + g.nx * set.gap) };
   // Hilfslinien (class "guides") erscheinen nur in der Vorschau, nie im Druck
   const guides = set.guides
     ? `<g class="guides" fill="none" stroke="#2b5fd9" stroke-width="0.2" stroke-dasharray="1 1">` +
@@ -84,5 +79,5 @@ export function page({ id, label, side, ox = 0, oy = 0, w, h }, set) {
     // um o erweitert, damit Punkte/Linien auf den Rasterkanten nicht über die Fläche hinausragen
     ? `<rect x="${f(g.gx - o)}" y="${f(g.gy - o)}" width="${f(g.nx * set.gap + 2 * o)}" height="${f(header + 2 * o)}" fill="${set.headColor}"/>`
     : '';
-  return head + pattern(id, set, g, rows) + number(label, side, s, { x: ox, y: oy, w, h }, g.gy - oy, header) + guides;
+  return head + pattern(id, set, g, rows) + number(label, side, set, g, header) + guides;
 }

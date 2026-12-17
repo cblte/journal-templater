@@ -13,7 +13,7 @@ const LAYOUTS = [
 const DEFAULTS = {
   orient: 'landscape', a6: 'landscape', sheets: 4, cellFrac: 80, type: 'dots', gap: 5, color: '#dcdcdc', width: 0.2,
   mt: 10, mb: 10, mi: 10, mo: 10,
-  numH: 'right', numV: 'top', headRows: 2, headColor: '#f2f2f2', numRot: 0, numOff: 6, numX: -2, numSize: 3.5,
+  numH: 'right', numV: 'top', headRows: 2, headColor: '#f2f2f2', numRot: 0, numX: 0, numY: 0, numSize: 3.5, numBoxW: 2, numBoxH: 2,
   flip: 'short', numBg: true, foldMarks: true, guides: false,
 };
 
@@ -41,10 +41,12 @@ const FIELDS = [
     ['numH', 'Horizontal', 'select', SEL({ outer: 'Außen', inner: 'Innen', center: 'Mitte', left: 'Links', right: 'Rechts', none: 'Keine' })],
     ['numV', 'Vertikal', 'select', SEL({ top: 'Oben', bottom: 'Unten' })],
     ['numRot', 'Drehung', 'select', SEL({ 0: '0°', 90: '90°', 270: '270°' })],
-    ['numX', 'Versatz zum Rand (mm)', 'number', { step: 0.5 }],
-    ['numOff', 'Abstand zum Rand (mm)', 'number', { min: 0 }],
+    ['numX', 'Versatz horizontal (mm)', 'number', { step: 0.5 }],
+    ['numY', 'Versatz vertikal (mm)', 'number', { step: 0.5 }],
+    ['numBoxW', 'Feldbreite (Rasterzellen)', 'number', { min: 0.5, step: 0.5 }],
+    ['numBoxH', 'Feldhöhe (Rasterzellen)', 'number', { min: 0.5, step: 0.5 }],
     ['numSize', 'Größe (mm)', 'number', { min: 1, step: 0.5 }],
-    ['numBg', 'Weiß hinterlegen (freigestellt)', 'checkbox'],
+    ['numBg', 'Feld weiß hinterlegen', 'checkbox'],
   ]],
   ['Marken', [
     ['foldMarks', 'Falz-/Schnittmarken drucken', 'checkbox'],
