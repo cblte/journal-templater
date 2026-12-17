@@ -44,8 +44,10 @@ function number(label, side, set, { nx, ny, gx, gy }, header) {
   const cy = f((top ? (header ? gy + header / 2 : gy + gap / 2) : gy + (ny - 0.5) * gap) + (top ? -set.numY : set.numY));
   const bw = set.numBoxW * gap, bh = set.numBoxH * gap;
   const bg = set.numBg ? `<rect x="${f(cx - bw / 2)}" y="${f(cy - bh / 2)}" width="${f(bw)}" height="${f(bh)}" fill="#fff"/>` : '';
+  // Hilfslinien: Feld warm eingefärbt (class "guides" = nie im Druck)
+  const tint = set.guides ? `<rect class="guides" x="${f(cx - bw / 2)}" y="${f(cy - bh / 2)}" width="${f(bw)}" height="${f(bh)}" fill="#ff8a00" fill-opacity="0.3"/>` : '';
   // Grundlinie statt "central": Ziffern (Höhe ≈ 0,7 em) sitzen so in jedem Browser mittig im Feld
-  return `${bg}<text x="${cx}" y="${f(cy + set.numSize * 0.35)}" text-anchor="middle" font-family="sans-serif" ` +
+  return `${bg}${tint}<text x="${cx}" y="${f(cy + set.numSize * 0.35)}" text-anchor="middle" font-family="sans-serif" ` +
     `font-size="${set.numSize}" fill="#444" transform="rotate(${set.numRot} ${cx} ${cy})">${label}</text>`;
 }
 
