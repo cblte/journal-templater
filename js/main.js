@@ -55,7 +55,12 @@ const FIELDS = [
 ];
 
 let set = { ...DEFAULTS };
-try { Object.assign(set, JSON.parse(localStorage.getItem('jt-settings'))); } catch {}
+try {
+  const saved = JSON.parse(localStorage.getItem('jt-settings'));
+  // Alte Einstellungen (vor dem Raster-Feld) hatten numOff/numX = −2: verwerfen, sonst sitzt die Zahl versetzt
+  if (saved && 'numOff' in saved) { delete saved.numOff; delete saved.numX; }
+  Object.assign(set, saved);
+} catch {}
 let layout = LAYOUTS[0];
 
 const $ = (id) => document.getElementById(id);
