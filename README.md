@@ -33,12 +33,3 @@ js/info.js     Inhalt des Info-Reiters
 js/zoom.js     Zoom der Vorschau (Fit-Presets, Strg+Mausrad)
 legacy/        alter Stand, nur als Referenz (v. a. A6-Logik)
 ```
-
-## Designs
-
-Drei Varianten der Oberfläche (gleiche App, nur anderes CSS), erreichbar über den laufenden Server:
-- http://localhost:9000/designs/papier/
-- http://localhost:9000/designs/dunkel/
-- http://localhost:9000/designs/mono/
-
-Neues Design: Ordner mit `index.html` (Kopie der Haupt-`index.html`, Pfade `../../`) und einer `theme.css`, die die Variablen in `:root` überschreibt.
