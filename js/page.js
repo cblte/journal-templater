@@ -36,13 +36,14 @@ function number(label, side, set, { nx, ny, gx, gy }, header) {
   if (set.numH === 'none') return '';
   const left = side === 'L', gap = set.gap;
   const edge = { outer: left ? 'l' : 'r', inner: left ? 'r' : 'l', center: 'c', left: 'l', right: 'r' }[set.numH];
-  // Zellindex der Feldmitte; numX/numY verschieben zum Rand hin (Mitte: nach außen/oben bzw. unten)
-  const col = { l: 0, r: nx - 1, c: Math.floor((nx - 1) / 2) }[edge];
+  // Feld belegt numBoxW×numBoxH ganze Rasterzellen, beginnend an der Rasterkante (2×2 = genau 4 Punkte);
+  // numX/numY verschieben zum Rand hin (Mitte: nach außen/oben bzw. unten)
+  const bw = set.numBoxW * gap, bh = set.numBoxH * gap;
+  const c0 = { l: 0, r: nx - set.numBoxW, c: Math.floor((nx - set.numBoxW) / 2) }[edge];
   const dx = (edge === 'l' || (edge === 'c' && left)) ? -set.numX : set.numX;
   const top = set.numV === 'top';
-  const cx = f(gx + (col + 0.5) * gap + dx);
-  const cy = f((top ? (header ? gy + header / 2 : gy + gap / 2) : gy + (ny - 0.5) * gap) + (top ? -set.numY : set.numY));
-  const bw = set.numBoxW * gap, bh = set.numBoxH * gap;
+  const cx = f(gx + c0 * gap + bw / 2 + dx);
+  const cy = f((top ? (header ? gy + header / 2 : gy + bh / 2) : gy + ny * gap - bh / 2) + (top ? -set.numY : set.numY));
   const bg = set.numBg ? `<rect x="${f(cx - bw / 2)}" y="${f(cy - bh / 2)}" width="${f(bw)}" height="${f(bh)}" fill="#fff"/>` : '';
   // Hilfslinien: Feld warm eingefärbt (class "guides" = nie im Druck)
   const tint = set.guides ? `<rect class="guides" x="${f(cx - bw / 2)}" y="${f(cy - bh / 2)}" width="${f(bw)}" height="${f(bh)}" fill="#ff8a00" fill-opacity="0.3"/>` : '';
