@@ -44,7 +44,9 @@ function number(label, side, set, { nx, ny, gx, gy }, header) {
   const top = set.numV === 'top';
   const cx = f(gx + c0 * gap + bw / 2 + dx);
   const cy = f((top ? (header ? gy + header / 2 : gy + bh / 2) : gy + ny * gap - bh / 2) + (top ? -set.numY : set.numY));
-  const bg = set.numBg ? `<rect x="${f(cx - bw / 2)}" y="${f(cy - bh / 2)}" width="${f(bw)}" height="${f(bh)}" fill="#fff"/>` : '';
+  // Linienraster: Feld um halbe Strichstärke (+ Reserve) vergrößern, damit die Randlinien ganz verschwinden
+  const e = ['grid', 'cells', 'lines'].includes(set.type) ? set.width / 2 + 0.05 : 0;
+  const bg = set.numBg ? `<rect x="${f(cx - bw / 2 - e)}" y="${f(cy - bh / 2 - e)}" width="${f(bw + 2 * e)}" height="${f(bh + 2 * e)}" fill="#fff"/>` : '';
   // Hilfslinien: Feld warm eingefärbt (class "guides" = nie im Druck)
   const tint = set.guides ? `<rect class="guides" x="${f(cx - bw / 2)}" y="${f(cy - bh / 2)}" width="${f(bw)}" height="${f(bh)}" fill="#ff8a00" fill-opacity="0.3"/>` : '';
   // Grundlinie statt "central": Ziffern (Höhe ≈ 0,7 em) sitzen so in jedem Browser mittig im Feld
