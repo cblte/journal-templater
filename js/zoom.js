@@ -4,7 +4,7 @@ const MM = 96 / 25.4; // px pro mm bei 100 %
 const PAD = 48; // Stage-Innenabstand links+rechts bzw. oben+unten
 // Blattbreite in px je Fit-Modus; s = Blatt {w, h, pw} in mm
 const FIT = {
-  sheet: (w, h, s) => Math.min(w, (h * s.w) / s.h), // ganzes Blatt
+  sheet: (w, h, s) => 0.93 * Math.min(w, (h * s.w) / s.h), // ganzes Blatt, etwas Luft um das Blatt
   page: (w, h, s) => (w * s.w) / s.pw, // eine A5-Seite füllt die Breite
   width: (w) => w,
 };
@@ -23,15 +23,17 @@ export function initZoom(stage, bar) {
     bar.querySelector('output').textContent = `${Math.round(factor * 100)} %`;
     for (const b of bar.querySelectorAll('[data-z]')) b.setAttribute('aria-pressed', String(b.dataset.z === String(zoom)));
   };
-  const step = (m) => { zoom = Math.min(5, Math.max(0.2, factor * m)); apply(); };
+  const clamp = (z) => Math.min(5, Math.max(0.2, z));
+  const step = (m) => { zoom = clamp(factor * m); apply(); }; // stufenlos (Mausrad)
+  const stepPct = (d) => { zoom = clamp(Math.round(factor * 20) / 20 + d); apply(); }; // ±5-%-Raster (Buttons)
 
   bar.innerHTML = `<button data-z="sheet">Ganzes Blatt</button><button data-z="page">Seitenbreite</button>` +
     `<button data-z="width">Blattbreite</button><button data-z="1">100 %</button><button data-z="2">200 %</button>` +
-    `<button data-m="0.8" title="Verkleinern">−</button><output></output><button data-m="1.25" title="Vergrößern">+</button>`;
+    `<button data-d="-0.05" title="Verkleinern (−5 %)">−</button><output></output><button data-d="0.05" title="Vergrößern (+5 %)">+</button>`;
   bar.addEventListener('click', (e) => {
     const b = e.target.closest('button');
     if (!b) return;
-    if (b.dataset.m) return step(+b.dataset.m);
+    if (b.dataset.d) return stepPct(+b.dataset.d);
     zoom = isNaN(b.dataset.z) ? b.dataset.z : +b.dataset.z;
     apply();
   });
