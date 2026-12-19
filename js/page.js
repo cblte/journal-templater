@@ -58,9 +58,10 @@ function number(label, side, set, { nx, ny, gx, gy }, header) {
     `font-size="${set.numSize}" fill="#444" transform="rotate(${set.numRot} ${cx} ${cy})">${label}</text>`;
 }
 
-// Testdruck: Einstellungen als Text auf Seite 1. lines = [[Überschrift, Text mit " · " als Trenner]], bricht an der Breite um.
-function note(lines, { x, y, w, h }) {
-  const fs = 2.4, lh = 3.5, cpl = Math.floor(w / (fs * 0.52)), rows = [];
+// Testdruck: Einstellungen als Text auf Seite 1, je Zeile eine Rasterzeile (Mitte der Zelle, Anfang an der ersten Spalte).
+// lines = [[Überschrift, Text mit " · " als Trenner]]; bricht an der Rasterbreite um, schneidet unten bei Platzmangel ab.
+function note(lines, { nx, ny, gx, gy }, gap, skip) {
+  const fs = gap * 0.5, cpl = Math.floor(((nx - 1) * gap) / (fs * 0.55)), rows = [];
   for (const [head, text] of lines) {
     rows.push([head, 1]);
     let cur = '';
@@ -69,10 +70,12 @@ function note(lines, { x, y, w, h }) {
     }
     rows.push([cur]);
   }
+  rows.length = Math.min(rows.length, ny - skip - 2); // unten Platz für die Seitenzahl lassen
   const esc = (t) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;');
-  return `<rect x="${f(x)}" y="${f(y)}" width="${f(w)}" height="${f(Math.min(h, rows.length * lh + 2))}" fill="#fff"/>` +
-    rows.map(([t, bold], i) => `<text x="${f(x + 1)}" y="${f(y + (i + 1) * lh)}" font-family="sans-serif" font-size="${fs}" ` +
-      `fill="#444"${bold ? ' font-weight="700"' : ''}>${esc(t)}</text>`).join('');
+  const y0 = gy + skip * gap;
+  return `<rect x="${f(gx - 0.3)}" y="${f(y0 - 0.3)}" width="${f(nx * gap + 0.6)}" height="${f(rows.length * gap + 0.6)}" fill="#fff"/>` +
+    rows.map(([t, bold], i) => `<text x="${f(gx + gap / 2)}" y="${f(y0 + (i + 0.5) * gap + fs * 0.35)}" ` +
+      `font-family="Futura, 'Century Gothic', 'Trebuchet MS', sans-serif" font-size="${f(fs)}" fill="#444"${bold ? ' font-weight="700"' : ''}>${esc(t)}</text>`).join('');
 }
 
 // Hilfslinien-Zählung: Spalten in der ersten Rasterzeile unter der Kopfzone, Reihen in der ersten Spalte.
@@ -106,5 +109,5 @@ export function page({ id, label, side, ox = 0, oy = 0, w, h }, set) {
     // um o erweitert, damit Punkte/Linien auf den Rasterkanten nicht über die Fläche hinausragen
     ? `<rect x="${f(g.gx - o)}" y="${f(g.gy - o)}" width="${f(g.nx * set.gap + 2 * o)}" height="${f(header + 2 * o)}" fill="${set.headColor}"/>`
     : '';
-  return head + pattern(id, set, g, rows) + (set.note && label === 1 ? note(set.note, area) : '') + number(label, side, set, g, header) + guides;
+  return head + pattern(id, set, g, rows) + (set.note && label === 1 ? note(set.note, g, set.gap, rows) : '') + number(label, side, set, g, header) + guides;
 }
