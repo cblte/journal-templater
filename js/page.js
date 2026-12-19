@@ -44,9 +44,9 @@ function number(label, side, set, { nx, ny, gx, gy }, header) {
   const top = set.numV === 'top';
   const cx = f(gx + c0 * gap + bw / 2 + dx);
   const cy = f((top ? (header ? gy + header / 2 : gy + bh / 2) : gy + ny * gap - bh / 2) + (top ? -set.numY : set.numY));
-  // Linienraster: zur Seitenkante hin um halbe Strichstärke (+ Reserve) vergrößern, damit die Randlinien ganz verschwinden;
+  // Linien/Punkte liegen auf den Zellkanten: zur Seitenkante hin um halbe Strichstärke (Punkt: Radius) (+ Reserve) vergrößern, damit die Randlinien ganz verschwinden;
   // zu den Nachbarzellen hin um halbe Strichstärke verkleinern, damit deren Linien unversehrt bleiben
-  const lined = ['grid', 'cells', 'lines'].includes(set.type), h = set.width / 2;
+  const lined = set.type !== 'blank', h = set.type === 'dots' ? set.width : set.width / 2; // Punkte: Radius = Strichstärke
   const grow = (outer) => !lined ? 0 : outer ? h + 0.05 : -h;
   const eL = grow(edge === 'l'), eR = grow(edge === 'r'), eT = grow(top), eB = grow(!top);
   const box = (extra) => `<rect${extra} x="${f(cx - bw / 2 - eL)}" y="${f(cy - bh / 2 - eT)}" width="${f(bw + eL + eR)}" height="${f(bh + eT + eB)}"`;
