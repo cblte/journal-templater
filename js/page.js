@@ -14,6 +14,12 @@ export function pattern(id, { type, gap, color, width: lw, cellFrac }, { nx, ny,
   const rows = ny - skip;
   if (type === 'blank' || gap <= lw * 2 || nx < 1 || rows < 1) return '';
   const o = type === 'dots' ? lw : lw / 2;
+  // Punkte als Nulllängen-Striche mit runden Enden (eine Zeile = ein Pfad): bleibt bei jedem Zoom scharf, kein Kachel-Raster
+  if (type === 'dots') {
+    const y0 = gy + skip * gap, x1 = f(gx + nx * gap + 0.01);
+    const d = Array.from({ length: rows + 1 }, (_, r) => `M${f(gx)} ${f(y0 + r * gap)}H${x1}`).join('');
+    return `<path d="${d}" fill="none" stroke="${color}" stroke-width="${f(2 * lw)}" stroke-linecap="round" stroke-dasharray="0 ${gap}"/>`;
+  }
   const ox = f(gx - o), oy = f(gy + skip * gap - o);
   // U-Form: senkrechte Striche steigen von der Linie darunter nur bis frac der Zellhöhe auf (Lücke zur Linie darüber)
   const frac = Math.min(1, Math.max(0.3, (cellFrac || 80) / 100));
