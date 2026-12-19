@@ -10,6 +10,9 @@ const LAYOUTS = [
   { id: 'info', label: 'Info', info: true },
 ];
 
+// Standardfarbe je Muster: Punkte sind klein und brauchen mehr Grau (150), Linien/Kästchen 220
+const COLOR = (type) => (type === 'dots' ? '#969696' : '#dcdcdc');
+
 const DEFAULTS = {
   orient: 'landscape', a6: 'portrait', sheets: 6, cellFrac: 80, type: 'cells', gap: 5, color: '#dcdcdc', width: 0.2,
   mt: 10, mb: 10, mi: 10, mo: 10,
@@ -127,7 +130,12 @@ function field([key, label, type, o = {}, only]) {
   if (type === 'checkbox') el.checked = set[key]; else el.value = set[key];
   el.addEventListener('input', () => {
     const v = type === 'checkbox' ? el.checked : type === 'number' ? el.valueAsNumber : type === 'select' && !isNaN(el.value) ? +el.value : el.value;
-    if (v === v) { set[key] = v; draw(); }
+    if (v === v) {
+      // Musterwechsel: unveränderte Standardfarbe des alten Musters wandert mit
+      if (key === 'type' && set.color === COLOR(set.type)) $('panel').querySelector('[name=color]').value = set.color = COLOR(v);
+      set[key] = v;
+      draw();
+    }
   });
   const wrap = document.createElement('label');
   const text = document.createTextNode(Array.isArray(label) ? label[0] : label);
@@ -236,5 +244,5 @@ $('print').addEventListener('click', () => window.print());
 
 show(layout);
 const gray = (v) => parseInt(v.slice(1, 3), 16); // Grauwert 0–255 als Beschriftung
-presets('color', ['color'], ['#e6e6e6', '#dcdcdc', '#d2d2d2', '#c8c8c8', '#bebebe'], gray, true);
+presets('color', ['color'], ['#dcdcdc', '#c8c8c8', '#b4b4b4', '#a0a0a0', '#969696', '#828282'], gray, true);
 presets('headColor', ['headColor'], ['#f5f5f5', '#f0f0f0', '#ebebeb', '#e6e6e6'], gray, true);
