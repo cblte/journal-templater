@@ -44,7 +44,7 @@ export function render(set) {
         const [top, bottom] = sheetPages(N, leaf, back);
         const id = `p${k}${back ? 'b' : 'f'}${col}`;
         // Vorschau: jedes A5-Blatt (eine Spalte) in eigener Farbe; die Rückseite trägt dieselbe Farbe wie ihre Vorderseite
-        parts.push(`<rect class="guides" x="${col * CUT}" width="${CUT}" height="${H}" fill="${col ? '#2f9e6b' : '#3b6fd9'}" fill-opacity="0.1"/>`);
+        if (set.tints) parts.push(`<rect class="guides" x="${col * CUT}" width="${CUT}" height="${H}" fill="${col ? '#2f9e6b' : '#3b6fd9'}" fill-opacity="0.1"/>`);
         parts.push(slot(id + 't', top, col * CUT, 0, true), slot(id + 'b', bottom, col * CUT, FOLD));
         titles.push(`${top} | ${bottom}`);
       });

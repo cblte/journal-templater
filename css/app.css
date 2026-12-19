@@ -107,6 +107,9 @@ body {
   .stage svg { width: auto; height: auto; box-shadow: none; }
 }
 
+.tools { display: flex; gap: 4px; margin: 8px 0; }
+.tools select { flex: 1; min-width: 0; }
+.tools button { padding: 4px 8px; font: inherit; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); cursor: pointer; }
 .presets { display: flex; gap: 4px; margin-top: 6px; }
 .presets button { flex: 1; padding: 4px 0; font: inherit; border: 1px solid var(--line); border-radius: 4px; background: var(--surface); cursor: pointer; }
 

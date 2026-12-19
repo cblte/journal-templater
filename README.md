@@ -7,7 +7,9 @@ Layouts (Topbar):
 - **DIN A6 Notebook auf A4** – A4 quer, einmal schneiden, A5-Blätter falten (Cut-and-Stack, 8 Seiten je Bogen). A6 quer oder hoch (90° gedreht).
 - **Info** – Hinweise, Druck- und Bindeanleitung, Farben nach Monat für Cover.
 
-Einstellbar: Falzmarken, Hilfslinien mit Zählung der Spalten/Reihen (nur Vorschau), Blattzahl (Presets 16/32/48 Seiten), Muster (Linien, Kariert, Kariert U-Form, Punkte, Blanko), Abstand, Farbe (Standard #dcdcdc, Grau-Presets), Strichstärke (0,2 mm), Ränder (Presets 0/5/10 mm), Kopfzone (freie Zeilen oben), Seitenzahl (Position, 90°-Drehung), Duplex-Kante.
+Einstellbar: Falzmarken, Hilfslinien (Zählung der Spalten/Reihen) und Hilfsfarben (Zahlenfeld, A5-Blätter), beide nur in der Vorschau, Blattzahl (Presets 16/32/48 Seiten), Muster (Linien, Kariert, Kariert U-Form, Punkte, Blanko), Abstand, Farbe (Standard #dcdcdc, Grau-Presets), Strichstärke (0,2 mm), Ränder (Presets 0/5/10 mm), Kopfzone (freie Zeilen oben), Seitenzahl (Position, 90°-Drehung), Duplex-Kante.
+
+Der Browser merkt sich Einstellungen und Layout. „Standard" setzt alles zurück (A6 hoch, 48 Seiten, Kariert U-Form 80 %, Zahl außen unten); „Merken" legt die aktuellen Einstellungen als benannten Favoriten ab.
 
 ## Starten
 

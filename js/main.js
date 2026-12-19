@@ -11,10 +11,10 @@ const LAYOUTS = [
 ];
 
 const DEFAULTS = {
-  orient: 'landscape', a6: 'landscape', sheets: 4, cellFrac: 80, type: 'dots', gap: 5, color: '#dcdcdc', width: 0.2,
+  orient: 'landscape', a6: 'portrait', sheets: 6, cellFrac: 80, type: 'cells', gap: 5, color: '#dcdcdc', width: 0.2,
   mt: 10, mb: 10, mi: 10, mo: 10,
-  numH: 'right', numV: 'top', headRows: 2, headColor: '#f2f2f2', numRot: 0, numX: 0, numY: 0, numSize: 3.5, numBoxW: 2, numBoxH: 2,
-  flip: 'short', numBg: true, foldMarks: true, guides: false,
+  numH: 'outer', numV: 'bottom', headRows: 0, headColor: '#f2f2f2', numRot: 0, numX: 0, numY: 0, numSize: 3.5, numBoxW: 2, numBoxH: 2,
+  flip: 'short', numBg: true, foldMarks: true, guides: false, tints: false,
 };
 
 // [Gruppe, [[key, Label, Typ, Optionen, nur-für-Layout]]] – Reihenfolge = Reihenfolge im Panel
@@ -61,18 +61,24 @@ try {
   if (saved && 'numOff' in saved) { delete saved.numOff; delete saved.numX; }
   Object.assign(set, saved);
 } catch {}
-let layout = LAYOUTS[0];
+const START = LAYOUTS[1]; // Standard-Layout: A6 auf A4
+let layout = START;
+try { layout = LAYOUTS.find((l) => l.id === localStorage.getItem('jt-layout')) || START; } catch {}
 
 const $ = (id) => document.getElementById(id);
 const zoom = initZoom($('stage'), $('zoom'));
 
-// Hilfslinien-Schalter (nur Vorschau) in der Leiste über der Vorschau
-const guides = Object.assign(document.createElement('label'), { className: 'guides-toggle', innerHTML: '<input type="checkbox"> Hilfslinien' });
-guides.firstChild.checked = set.guides;
-guides.firstChild.addEventListener('input', (e) => { set.guides = e.target.checked; draw(); });
-$('zoom').append(guides);
+// Schalter (nur Vorschau, nie im Druck) in der Leiste über der Vorschau: Hilfslinien und Hilfsfarben
+const toggles = [['guides', 'Hilfslinien'], ['tints', 'Hilfsfarben']].map(([key, text]) => {
+  const label = Object.assign(document.createElement('label'), { className: 'guides-toggle', innerHTML: `<input type="checkbox"> ${text}` });
+  label.firstChild.addEventListener('input', (e) => { set[key] = e.target.checked; draw(); });
+  return [key, label];
+});
+toggles[0][1].style.marginLeft = 'auto';
+$('zoom').append(...toggles.map(([, l]) => l));
 
 function draw() {
+  for (const [key, label] of toggles) label.firstChild.checked = set[key];
   try { localStorage.setItem('jt-settings', JSON.stringify(set)); } catch {}
   $('panel').hidden = !!layout.info;
   $('print').hidden = !!layout.info;
@@ -118,6 +124,43 @@ function field([key, label, type, o = {}, only]) {
 }
 
 $('panel').append(Object.assign(document.createElement('p'), { id: 'info' }));
+const tools = Object.assign(document.createElement('div'), { className: 'tools' });
+$('info').after(tools);
+const store = (key, v) => { try { localStorage.setItem(key, JSON.stringify(v)); } catch {} };
+// Einstellungen übernehmen: Felder, Schalter und Layout nachziehen
+function apply(next, l) {
+  set = { ...DEFAULTS, ...next };
+  for (const el of $('panel').querySelectorAll('[name]')) el[el.type === 'checkbox' ? 'checked' : 'value'] = set[el.name];
+  show(l);
+}
+const btn = (text, fn) => Object.assign(document.createElement('button'), { type: 'button', textContent: text, onclick: fn });
+
+// Favoriten: benannte Einstellungen samt Layout, im Browser gespeichert
+let favs = {};
+try { favs = JSON.parse(localStorage.getItem('jt-favs')) || {}; } catch {}
+const favSel = document.createElement('select');
+const favList = (pick) => {
+  favSel.innerHTML = '<option value="">Favoriten …</option>' + Object.keys(favs).map((n) => `<option>${n.replace(/</g, '&lt;')}</option>`).join('');
+  if (pick) favSel.value = pick;
+};
+favList();
+favSel.addEventListener('input', () => {
+  const f = favs[favSel.value];
+  if (f) apply(f.set, LAYOUTS.find((l) => l.id === f.layout) || START);
+});
+tools.append(btn('Standard', () => apply({}, START)), favSel, btn('Merken', () => {
+  const name = prompt('Name des Favoriten:', favSel.value)?.trim();
+  if (!name) return;
+  favs[name] = { layout: layout.render ? layout.id : START.id, set: { ...set } };
+  store('jt-favs', favs);
+  favList(name);
+}), btn('Löschen', () => {
+  if (!favs[favSel.value]) return;
+  delete favs[favSel.value];
+  store('jt-favs', favs);
+  favList();
+}));
+
 // Einklappbare Blöcke mit eigener Tönung; offen/zu wird gemerkt
 const TINTS = ['#e8826f', '#8fb59c', '#e6b85c', '#9db8d2', '#b9a5cf', '#a7aeb8'];
 let openState = {};
@@ -158,23 +201,25 @@ function presets(after, keys, values, text, paint, map = (v) => v) {
 presets('sheets', ['sheets'], [16, 32, 48], (n) => `${n} S.`, false, (n) => n / layout.perSheet);
 presets('mo', ['mt', 'mb', 'mi', 'mo'], [0, 5, 10], (mm) => `${mm} mm`);
 
-for (const l of LAYOUTS) {
-  const btn = Object.assign(document.createElement('button'), { type: 'button', textContent: l.label });
-  btn.addEventListener('click', () => {
-    layout = l;
-    for (const b of $('layouts').children) b.setAttribute('aria-current', String(b === btn));
-    draw();
-  });
-  $('layouts').append(btn);
+const tabs = new Map();
+function show(l) {
+  layout = l;
+  try { localStorage.setItem('jt-layout', l.id); } catch {}
+  for (const [id, b] of tabs) b.setAttribute('aria-current', String(id === l.id));
+  draw();
 }
-$('layouts').firstChild.setAttribute('aria-current', 'true');
+for (const l of LAYOUTS) {
+  const b = btn(l.label, () => show(l));
+  tabs.set(l.id, b);
+  $('layouts').append(b);
+}
 $('stage').addEventListener('click', (e) => {
   const hex = e.target.closest('[data-hex]')?.dataset.hex;
   if (hex) navigator.clipboard?.writeText(hex);
 });
 $('print').addEventListener('click', () => window.print());
 
-draw();
+show(layout);
 const gray = (v) => parseInt(v.slice(1, 3), 16); // Grauwert 0–255 als Beschriftung
 presets('color', ['color'], ['#e6e6e6', '#dcdcdc', '#d2d2d2', '#c8c8c8', '#bebebe'], gray, true);
 presets('headColor', ['headColor'], ['#f5f5f5', '#f0f0f0', '#ebebeb', '#e6e6e6'], gray, true);
