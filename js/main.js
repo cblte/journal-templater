@@ -14,7 +14,7 @@ const DEFAULTS = {
   orient: 'landscape', a6: 'portrait', sheets: 6, cellFrac: 80, type: 'cells', gap: 5, color: '#dcdcdc', width: 0.2,
   mt: 10, mb: 10, mi: 10, mo: 10,
   numH: 'outer', numV: 'bottom', headRows: 0, headColor: '#f2f2f2', numRot: 0, numX: 0, numY: 0, numSize: 3.5, numBoxW: 2, numBoxH: 2,
-  flip: 'short', numBg: true, foldMarks: true, guides: false, tints: false,
+  flip: 'short', numBg: true, foldMarks: true, guides: false, tints: false, testPrint: false,
 };
 
 // [Gruppe, [[key, Label, Typ, Optionen, nur-für-Layout]]] – Reihenfolge = Reihenfolge im Panel
@@ -51,6 +51,7 @@ const FIELDS = [
   ['Marken', [
     ['foldMarks', 'Falz-/Schnittmarken drucken', 'checkbox'],
   ]],
+  ['Testdruck', [['testPrint', 'Einstellungen auf Seite 1 drucken', 'checkbox']]],
   ['Duplex', [['flip', 'Wenden über', 'select', SEL({ short: 'Kurze Kante', long: 'Lange Kante' })]]],
 ];
 
@@ -77,6 +78,17 @@ const toggles = [['guides', 'Hilfslinien'], ['tints', 'Hilfsfarben']].map(([key,
 toggles[0][1].style.marginLeft = 'auto';
 $('zoom').append(...toggles.map(([, l]) => l));
 
+// Testdruck: alle sichtbaren Einstellungen als [Überschrift, Text]-Zeilen
+function summary() {
+  const shown = (only) => (typeof only === 'function' ? only(set) : !only || only === layout.id);
+  const lines = FIELDS.map(([title, fields]) => [title, fields.filter(([key, , , , only]) => key !== 'testPrint' && shown(only)).map(([key, label, type, o]) => {
+    const name = Array.isArray(label) ? label[layout.mirrored?.(set) ? 0 : 1] : label;
+    const v = type === 'select' ? o.opts[set[key]] : type === 'checkbox' ? (set[key] ? 'ja' : 'nein') : set[key];
+    return `${name}: ${v}`;
+  }).join(' · ')]).filter(([, t]) => t);
+  return [['Testdruck', `${new Date().toLocaleDateString('de-DE')} · ${layout.label} · ${layout.perSheet * set.sheets} Seiten`], ...lines];
+}
+
 function draw() {
   for (const [key, label] of toggles) label.firstChild.checked = set[key];
   try { localStorage.setItem('jt-settings', JSON.stringify(set)); } catch {}
@@ -84,7 +96,7 @@ function draw() {
   $('print').hidden = !!layout.info;
   $('zoom').hidden = !layout.render;
   $('stage').innerHTML = layout.info ? INFO : layout.render
-    ? layout.render(set).map((s) => `<figure><figcaption>${s.title}</figcaption>${s.svg}</figure>`).join('')
+    ? layout.render(set.testPrint ? { ...set, note: summary() } : set).map((s) => `<figure><figcaption>${s.title}</figcaption>${s.svg}</figure>`).join('')
     : `<p class="placeholder">${layout.label}: noch nicht implementiert</p>`;
   for (const [node, mirrored, plain] of dynLabels) node.data = layout.mirrored?.(set) ? mirrored : plain;
   for (const [el, only] of onlyFor) el.hidden = typeof only === 'function' ? !only(set) : only !== layout.id;
