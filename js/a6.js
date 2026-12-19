@@ -26,9 +26,12 @@ export function render(set) {
       : '');
 
   // Eine A6-Seite im Slot (x, y); im Hochformat 90° gedreht, Parität bestimmt linke/rechte Seite
-  const slot = (id, label, x, y) => {
+  // Quer ist das Heft an der langen Kante gebunden: obere Seiten haben den Falz unten, untere oben –
+  // „unten" (außen) heißt deshalb für obere Seiten: oben, an der vom Falz abgewandten Kante.
+  const slot = (id, label, x, y, upper) => {
     const side = portrait && label % 2 === 0 ? 'L' : 'R';
-    const body = page({ id, label, side, w: pw, h: ph }, set);
+    const num = !portrait && upper ? { ...set, numV: set.numV === 'top' ? 'bottom' : 'top' } : set;
+    const body = page({ id, label, side, w: pw, h: ph }, num);
     return `<g transform="${portrait ? `translate(${x + CUT},${y}) rotate(90)` : `translate(${x},${y})`}">${body}</g>`;
   };
 
@@ -42,7 +45,7 @@ export function render(set) {
         const id = `p${k}${back ? 'b' : 'f'}${col}`;
         // Vorschau: jedes A5-Blatt (eine Spalte) in eigener Farbe; die Rückseite trägt dieselbe Farbe wie ihre Vorderseite
         parts.push(`<rect class="guides" x="${col * CUT}" width="${CUT}" height="${H}" fill="${col ? '#2f9e6b' : '#3b6fd9'}" fill-opacity="0.1"/>`);
-        parts.push(slot(id + 't', top, col * CUT, 0), slot(id + 'b', bottom, col * CUT, FOLD));
+        parts.push(slot(id + 't', top, col * CUT, 0, true), slot(id + 'b', bottom, col * CUT, FOLD));
         titles.push(`${top} | ${bottom}`);
       });
       // Kurzkanten-Duplex wendet links↔rechts: Rückseite wird 180° gedreht (Langkante: nicht)
