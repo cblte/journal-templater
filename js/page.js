@@ -79,10 +79,10 @@ export function page({ id, label, side, ox = 0, oy = 0, w, h }, set) {
   const rows = Math.min(set.headRows || 0, g.ny);
   const header = rows * set.gap;
   const o = set.type === 'dots' ? set.width : set.width / 2;
-  // Hilfslinien (class "guides") erscheinen nur in der Vorschau, nie im Druck
+  // Hilfslinien (class "guides") erscheinen nur in der Vorschau, nie im Druck; ohne Seitenrahmen, der würde sich
+  // an Falz/Schnitt mit deren gestrichelter Linie überlagern und sie durchgezogen aussehen lassen
   const guides = set.guides
     ? `<g class="guides" fill="none" stroke="#2b5fd9" stroke-width="0.2" stroke-dasharray="1 1">` +
-      `<rect x="${ox}" y="${oy}" width="${w}" height="${h}"/>` +
       `<rect x="${f(area.x)}" y="${f(area.y)}" width="${f(area.w)}" height="${f(area.h)}"/>${counts(g, rows, set.gap)}</g>`
     : '';
   const head = header
