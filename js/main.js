@@ -51,7 +51,6 @@ const FIELDS = [
   ['Marken', [
     ['foldMarks', 'Falz-/Schnittmarken drucken', 'checkbox'],
   ]],
-  ['Testdruck', [['testPrint', 'Einstellungen auf Seite 1 drucken', 'checkbox']]],
   ['Duplex', [['flip', 'Wenden über', 'select', SEL({ short: 'Kurze Kante', long: 'Lange Kante' })]]],
 ];
 
@@ -93,7 +92,8 @@ function draw() {
   for (const [key, label] of toggles) label.firstChild.checked = set[key];
   try { localStorage.setItem('jt-settings', JSON.stringify(set)); } catch {}
   $('panel').hidden = !!layout.info;
-  $('print').hidden = !!layout.info;
+  $('print').hidden = $('testprint').hidden = !!layout.info;
+  $('testprint').firstChild.checked = set.testPrint;
   $('zoom').hidden = !layout.render;
   $('stage').innerHTML = layout.info ? INFO : layout.render
     ? layout.render(set.testPrint ? { ...set, note: summary() } : set).map((s) => `<figure><figcaption>${s.title}</figcaption>${s.svg}</figure>`).join('')
@@ -229,6 +229,7 @@ $('stage').addEventListener('click', (e) => {
   const hex = e.target.closest('[data-hex]')?.dataset.hex;
   if (hex) navigator.clipboard?.writeText(hex);
 });
+$('testprint').firstChild.addEventListener('input', (e) => { set.testPrint = e.target.checked; draw(); });
 $('print').addEventListener('click', () => window.print());
 
 show(layout);
