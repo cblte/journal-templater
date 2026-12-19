@@ -14,7 +14,7 @@ const DEFAULTS = {
   orient: 'landscape', a6: 'portrait', sheets: 6, cellFrac: 80, type: 'cells', gap: 5, color: '#dcdcdc', width: 0.2,
   mt: 10, mb: 10, mi: 10, mo: 10,
   numH: 'outer', numV: 'bottom', headRows: 0, headColor: '#f2f2f2', numRot: 0, numX: 0, numY: 0, numSize: 3.5, numBoxW: 2, numBoxH: 2,
-  flip: 'short', numBg: true, foldMarks: true, guides: false, tints: false, testPrint: false,
+  flip: 'short', numBg: true, foldMarks: true, frame: false, frameLen: 1, guides: false, tints: false, testPrint: false,
 };
 
 // [Gruppe, [[key, Label, Typ, Optionen, nur-für-Layout]]] – Reihenfolge = Reihenfolge im Panel
@@ -30,6 +30,8 @@ const FIELDS = [
     ['cellFrac', 'U-Form: Strichhöhe (%)', 'number', { min: 30, max: 100, step: 5 }, (s) => s.type === 'cells'],
     ['color', 'Farbe', 'color'],
     ['width', 'Strichstärke (mm)', 'number', { min: 0.05, step: 0.05 }],
+    ['frame', 'Rahmen an den Ecken', 'checkbox'],
+    ['frameLen', 'Rahmen: Armlänge (Zellen)', 'number', { min: 0.5, step: 0.5 }, (s) => s.frame],
   ]],
   ['Ränder (mm)', [
     ['mt', 'Oben', 'number', { min: 0 }], ['mb', 'Unten', 'number', { min: 0 }],

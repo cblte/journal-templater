@@ -64,6 +64,14 @@ function number(label, side, set, { nx, ny, gx, gy }, header) {
     `font-size="${set.numSize}" fill="#444" transform="rotate(${set.numRot} ${cx} ${cy})">${label}</text>`;
 }
 
+// Rahmen nur an den Ecken des Rasters: L-Winkel mit Armlänge len Zellen, Mitte der Linie auf der Rasterkante
+function corners({ nx, ny, gx, gy }, gap, len, color, lw) {
+  const a = len * gap, x1 = gx + nx * gap, y1 = gy + ny * gap;
+  const d = `M${f(gx)} ${f(gy + a)}V${f(gy)}H${f(gx + a)}M${f(x1 - a)} ${f(gy)}H${f(x1)}V${f(gy + a)}` +
+    `M${f(x1)} ${f(y1 - a)}V${f(y1)}H${f(x1 - a)}M${f(gx + a)} ${f(y1)}H${f(gx)}V${f(y1 - a)}`;
+  return `<path d="${d}" fill="none" stroke="${color}" stroke-width="${lw}" stroke-linejoin="miter"/>`;
+}
+
 // Testdruck: Einstellungen als Text auf Seite 1, je Zeile eine Rasterzeile (Mitte der Zelle, Anfang an der ersten Spalte).
 // lines = [[Überschrift, Text mit " · " als Trenner]]; bricht an der Rasterbreite um, schneidet unten bei Platzmangel ab.
 function note(lines, { nx, ny, gx, gy }, gap, skip) {
@@ -115,5 +123,5 @@ export function page({ id, label, side, ox = 0, oy = 0, w, h }, set) {
     // um o erweitert, damit Punkte/Linien auf den Rasterkanten nicht über die Fläche hinausragen
     ? `<rect x="${f(g.gx - o)}" y="${f(g.gy - o)}" width="${f(g.nx * set.gap + 2 * o)}" height="${f(header + 2 * o)}" fill="${set.headColor}"/>`
     : '';
-  return head + pattern(id, set, g, rows) + (set.note && label === 1 ? note(set.note, g, set.gap, rows) : '') + number(label, side, set, g, header) + guides;
+  return head + pattern(id, set, g, rows) + (set.frame ? corners(g, set.gap, set.frameLen, set.color, f(set.width * 1.5)) : '') + (set.note && label === 1 ? note(set.note, g, set.gap, rows) : '') + number(label, side, set, g, header) + guides;
 }
