@@ -21,8 +21,8 @@ export function render(set) {
     ? `<g stroke="#dcdcdc" stroke-width="0.2"><path d="M${CUT} 3V8M${CUT} ${H - 8}V${H - 3}"/>` +
       `<path stroke-dasharray="1 1" d="M3 ${FOLD}H8M${CUT - 8} ${FOLD}H${CUT - 3}M${CUT + 3} ${FOLD}H${CUT + 8}M${W - 8} ${FOLD}H${W - 3}"/></g>`
     : '') +
-    (set.guides
-      ? `<path class="guides" d="M${CUT} 0V${H}M0 ${FOLD}H${W}" stroke="#2b5fd9" stroke-width="0.2" stroke-dasharray="1 1"/>`
+    (set.guides // Schnitt durchgezogen, Falz gestrichelt (wie die gedruckten Marken)
+      ? `<g class="guides" stroke="#2b5fd9" stroke-width="0.2"><path d="M${CUT} 0V${H}"/><path stroke-dasharray="1 1" d="M0 ${FOLD}H${W}"/></g>`
       : '');
 
   // Eine A6-Seite im Slot (x, y); im Hochformat 90° gedreht, Parität bestimmt linke/rechte Seite
