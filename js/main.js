@@ -1,6 +1,6 @@
 import { render as renderA5, size as sizeA5 } from './a5.js';
 import { render as renderA6, size as sizeA6, perSheet as psA6, mirrored as mirA6 } from './a6.js';
-import { FONTS, render as renderCover, size as sizeCover, pageCss as cssCover } from './cover.js';
+import { FONTS, hasImage, setImage, clearImage, loadImage, render as renderCover, size as sizeCover, pageCss as cssCover } from './cover.js';
 import { MONTHS } from './months.js';
 import { INFO } from './info.js';
 import { initZoom } from './zoom.js';
@@ -25,6 +25,7 @@ const DEFAULTS = {
   sub: String(new Date().getFullYear()), subSize: 4.5, subX: 50, subY: 49, freeText: '', freeSize: 3.5, freeAlign: 'left', freeX: 15, freeY: 68,
   credit: 'Made by Carsten', creditSide: 'front', creditSize: 2.8, creditX: 50, creditY: 94,
   backText: '', backSize: 3.5, backAlign: 'center', backX: 50, backY: 92,
+  imgMode: 'none', imgZoom: 100, imgX: 0, imgY: 0, imgDim: 0, textAuto: false, textOutline: 'none', outlineW: 0.5,
   cMarks: true, staples: true, stapleInset: 30,
   flip: 'short', numBg: true, foldMarks: true, frame: false, frameLen: 1, guides: false, tints: false, testPrint: false,
 };
@@ -42,6 +43,20 @@ const FIELDS = [
     ['tone', 'Hintergrundfarbe', 'select', SEL({ primary: 'Dunkel (Hauptfarbe)', soft: 'Hell', accent: 'Akzentfarbe', custom: 'Eigene' }), (s) => s.fill === 'full'],
     ['bg', 'Eigene Hintergrundfarbe', 'color', {}, (s) => s.fill === 'full' && s.tone === 'custom'],
     ['carton', 'Kartonfarbe (nur Vorschau)', 'select', SEL({ month: 'Passend zum Monat', white: 'Weiß', kraft: 'Kraft', dark: 'Dunkel' }), (s) => s.fill === 'none'],
+  ]],
+  ['Bild', [
+    ['photo', 'Bild wählen', 'file', {}, 'cover'],
+    ['imgMode', 'Bild als', 'select', SEL({ none: 'Kein Bild', paper: 'Ganzes Papier (mit Beschnitt)', sheet: 'A5-Doppelseite', front: 'Nur Vorderseite', back: 'Nur Rückseite' }), 'cover'],
+    ['imgZoom', 'Zoom (%)', 'number', { min: 100, max: 400, step: 5 }, (s) => s.imgMode !== 'none'],
+    ['imgX', 'Verschieben horizontal (%)', 'number', { step: 1 }, (s) => s.imgMode !== 'none'],
+    ['imgY', 'Verschieben vertikal (%)', 'number', { step: 1 }, (s) => s.imgMode !== 'none'],
+    ['imgDim', 'Abdunkeln (+) / Aufhellen (−) (%)', 'number', { min: -80, max: 80, step: 5 }, (s) => s.imgMode !== 'none'],
+    ['photoDel', 'Bild entfernen', 'action', {}, () => hasImage()],
+  ]],
+  ['Lesbarkeit', [
+    ['textAuto', 'Schriftfarbe automatisch anpassen', 'checkbox', {}, 'cover'],
+    ['textOutline', 'Schrift-Rahmen', 'select', SEL({ none: 'Keiner', auto: 'Automatisch (Gegenfarbe)', light: 'Hell', dark: 'Dunkel' }), 'cover'],
+    ['outlineW', 'Rahmenbreite (mm)', 'number', { min: 0.1, step: 0.1 }, (s) => s.textOutline !== 'none'],
   ]],
   ['Titel', [
     ['title', 'Titel (Enter = neue Zeile)', 'textarea', {}, 'cover'],
@@ -187,9 +202,28 @@ function draw() {
 // Felder mit zwei Beschriftungen: [Textknoten, Innen/Außen-Variante, Links/Rechts-Variante]
 const dynLabels = [];
 const onlyFor = []; // alle Felder: [Element, Layout-ID oder Funktion(set) oder undefined, Cover-Feld?]
-const COVER = new Set(['Papier & Farbe', 'Titel', 'Untertitel', 'Freitext Vorderseite', 'Freitext Rückseite', 'Signatur', 'Cover-Marken']); // Blöcke nur für den Cover-Reiter
+const COVER = new Set(['Papier & Farbe', 'Bild', 'Lesbarkeit', 'Titel', 'Untertitel', 'Freitext Vorderseite', 'Freitext Rückseite', 'Signatur', 'Cover-Marken']); // Blöcke nur für den Cover-Reiter
 
 function field([key, label, type, o = {}, only], cover) {
+  if (type === 'file' || type === 'action') {
+    const wrap = document.createElement('label');
+    wrap.className = 'stack';
+    if (type === 'file') {
+      const el = Object.assign(document.createElement('input'), { type: 'file', accept: 'image/*' });
+      el.addEventListener('change', async () => {
+        if (!el.files[0]) return;
+        await setImage(el.files[0]);
+        if (set.imgMode === 'none') { set.imgMode = 'paper'; $('panel').querySelector('[name=imgMode]').value = 'paper'; }
+        el.value = '';
+        draw();
+      });
+      wrap.append(label, el);
+    } else {
+      wrap.append(btn(label, () => { clearImage(); set.imgMode = 'none'; $('panel').querySelector('[name=imgMode]').value = 'none'; draw(); }));
+    }
+    onlyFor.push([wrap, only, cover]);
+    return wrap;
+  }
   const el = document.createElement(type === 'select' ? 'select' : type === 'textarea' ? 'textarea' : 'input');
   if (type === 'textarea') {
     el.rows = key === 'title' ? 2 : 3;
@@ -337,6 +371,7 @@ $('stage').addEventListener('click', (e) => {
 $('testprint').firstChild.addEventListener('input', (e) => { set.testPrint = e.target.checked; draw(); });
 $('print').addEventListener('click', () => window.print());
 
+loadImage().then(() => draw()); // gespeichertes Cover-Bild nachladen
 show(layout);
 const gray = (v) => parseInt(v.slice(1, 3), 16); // Grauwert 0–255 als Beschriftung
 presets('color', ['color'], ['#dcdcdc', '#c8c8c8', '#b4b4b4', '#a0a0a0', '#969696', '#828282'], gray, true);
