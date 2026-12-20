@@ -43,6 +43,7 @@ export function render(s) {
 
   const [tx, ty] = at('front', s.titleX, s.titleY), [sx, sy] = at('front', s.subX, s.subY);
   const [fx, fy] = at('front', s.freeX, s.freeY), [bx, by] = at('back', s.backX, s.backY);
+  const [cx0, cy0] = at(s.creditSide === 'back' ? 'back' : 'front', s.creditX, s.creditY);
   const ruleW = 18, anchorX = { left: 0, center: -ruleW / 2, right: -ruleW }[s.titleAlign];
   const lines = String(s.title || '').split(/\||\n/).length, ry = ty + ((lines - 1) / 2) * s.titleSize * 1.15 + s.titleSize * 0.75;
   const art =
@@ -50,7 +51,8 @@ export function render(s) {
     (s.rule ? `<path d="M${f(tx + anchorX)} ${f(ry)}h${ruleW}" stroke="${accent}" stroke-width="0.6"/>` : '') +
     text(s.sub, { x: sx, y: sy, size: s.subSize, align: s.titleAlign, font: 'futura', fg }) +
     text(s.freeText, { x: fx, y: fy, size: s.freeSize, align: s.freeAlign, font: 'futura', fg, spacing: 1.45, top: 1 }) +
-    text(s.backText, { x: bx, y: by, size: s.backSize, align: s.backAlign, font: 'futura', fg, spacing: 1.45, top: 1 });
+    text(s.backText, { x: bx, y: by, size: s.backSize, align: s.backAlign, font: 'futura', fg, spacing: 1.45, top: 1 }) +
+    (s.creditSide === 'none' ? '' : text(s.credit, { x: cx0, y: cy0, size: s.creditSize, align: 'center', font: 'futura', fg }));
 
   // Marken (Schnitt-, Falz-, Tackerpunkte): doppelt gezeichnet (weiß unter dunkel), damit sie auf jeder Farbe lesbar sind
   const gap = 1.5, room = (m) => Math.min(5, m - gap - 0.5);
