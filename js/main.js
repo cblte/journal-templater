@@ -22,7 +22,8 @@ const DEFAULTS = {
   numH: 'outer', numV: 'bottom', headRows: 0, headColor: '#f2f2f2', numRot: 0, numX: 0, numY: 0, numSize: 3.5, numBoxW: 2, numBoxH: 2,
   paper: 'a4', paperW: 160, paperH: 220, month: new Date().getMonth(), fill: 'none', tone: 'primary', bg: '#3E5669', fg: MONTHS[new Date().getMonth()][2], carton: 'month',
   title: 'Journal', titleFont: 'serif', titleSize: 11, titleAlign: 'center', titleX: 50, titleY: 38, rule: true,
-  sub: String(new Date().getFullYear()), subSize: 4.5, subX: 50, subY: 49, backText: '', backSize: 3.5, backX: 50, backY: 92,
+  sub: String(new Date().getFullYear()), subSize: 4.5, subX: 50, subY: 49, freeText: '', freeSize: 3.5, freeAlign: 'left', freeX: 15, freeY: 68,
+  backText: '', backSize: 3.5, backAlign: 'center', backX: 50, backY: 92,
   cMarks: true, staples: true, stapleInset: 30,
   flip: 'short', numBg: true, foldMarks: true, frame: false, frameLen: 1, guides: false, tints: false, testPrint: false,
 };
@@ -50,15 +51,21 @@ const FIELDS = [
     ['titleY', 'Position vertikal (%)', 'number', { step: 1 }, 'cover'],
     ['rule', 'Akzentlinie unter dem Titel', 'checkbox', {}, 'cover'],
   ]],
-  ['Untertitel & Rückseite', [
+  ['Untertitel & Freitext', [
     ['sub', 'Untertitel', 'text', {}, 'cover'],
     ['subSize', 'Größe (mm)', 'number', { min: 2, step: 0.5 }, 'cover'],
     ['subX', 'Position horizontal (%)', 'number', { step: 1 }, 'cover'],
     ['subY', 'Position vertikal (%)', 'number', { step: 1 }, 'cover'],
-    ['backText', 'Text Rückseite', 'text', {}, 'cover'],
-    ['backSize', 'Größe Rückseite (mm)', 'number', { min: 2, step: 0.5 }, 'cover'],
-    ['backX', 'Rückseite horizontal (%)', 'number', { step: 1 }, 'cover'],
-    ['backY', 'Rückseite vertikal (%)', 'number', { step: 1 }, 'cover'],
+    ['freeText', 'Freitext Vorderseite', 'textarea', {}, 'cover'],
+    ['freeSize', 'Größe (mm)', 'number', { min: 2, step: 0.5 }, 'cover'],
+    ['freeAlign', 'Ausrichtung', 'select', SEL({ left: 'Links', center: 'Mitte', right: 'Rechts' }), 'cover'],
+    ['freeX', 'Position horizontal (%)', 'number', { step: 1 }, 'cover'],
+    ['freeY', 'Position vertikal (%)', 'number', { step: 1 }, 'cover'],
+    ['backText', 'Freitext Rückseite', 'textarea', {}, 'cover'],
+    ['backSize', 'Größe (mm)', 'number', { min: 2, step: 0.5 }, 'cover'],
+    ['backAlign', 'Ausrichtung', 'select', SEL({ left: 'Links', center: 'Mitte', right: 'Rechts' }), 'cover'],
+    ['backX', 'Position horizontal (%)', 'number', { step: 1 }, 'cover'],
+    ['backY', 'Position vertikal (%)', 'number', { step: 1 }, 'cover'],
   ]],
   ['Cover-Marken', [
     ['cMarks', 'Schnitt- und Falzmarken', 'checkbox', {}, 'cover'],
@@ -164,11 +171,13 @@ function draw() {
 // Felder mit zwei Beschriftungen: [Textknoten, Innen/Außen-Variante, Links/Rechts-Variante]
 const dynLabels = [];
 const onlyFor = []; // alle Felder: [Element, Layout-ID oder Funktion(set) oder undefined, Cover-Feld?]
-const COVER = new Set(['Papier & Farbe', 'Titel', 'Untertitel & Rückseite', 'Cover-Marken']); // Blöcke nur für den Cover-Reiter
+const COVER = new Set(['Papier & Farbe', 'Titel', 'Untertitel & Freitext', 'Cover-Marken']); // Blöcke nur für den Cover-Reiter
 
 function field([key, label, type, o = {}, only], cover) {
-  const el = document.createElement(type === 'select' ? 'select' : 'input');
-  if (type === 'select') {
+  const el = document.createElement(type === 'select' ? 'select' : type === 'textarea' ? 'textarea' : 'input');
+  if (type === 'textarea') {
+    el.rows = 3;
+  } else if (type === 'select') {
     el.innerHTML = Object.entries(o.opts).map(([v, t]) => `<option value="${v}">${t}</option>`).join('');
   } else {
     el.type = type;

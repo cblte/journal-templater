@@ -86,7 +86,8 @@ body {
 .panel h2 { margin: 18px 0 6px; padding-bottom: 2px; border-bottom: 1px solid var(--line); font: italic 14px var(--serif); color: var(--muted); }
 .panel #info { margin: 0; color: var(--muted); }
 .panel label { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin: 4px 0; }
-.panel input, .panel select { width: 120px; font: inherit; }
+.panel input, .panel select, .panel textarea { width: 120px; font: inherit; }
+.panel textarea { width: 170px; resize: vertical; }
 .panel input[type="color"] { padding: 0; }
 
 .stage { flex: 1; min-height: 0; padding: 24px; overflow: auto; display: block; }
@@ -133,7 +134,7 @@ body {
 .panel label[hidden], .panel details[hidden] { display: none; }
 
 button, input, select { color: inherit; }
-.panel select, .panel input:not([type="checkbox"]):not([type="color"]) { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 2px 4px; }
+.panel select, .panel textarea, .panel input:not([type="checkbox"]):not([type="color"]) { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 2px 4px; }
 
 /* Panel-Blöcke: einklappbar, gerahmt, Kopf in Blocktönung */
 .panel details { margin: 10px 0; background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--tint); border-radius: var(--radius); overflow: hidden; }

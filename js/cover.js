@@ -25,12 +25,12 @@ function colors(s) {
   return { bg, fg: s.fg, accent: s.fg, carton };
 }
 
-// Text mit „|" als Zeilenumbruch, Block um (x, y) vertikal zentriert; x% / y% beziehen sich auf die Cover-Seite
-function text(t, { x, y, size, align, font, fg }) {
-  const lines = String(t || '').split('|'), lh = size * 1.15;
+// Text mit Zeilenumbruch (Enter oder „|"), Block um (x, y) vertikal zentriert (top: erste Zeile bei y); x% / y% beziehen sich auf die Cover-Seite
+function text(t, { x, y, size, align, font, fg, spacing = 1.15, top }) {
+  const lines = String(t || '').split(/\||\n/), lh = size * spacing;
   const anchor = { left: 'start', center: 'middle', right: 'end' }[align];
   const esc = (v) => v.replace(/&/g, '&amp;').replace(/</g, '&lt;');
-  return lines.map((l, i) => `<text x="${f(x)}" y="${f(y + (i - (lines.length - 1) / 2) * lh + size * 0.35)}" text-anchor="${anchor}" ` +
+  return lines.map((l, i) => `<text x="${f(x)}" y="${f(y + (i - (top ? 0 : (lines.length - 1) / 2)) * lh + size * 0.35)}" text-anchor="${anchor}" ` +
     `font-family="${FONT[font]}"${font === 'serif' ? ' font-style="italic"' : ''} font-size="${size}" fill="${fg}">${esc(l)}</text>`).join('');
 }
 
@@ -41,14 +41,16 @@ export function render(s) {
   const px = (side) => ox + (side === 'front' ? PANEL : 0); // linke Kante der Cover-Seite
   const at = (side, xp, yp) => [px(side) + (xp / 100) * PANEL, oy + (yp / 100) * SPREAD.h];
 
-  const [tx, ty] = at('front', s.titleX, s.titleY), [sx, sy] = at('front', s.subX, s.subY), [bx, by] = at('back', s.backX, s.backY);
+  const [tx, ty] = at('front', s.titleX, s.titleY), [sx, sy] = at('front', s.subX, s.subY);
+  const [fx, fy] = at('front', s.freeX, s.freeY), [bx, by] = at('back', s.backX, s.backY);
   const ruleW = 18, anchorX = { left: 0, center: -ruleW / 2, right: -ruleW }[s.titleAlign];
-  const lines = String(s.title || '').split('|').length, ry = ty + ((lines - 1) / 2) * s.titleSize * 1.15 + s.titleSize * 0.75;
+  const lines = String(s.title || '').split(/\||\n/).length, ry = ty + ((lines - 1) / 2) * s.titleSize * 1.15 + s.titleSize * 0.75;
   const art =
     text(s.title, { x: tx, y: ty, size: s.titleSize, align: s.titleAlign, font: s.titleFont, fg }) +
     (s.rule ? `<path d="M${f(tx + anchorX)} ${f(ry)}h${ruleW}" stroke="${accent}" stroke-width="0.6"/>` : '') +
     text(s.sub, { x: sx, y: sy, size: s.subSize, align: s.titleAlign, font: 'futura', fg }) +
-    text(s.backText, { x: bx, y: by, size: s.backSize, align: 'center', font: 'futura', fg });
+    text(s.freeText, { x: fx, y: fy, size: s.freeSize, align: s.freeAlign, font: 'futura', fg, spacing: 1.45, top: 1 }) +
+    text(s.backText, { x: bx, y: by, size: s.backSize, align: s.backAlign, font: 'futura', fg, spacing: 1.45, top: 1 });
 
   // Marken (Schnitt-, Falz-, Tackerpunkte): doppelt gezeichnet (weiß unter dunkel), damit sie auf jeder Farbe lesbar sind
   const gap = 1.5, room = (m) => Math.min(5, m - gap - 0.5);
@@ -66,7 +68,7 @@ export function render(s) {
   }
   const mark = (d, dash = '') => d ? `<path d="${d}" fill="none" stroke="#fff" stroke-width="0.7"${dash}/><path d="${d}" fill="none" stroke="#444" stroke-width="0.25"${dash}/>` : '';
   const staples = s.staples
-    ? [s.stapleInset, SPREAD.h - s.stapleInset].map((d) => `<circle cx="${f(cx)}" cy="${f(oy + d)}" r="0.8" fill="${fg}" stroke="#fff" stroke-width="0.3"/>`).join('')
+    ? [s.stapleInset, SPREAD.h - s.stapleInset].map((d) => `<circle cx="${f(cx)}" cy="${f(oy + d)}" r="0.45" fill="#dcdcdc"/>`).join('')
     : '';
 
   // Vorschau-Hilfen (class guides: nie im Druck): Beschnitt abgedunkelt, Hilfslinien
