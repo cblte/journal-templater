@@ -216,7 +216,7 @@ export function render(s) {
     const H = SPREAD.h, G = '#bebebe';
     let out = '';
     for (const [side, x0] of [['L', ox], ['R', ox + PANEL]]) {
-      const k = 'in' + side, M = 9, R = 8, rul = s[k + 'Ruler'], left = side === 'L';
+      const k = 'in' + side, M = 9, rul = s[k + 'Ruler'], R = 8 + (rul && rul !== 'none' ? s[k + 'RulerInset'] : 0), left = side === 'L';
       let ax = x0 + M + (rul === 'outer' && left ? R : 0), aw = PANEL - 2 * M - (rul === 'outer' ? R : 0);
       let ay = oy + M + (rul === 'top' ? R : 0), ah = H - 2 * M - (rul === 'top' || rul === 'bottom' ? R : 0);
       if (s[k + 'Head']) {
@@ -233,8 +233,10 @@ export function render(s) {
       }
       if (rul && rul !== 'none') {
         // Lineal in mm: Teilstriche am Rand nach innen, Zahlen je cm; Länge auf volle cm gekürzt
-        const horizontal = rul !== 'outer', edge = rul === 'outer' ? (left ? x0 : x0 + PANEL) : rul === 'top' ? oy : oy + H;
-        const dir = rul === 'outer' ? (left ? 1 : -1) : rul === 'top' ? 1 : -1, span = horizontal ? PANEL : H, len = Math.floor((span - 8) / 10) * 10, start = (span - len) / 2;
+        const horizontal = rul !== 'outer', dir = rul === 'outer' ? (left ? 1 : -1) : rul === 'top' ? 1 : -1;
+        // Abstand zur Kante (Druckerrand) schiebt das Lineal nach innen, Verschiebung entlang der Kante
+        const edge = (rul === 'outer' ? (left ? x0 : x0 + PANEL) : rul === 'top' ? oy : oy + H) + dir * s[k + 'RulerInset'];
+        const span = horizontal ? PANEL : H, len = Math.floor((span - 8) / 10) * 10, start = (span - len) / 2 + s[k + 'RulerShift'];
         let d = '', nums = '';
         for (let i = 0; i <= len; i++) {
           const t = i % 10 === 0 ? 4 : i % 5 === 0 ? 3 : 1.8, p = (horizontal ? x0 : oy) + start + i;

@@ -28,8 +28,8 @@ const DEFAULTS = {
   imgMode: 'none', imgZoom: 100, imgX: 0, imgY: 0, imgDim: 0, textAuto: false, textOutline: 'none', outlineW: 0.5,
   cMarks: true, staples: true, stapleInset: 30,
   inOn: false, inFont: 'futura', inFlip: 'short',
-  inLHead: 'Notizen', inLHeadSize: 6, inLPattern: 'lines', inLGap: 7, inLRuler: 'outer', inLText: '', inLSize: 3.5, inLAlign: 'left', inLX: 12, inLY: 40,
-  inRHead: '', inRHeadSize: 6, inRPattern: 'dots', inRGap: 5, inRRuler: 'none', inRText: '', inRSize: 3.5, inRAlign: 'left', inRX: 12, inRY: 40,
+  inLHead: 'Notizen', inLHeadSize: 6, inLPattern: 'lines', inLGap: 7, inLRuler: 'outer', inLRulerInset: 0, inLRulerShift: 0, inLText: '', inLSize: 3.5, inLAlign: 'left', inLX: 12, inLY: 40,
+  inRHead: '', inRHeadSize: 6, inRPattern: 'dots', inRGap: 5, inRRuler: 'none', inRRulerInset: 0, inRRulerShift: 0, inRText: '', inRSize: 3.5, inRAlign: 'left', inRX: 12, inRY: 40,
   flip: 'short', numBg: true, foldMarks: true, frame: false, frameLen: 1, guides: false, tints: false, testPrint: false,
 };
 
@@ -42,6 +42,8 @@ const inside = (k) => {
     [k + 'Pattern', 'Muster', 'select', SEL({ none: 'Keines', lines: 'Linien', dots: 'Punkte', grid: 'Kariert' }), on],
     [k + 'Gap', 'Abstand (mm)', 'number', { min: 2, step: 0.5 }, on],
     [k + 'Ruler', 'Lineal an der Kante', 'select', SEL({ none: 'Keines', outer: 'Außenkante (14 cm)', bottom: 'Unterkante (9 cm)', top: 'Oberkante (9 cm)' }), on],
+    [k + 'RulerInset', 'Lineal: Abstand zur Kante (mm)', 'number', { min: 0, step: 0.5 }, (s) => s.inOn && s[k + 'Ruler'] !== 'none'],
+    [k + 'RulerShift', 'Lineal: entlang der Kante (mm)', 'number', { step: 0.5 }, (s) => s.inOn && s[k + 'Ruler'] !== 'none'],
     [k + 'Text', 'Freitext', 'textarea', {}, on],
     [k + 'Size', 'Freitext: Größe (mm)', 'number', { min: 2, step: 0.5 }, on],
     [k + 'Align', 'Freitext: Ausrichtung', 'select', SEL({ left: 'Links', center: 'Mitte', right: 'Rechts' }), on],
