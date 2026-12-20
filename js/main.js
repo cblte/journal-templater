@@ -20,7 +20,7 @@ const DEFAULTS = {
   orient: 'landscape', a6: 'portrait', sheets: 6, cellFrac: 80, type: 'cells', gap: 5, color: '#dcdcdc', width: 0.2,
   mt: 10, mb: 10, mi: 10, mo: 10,
   numH: 'outer', numV: 'bottom', headRows: 0, headColor: '#f2f2f2', numRot: 0, numX: 0, numY: 0, numSize: 3.5, numBoxW: 2, numBoxH: 2,
-  paper: 'a4', paperW: 160, paperH: 220, month: new Date().getMonth(), tone: 'primary', bg: '#3E5669', fg: '#F7F5F0',
+  paper: 'a4', paperW: 160, paperH: 220, month: new Date().getMonth(), fill: 'none', tone: 'primary', bg: '#3E5669', fg: MONTHS[new Date().getMonth()][2], carton: 'month',
   title: 'Journal', titleFont: 'serif', titleSize: 11, titleAlign: 'center', titleX: 50, titleY: 38, rule: true,
   sub: String(new Date().getFullYear()), subSize: 4.5, subX: 50, subY: 49, backText: '', backSize: 3.5, backX: 50, backY: 92,
   cMarks: true, staples: true, stapleInset: 30,
@@ -34,10 +34,12 @@ const FIELDS = [
     ['paper', 'Papier', 'select', SEL({ a4: 'A4 (Beschnitt rundum)', a5: 'A5 (randlos)', custom: 'Eigenes Format' }), 'cover'],
     ['paperW', 'Breite (mm)', 'number', { min: 148.5, step: 1 }, (s) => s.paper === 'custom'],
     ['paperH', 'Höhe (mm)', 'number', { min: 210, step: 1 }, (s) => s.paper === 'custom'],
-    ['month', 'Monatsfarbe', 'select', SEL({ ...Object.fromEntries(MONTHS.map(([m, name], i) => [i, `${m} · ${name}`])), custom: 'Eigene Farben' }), 'cover'],
-    ['tone', 'Ton', 'select', SEL({ primary: 'Dunkel (Hauptfarbe)', soft: 'Hell', accent: 'Akzentfarbe' }), (s) => s.month !== 'custom'],
-    ['bg', 'Hintergrund', 'color', {}, (s) => s.month === 'custom'],
-    ['fg', 'Schrift', 'color', {}, (s) => s.month === 'custom'],
+    ['month', 'Monat', 'select', SEL(Object.fromEntries(MONTHS.map(([mo, name], i) => [i, `${mo} · ${name}`]))), 'cover'],
+    ['fg', 'Schriftfarbe', 'color', {}, 'cover'],
+    ['fill', 'Hintergrund drucken', 'select', SEL({ none: 'Nein (farbiger Karton)', full: 'Vollfarbe' }), 'cover'],
+    ['tone', 'Hintergrundfarbe', 'select', SEL({ primary: 'Dunkel (Hauptfarbe)', soft: 'Hell', accent: 'Akzentfarbe', custom: 'Eigene' }), (s) => s.fill === 'full'],
+    ['bg', 'Eigene Hintergrundfarbe', 'color', {}, (s) => s.fill === 'full' && s.tone === 'custom'],
+    ['carton', 'Kartonfarbe (nur Vorschau)', 'select', SEL({ month: 'Passend zum Monat', white: 'Weiß', kraft: 'Kraft', dark: 'Dunkel' }), (s) => s.fill === 'none'],
   ]],
   ['Titel', [
     ['title', 'Titel („|" = neue Zeile)', 'text', {}, 'cover'],
@@ -154,6 +156,7 @@ function draw() {
     document.getElementById('pagestyle').textContent = `@page { size: ${layout.pageCss?.(set) ?? `A4 ${sheet.w > sheet.h ? 'landscape' : 'portrait'}`}; margin: 0; }`;
     zoom.setSheet(sheet);
   }
+  paintFg();
   zoom.apply();
   $('info').textContent = layout.booklet ? `${layout.perSheet * set.sheets} Seiten` : '';
 }
@@ -179,6 +182,7 @@ function field([key, label, type, o = {}, only], cover) {
       // Musterwechsel: unveränderte Standardfarbe des alten Musters wandert mit
       if (key === 'type' && set.color === COLOR(set.type)) $('panel').querySelector('[name=color]').value = set.color = COLOR(v);
       set[key] = v;
+      if (key === 'month') $('panel').querySelector('[name=fg]').value = set.fg = MONTHS[v][2]; // Schrift passend zum Monat
       draw();
     }
   });
@@ -265,6 +269,26 @@ function presets(after, keys, values, text, paint, map = (v) => v) {
 }
 
 // 16/32/48 Seiten → A4-Blätter je nach Layout (A5: 4 Seiten/Blatt, A6: 8)
+// Schriftfarben passend zum Monat (Haupt-, Dunkelton, Akzent, Hell, Weiß); die Leiste folgt dem gewählten Monat
+const FG = [['Haupt', 2], ['Dunkel', 6], ['Akzent', 4], ['Hell', 3], ['Weiß', 5]];
+const fgRow = Object.assign(document.createElement('div'), { className: 'presets' });
+const fgBtns = FG.map(([text, i]) => {
+  const b = btn(text, () => {
+    $('panel').querySelector('[name=fg]').value = set.fg = MONTHS[set.month][i];
+    draw();
+  });
+  fgRow.append(b);
+  return [b, i];
+});
+$('panel').querySelector('[name=fg]').closest('label').after(fgRow);
+function paintFg() {
+  for (const [b, i] of fgBtns) {
+    const c = (MONTHS[set.month] || MONTHS[0])[i], n = parseInt(c.slice(1), 16);
+    b.style.background = c;
+    b.style.color = 0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255) > 150 ? '#222' : '#fff';
+  }
+}
+
 presets('sheets', ['sheets'], [16, 32, 48], (n) => `${n} S.`, false, (n) => n / layout.perSheet);
 presets('mo', ['mt', 'mb', 'mi', 'mo'], [0, 5, 10], (mm) => `${mm} mm`);
 

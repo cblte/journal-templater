@@ -17,10 +17,12 @@ const paper = (s) => {
 export const size = (s) => { const [w, h] = paper(s); return { w: h, h: w, pw: PANEL }; };
 export const pageCss = (s) => { const [w, h] = paper(s); return `${w}mm ${h}mm`; };
 
+// Schrift immer s.fg; Hintergrund nur bei „Vollfarbe" (sonst bleibt das Papier unbedruckt, Kartonfarbe nur in der Vorschau)
 function colors(s) {
-  if (s.month === 'custom') return { bg: s.bg, fg: s.fg, accent: s.fg };
-  const [, , main, soft, accent, onMain, onSoft] = MONTHS[s.month];
-  return ({ ...(s.tone === 'soft' ? { bg: soft, fg: onSoft, accent: main } : s.tone === 'accent' ? { bg: accent, fg: onSoft, accent: main } : { bg: main, fg: onMain, accent }) });
+  const [, , main, soft, accent] = MONTHS[+s.month] || MONTHS[0];
+  const bg = s.fill === 'full' ? { primary: main, soft, accent, custom: s.bg }[s.tone] : null;
+  const carton = { month: soft, white: '#ffffff', kraft: '#cdb892', dark: '#2e2e2e' }[s.carton] || soft;
+  return { bg, fg: s.fg, accent: s.fg, carton };
 }
 
 // Text mit „|" als Zeilenumbruch, Block um (x, y) vertikal zentriert; x% / y% beziehen sich auf die Cover-Seite
@@ -35,7 +37,7 @@ function text(t, { x, y, size, align, font, fg }) {
 export function render(s) {
   const [PW, PH] = paper(s), DW = PH, DH = PW; // Entwurf: quer
   const ox = (DW - SPREAD.w) / 2, oy = (DH - SPREAD.h) / 2; // Doppelseite mittig auf dem Papier
-  const { bg, fg, accent } = colors(s);
+  const { bg, fg, accent, carton } = colors(s);
   const px = (side) => ox + (side === 'front' ? PANEL : 0); // linke Kante der Cover-Seite
   const at = (side, xp, yp) => [px(side) + (xp / 100) * PANEL, oy + (yp / 100) * SPREAD.h];
 
@@ -64,7 +66,7 @@ export function render(s) {
   }
   const mark = (d, dash = '') => d ? `<path d="${d}" fill="none" stroke="#fff" stroke-width="0.7"${dash}/><path d="${d}" fill="none" stroke="#444" stroke-width="0.25"${dash}/>` : '';
   const staples = s.staples
-    ? [s.stapleInset, SPREAD.h - s.stapleInset].map((d) => `<circle cx="${f(cx)}" cy="${f(oy + d)}" r="0.8" fill="${fg}" stroke="${bg}" stroke-width="0.3"/>`).join('')
+    ? [s.stapleInset, SPREAD.h - s.stapleInset].map((d) => `<circle cx="${f(cx)}" cy="${f(oy + d)}" r="0.8" fill="${fg}" stroke="#fff" stroke-width="0.3"/>`).join('')
     : '';
 
   // Vorschau-Hilfen (class guides: nie im Druck): Beschnitt abgedunkelt, Hilfslinien
@@ -75,11 +77,11 @@ export function render(s) {
       `<rect x="${f(x0 + 5)}" y="${f(y0 + 5)}" width="${f(SPREAD.w - 10)}" height="${f(SPREAD.h - 10)}"/>` +
       `<rect x="${f(x0)}" y="${f(y0)}" width="${SPREAD.w}" height="${SPREAD.h}"/></g>` : '';
 
-  const body = `<rect width="${f(DW)}" height="${f(DH)}" fill="${bg}"/>${art}${staples}${mark(crop)}${mark(fold, ' stroke-dasharray="1 1"')}`;
+  const body = `${bg ? `<rect width="${f(DW)}" height="${f(DH)}" fill="${bg}"/>` : ''}${art}${staples}${mark(crop)}${mark(fold, ' stroke-dasharray="1 1"')}`;
   const svg = (cls, w, h, inner, view = `0 0 ${f(w)} ${f(h)}`) => `<svg class="${cls}" xmlns="http://www.w3.org/2000/svg" viewBox="${view}" width="${f(w)}mm" height="${f(h)}mm">${inner}</svg>`;
   return [{
     title: `Cover · Entwurf (Rückseite links, Vorderseite rechts) · Papier ${PW} × ${PH} mm`,
     // Bildschirm: aufrechter Entwurf; Druck: um 90° gedrehtes Hochformat
-    svg: svg('cover-design', DW, DH, body + tint + guides) + svg('cover-print', PW, PH, `<g transform="translate(${f(PW)},0) rotate(90)">${body}</g>`),
+    svg: svg('cover-design', DW, DH, (bg ? '' : `<rect width="${f(DW)}" height="${f(DH)}" fill="${carton}"/>`) + body + tint + guides) + svg('cover-print', PW, PH, `<g transform="translate(${f(PW)},0) rotate(90)">${body}</g>`),
   }];
 }
