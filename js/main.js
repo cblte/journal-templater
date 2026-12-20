@@ -43,7 +43,7 @@ const FIELDS = [
     ['carton', 'Kartonfarbe (nur Vorschau)', 'select', SEL({ month: 'Passend zum Monat', white: 'Weiß', kraft: 'Kraft', dark: 'Dunkel' }), (s) => s.fill === 'none'],
   ]],
   ['Titel', [
-    ['title', 'Titel („|" = neue Zeile)', 'text', {}, 'cover'],
+    ['title', 'Titel (Enter = neue Zeile)', 'textarea', {}, 'cover'],
     ['titleFont', 'Schrift', 'select', SEL({ serif: 'Serif kursiv', futura: 'Futura' }), 'cover'],
     ['titleSize', 'Größe (mm)', 'number', { min: 2, step: 0.5 }, 'cover'],
     ['titleAlign', 'Ausrichtung', 'select', SEL({ left: 'Links', center: 'Mitte', right: 'Rechts' }), 'cover'],
@@ -176,7 +176,7 @@ const COVER = new Set(['Papier & Farbe', 'Titel', 'Untertitel & Freitext', 'Cove
 function field([key, label, type, o = {}, only], cover) {
   const el = document.createElement(type === 'select' ? 'select' : type === 'textarea' ? 'textarea' : 'input');
   if (type === 'textarea') {
-    el.rows = 3;
+    el.rows = key === 'title' ? 2 : 3;
   } else if (type === 'select') {
     el.innerHTML = Object.entries(o.opts).map(([v, t]) => `<option value="${v}">${t}</option>`).join('');
   } else {
