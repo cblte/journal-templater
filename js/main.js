@@ -27,7 +27,27 @@ const DEFAULTS = {
   backText: '', backSize: 3.5, backAlign: 'center', backX: 50, backY: 92,
   imgMode: 'none', imgZoom: 100, imgX: 0, imgY: 0, imgDim: 0, textAuto: false, textOutline: 'none', outlineW: 0.5,
   cMarks: true, staples: true, stapleInset: 30,
+  inOn: false, inFont: 'futura', inFlip: 'short',
+  inLHead: 'Notizen', inLHeadSize: 6, inLPattern: 'lines', inLGap: 7, inLRuler: 'outer', inLText: '', inLSize: 3.5, inLAlign: 'left', inLX: 12, inLY: 40,
+  inRHead: '', inRHeadSize: 6, inRPattern: 'dots', inRGap: 5, inRRuler: 'none', inRText: '', inRSize: 3.5, inRAlign: 'left', inRX: 12, inRY: 40,
   flip: 'short', numBg: true, foldMarks: true, frame: false, frameLen: 1, guides: false, tints: false, testPrint: false,
+};
+
+// Innenseite: gleiche Felder für beide Hälften (k = inL Vorderdeckel innen, inR Rückdeckel innen)
+const inside = (k) => {
+  const on = (s) => s.inOn;
+  return [
+    [k + 'Head', 'Überschrift', 'text', {}, on],
+    [k + 'HeadSize', 'Überschrift: Größe (mm)', 'number', { min: 2, step: 0.5 }, on],
+    [k + 'Pattern', 'Muster', 'select', SEL({ none: 'Keines', lines: 'Linien', dots: 'Punkte', grid: 'Kariert' }), on],
+    [k + 'Gap', 'Abstand (mm)', 'number', { min: 2, step: 0.5 }, on],
+    [k + 'Ruler', 'Lineal an der Kante', 'select', SEL({ none: 'Keines', outer: 'Außenkante (14 cm)', bottom: 'Unterkante (9 cm)', top: 'Oberkante (9 cm)' }), on],
+    [k + 'Text', 'Freitext', 'textarea', {}, on],
+    [k + 'Size', 'Freitext: Größe (mm)', 'number', { min: 2, step: 0.5 }, on],
+    [k + 'Align', 'Freitext: Ausrichtung', 'select', SEL({ left: 'Links', center: 'Mitte', right: 'Rechts' }), on],
+    [k + 'X', 'Freitext: horizontal (%)', 'number', { step: 1 }, on],
+    [k + 'Y', 'Freitext: vertikal (%)', 'number', { step: 1 }, on],
+  ];
 };
 
 // [Gruppe, [[key, Label, Typ, Optionen, nur-für-Layout]]] – Reihenfolge = Reihenfolge im Panel
@@ -100,6 +120,13 @@ const FIELDS = [
     ['creditX', 'Position horizontal (%)', 'number', { step: 1 }, 'cover'],
     ['creditY', 'Position vertikal (%)', 'number', { step: 1 }, 'cover'],
   ]],
+  ['Innenseite', [
+    ['inOn', 'Innenseite drucken (2. Seite)', 'checkbox', {}, 'cover'],
+    ['inFont', 'Schrift', 'select', SEL(FONTS), (s) => s.inOn],
+    ['inFlip', 'Wenden über', 'select', SEL({ short: 'Kurze Kante', long: 'Lange Kante' }), (s) => s.inOn],
+  ]],
+  ['Innen links (Vorderdeckel)', inside('inL')],
+  ['Innen rechts (Rückdeckel)', inside('inR')],
   ['Cover-Marken', [
     ['cMarks', 'Schnitt- und Falzmarken', 'checkbox', {}, 'cover'],
     ['staples', 'Tackerpunkte am Falz', 'checkbox', {}, 'cover'],
@@ -204,7 +231,7 @@ function draw() {
 // Felder mit zwei Beschriftungen: [Textknoten, Innen/Außen-Variante, Links/Rechts-Variante]
 const dynLabels = [];
 const onlyFor = []; // alle Felder: [Element, Layout-ID oder Funktion(set) oder undefined, Cover-Feld?]
-const COVER = new Set(['Papier & Farbe', 'Bild', 'Lesbarkeit', 'Titel', 'Untertitel', 'Freitext Vorderseite', 'Freitext Rückseite', 'Signatur', 'Cover-Marken']); // Blöcke nur für den Cover-Reiter
+const COVER = new Set(['Papier & Farbe', 'Bild', 'Lesbarkeit', 'Titel', 'Untertitel', 'Freitext Vorderseite', 'Freitext Rückseite', 'Signatur', 'Innenseite', 'Innen links (Vorderdeckel)', 'Innen rechts (Rückdeckel)', 'Cover-Marken']); // Blöcke nur für den Cover-Reiter
 
 function field([key, label, type, o = {}, only], cover) {
   if (type === 'file' || type === 'action') {

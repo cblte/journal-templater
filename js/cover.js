@@ -151,7 +151,7 @@ export function render(s) {
     return base;
   };
   const [light, dark] = [(MONTHS[+s.month] || MONTHS[0])[5], (MONTHS[+s.month] || MONTHS[0])[6]];
-  const ctx = {
+  const mkCtx = (lumAt) => ({
     // Wunschfarbe behalten, wenn sie auf dem Untergrund lesbar ist (Kontrast ≥ 3), sonst hell oder dunkel
     fgFor({ x0, x1, y0, y1 }, want) {
       if (!s.textAuto) return want;
@@ -166,7 +166,8 @@ export function render(s) {
       const oc = s.textOutline === 'light' ? '#ffffff' : s.textOutline === 'dark' ? '#1e1e1e' : relLum(c) > 0.35 ? '#1e1e1e' : '#ffffff';
       return ` stroke="${oc}" stroke-width="${f(s.outlineW * 2)}" stroke-linejoin="round" paint-order="stroke"`;
     },
-  };
+  });
+  const ctx = mkCtx(lumAt), ctxIn = mkCtx(() => base); // Innenseite: kein Bild
   const T = (str, o) => text(str, { fg, ...o }, ctx);
   const title = T(s.title, { x: tx, y: ty, size: s.titleSize, align: s.titleAlign, font: s.titleFont });
   const art =
@@ -209,11 +210,63 @@ export function render(s) {
       `<image href="${img.src}" x="${f(place.x)}" y="${f(place.y)}" width="${f(place.w)}" height="${f(place.h)}" preserveAspectRatio="none"/>` +
       (dim ? `<rect x="${f(box[0])}" y="${f(box[1])}" width="${f(box[2])}" height="${f(box[3])}" fill="${dim > 0 ? '#000' : '#fff'}" fill-opacity="${f(Math.abs(dim))}"/>` : '') + '</g>'
     : '';
+
+  // Innenseite (Rückseite des Papiers): links Vorderdeckel innen, rechts Rückdeckel innen – Muster, Lineal, Überschrift, Freitext
+  const insideArt = () => {
+    const H = SPREAD.h, G = '#bebebe';
+    let out = '';
+    for (const [side, x0] of [['L', ox], ['R', ox + PANEL]]) {
+      const k = 'in' + side, M = 9, R = 8, rul = s[k + 'Ruler'], left = side === 'L';
+      let ax = x0 + M + (rul === 'outer' && left ? R : 0), aw = PANEL - 2 * M - (rul === 'outer' ? R : 0);
+      let ay = oy + M + (rul === 'top' ? R : 0), ah = H - 2 * M - (rul === 'top' || rul === 'bottom' ? R : 0);
+      if (s[k + 'Head']) {
+        const size = s[k + 'HeadSize'];
+        out += T(s[k + 'Head'], { x: ax, y: ay + size * 0.5, size, align: 'left', font: s.inFont }, ctxIn).svg;
+        ay += size * 1.7; ah -= size * 1.7;
+      }
+      const g = s[k + 'Gap'], pat = s[k + 'Pattern'];
+      if (pat !== 'none' && g >= 2) {
+        const rows = Array.from({ length: Math.floor(ah / g) + 1 }, (_, r) => ay + r * g), cols = Math.floor(aw / g);
+        if (pat === 'lines' || pat === 'grid') out += `<path d="${rows.map((y) => `M${f(ax)} ${f(y)}h${f(cols * g)}`).join('')}" stroke="${G}" stroke-width="0.2" fill="none"/>`;
+        if (pat === 'grid') out += `<path d="${Array.from({ length: cols + 1 }, (_, c) => `M${f(ax + c * g)} ${f(ay)}v${f((rows.length - 1) * g)}`).join('')}" stroke="${G}" stroke-width="0.2" fill="none"/>`;
+        if (pat === 'dots') out += `<path d="${rows.map((y) => `M${f(ax)} ${f(y)}h${f(cols * g + 0.01)}`).join('')}" stroke="${G}" stroke-width="0.5" stroke-linecap="round" stroke-dasharray="0 ${g}" fill="none"/>`;
+      }
+      if (rul && rul !== 'none') {
+        // Lineal in mm: Teilstriche am Rand nach innen, Zahlen je cm; Länge auf volle cm gekürzt
+        const horizontal = rul !== 'outer', edge = rul === 'outer' ? (left ? x0 : x0 + PANEL) : rul === 'top' ? oy : oy + H;
+        const dir = rul === 'outer' ? (left ? 1 : -1) : rul === 'top' ? 1 : -1, span = horizontal ? PANEL : H, len = Math.floor((span - 8) / 10) * 10, start = (span - len) / 2;
+        let d = '', nums = '';
+        for (let i = 0; i <= len; i++) {
+          const t = i % 10 === 0 ? 4 : i % 5 === 0 ? 3 : 1.8, p = (horizontal ? x0 : oy) + start + i;
+          d += horizontal ? `M${f(p)} ${f(edge)}v${f(dir * t)}` : `M${f(edge)} ${f(p)}h${f(dir * t)}`;
+          if (i % 10 === 0 && i > 0) {
+            const n = String(i / 10), q = dir * 5.6;
+            nums += horizontal ? `<text x="${f(p)}" y="${f(edge + q + 0.8)}" text-anchor="middle"` : `<text x="${f(edge + q)}" y="${f(p + 0.8)}" text-anchor="middle"`;
+            nums += ` font-family="${FONT[s.inFont]?.[1] || FONT.futura[1]}" font-size="2.2" fill="${fg}">${n}</text>`;
+          }
+        }
+        out += `<path d="${d}" stroke="${fg}" stroke-width="0.25" fill="none"/>${nums}`;
+      }
+      if (s[k + 'Text']) out += T(s[k + 'Text'], { x: x0 + (s[k + 'X'] / 100) * PANEL, y: oy + (s[k + 'Y'] / 100) * H, size: s[k + 'Size'], align: s[k + 'Align'], font: s.inFont, spacing: 1.45, top: 1 }, ctxIn).svg;
+    }
+    return out;
+  };
   const body = `${bg ? `<rect width="${f(DW)}" height="${f(DH)}" fill="${bg}"/>` : ''}${photo}${art}${staples}${mark(crop)}${mark(fold, ' stroke-dasharray="1 1"')}`;
   const svg = (cls, w, h, inner, view = `0 0 ${f(w)} ${f(h)}`) => `<svg class="${cls}" xmlns="http://www.w3.org/2000/svg" viewBox="${view}" width="${f(w)}mm" height="${f(h)}mm">${inner}</svg>`;
-  return [{
+  const figs = [{
     title: `Cover · Entwurf (Rückseite links, Vorderseite rechts) · Papier ${PW} × ${PH} mm`,
     // Bildschirm: aufrechter Entwurf; Druck: um 90° gedrehtes Hochformat
     svg: svg('cover-design' + (place ? ' movable' : ''), DW, DH, (bg ? '' : `<rect width="${f(DW)}" height="${f(DH)}" fill="${carton}"/>`) + body + tint + guides) + (view.dragging ? '' : svg('cover-print', PW, PH, `<g transform="translate(${f(PW)},0) rotate(90)">${body.replace(/cv-clip/g, 'cv-clip-p')}</g>`)),
   }];
+  if (s.inOn) {
+    const body2 = `${bg ? `<rect width="${f(DW)}" height="${f(DH)}" fill="${bg}"/>` : ''}${insideArt()}`;
+    // Wenden über die kurze Seitenkante (Hochformat: oben) ergibt dieselbe Drehung wie die Außenseite; über die lange Kante um 90° andersherum
+    const turn = s.inFlip === 'long' ? `translate(0,${f(DW)}) rotate(-90)` : `translate(${f(PW)},0) rotate(90)`;
+    figs.push({
+      title: 'Cover · Innenseite (links Vorderdeckel innen, rechts Rückdeckel innen) · Rückseite desselben Papiers',
+      svg: svg('cover-design', DW, DH, (bg ? '' : `<rect width="${f(DW)}" height="${f(DH)}" fill="${carton}"/>`) + body2 + tint + guides) +
+        svg('cover-print', PW, PH, `<g transform="${turn}">${body2}</g>`),
+    });
+  }
+  return figs;
 }
