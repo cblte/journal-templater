@@ -1,6 +1,6 @@
 import { render as renderA5, size as sizeA5 } from './a5.js';
 import { render as renderA6, size as sizeA6, perSheet as psA6, mirrored as mirA6 } from './a6.js';
-import { render as renderCover, size as sizeCover, pageCss as cssCover } from './cover.js';
+import { FONTS, render as renderCover, size as sizeCover, pageCss as cssCover } from './cover.js';
 import { MONTHS } from './months.js';
 import { INFO } from './info.js';
 import { initZoom } from './zoom.js';
@@ -21,7 +21,7 @@ const DEFAULTS = {
   mt: 10, mb: 10, mi: 10, mo: 10,
   numH: 'outer', numV: 'bottom', headRows: 0, headColor: '#f2f2f2', numRot: 0, numX: 0, numY: 0, numSize: 3.5, numBoxW: 2, numBoxH: 2,
   paper: 'a4', paperW: 160, paperH: 220, month: new Date().getMonth(), fill: 'none', tone: 'primary', bg: '#3E5669', fg: MONTHS[new Date().getMonth()][2], carton: 'month',
-  title: 'Journal', titleFont: 'serif', titleSize: 11, titleAlign: 'center', titleX: 50, titleY: 38, rule: true,
+  title: 'Journal', titleFont: 'futura', subFont: 'futura', freeFont: 'futura', backFont: 'futura', creditFont: 'futura', titleSize: 11, titleAlign: 'center', titleX: 50, titleY: 38, rule: true,
   sub: String(new Date().getFullYear()), subSize: 4.5, subX: 50, subY: 49, freeText: '', freeSize: 3.5, freeAlign: 'left', freeX: 15, freeY: 68,
   credit: 'Made by Carsten', creditSide: 'front', creditSize: 2.8, creditX: 50, creditY: 94,
   backText: '', backSize: 3.5, backAlign: 'center', backX: 50, backY: 92,
@@ -45,7 +45,7 @@ const FIELDS = [
   ]],
   ['Titel', [
     ['title', 'Titel (Enter = neue Zeile)', 'textarea', {}, 'cover'],
-    ['titleFont', 'Schrift', 'select', SEL({ serif: 'Serif kursiv', futura: 'Futura' }), 'cover'],
+    ['titleFont', 'Schrift', 'select', SEL(FONTS), 'cover'],
     ['titleSize', 'Größe (mm)', 'number', { min: 2, step: 0.5 }, 'cover'],
     ['titleAlign', 'Ausrichtung', 'select', SEL({ left: 'Links', center: 'Mitte', right: 'Rechts' }), 'cover'],
     ['titleX', 'Position horizontal (%)', 'number', { step: 1 }, 'cover'],
@@ -54,12 +54,14 @@ const FIELDS = [
   ]],
   ['Untertitel', [
     ['sub', 'Untertitel', 'text', {}, 'cover'],
+    ['subFont', 'Schrift', 'select', SEL(FONTS), 'cover'],
     ['subSize', 'Größe (mm)', 'number', { min: 2, step: 0.5 }, 'cover'],
     ['subX', 'Position horizontal (%)', 'number', { step: 1 }, 'cover'],
     ['subY', 'Position vertikal (%)', 'number', { step: 1 }, 'cover'],
   ]],
   ['Freitext Vorderseite', [
     ['freeText', 'Text', 'textarea', {}, 'cover'],
+    ['freeFont', 'Schrift', 'select', SEL(FONTS), 'cover'],
     ['freeSize', 'Größe (mm)', 'number', { min: 2, step: 0.5 }, 'cover'],
     ['freeAlign', 'Ausrichtung', 'select', SEL({ left: 'Links', center: 'Mitte', right: 'Rechts' }), 'cover'],
     ['freeX', 'Position horizontal (%)', 'number', { step: 1 }, 'cover'],
@@ -67,6 +69,7 @@ const FIELDS = [
   ]],
   ['Freitext Rückseite', [
     ['backText', 'Text', 'textarea', {}, 'cover'],
+    ['backFont', 'Schrift', 'select', SEL(FONTS), 'cover'],
     ['backSize', 'Größe (mm)', 'number', { min: 2, step: 0.5 }, 'cover'],
     ['backAlign', 'Ausrichtung', 'select', SEL({ left: 'Links', center: 'Mitte', right: 'Rechts' }), 'cover'],
     ['backX', 'Position horizontal (%)', 'number', { step: 1 }, 'cover'],
@@ -74,6 +77,7 @@ const FIELDS = [
   ]],
   ['Signatur', [
     ['credit', 'Text', 'text', {}, 'cover'],
+    ['creditFont', 'Schrift', 'select', SEL(FONTS), 'cover'],
     ['creditSide', 'Signatur auf', 'select', SEL({ front: 'Vorderseite', back: 'Rückseite', none: 'Nirgends' }), 'cover'],
     ['creditSize', 'Größe (mm)', 'number', { min: 1.5, step: 0.5 }, 'cover'],
     ['creditX', 'Position horizontal (%)', 'number', { step: 1 }, 'cover'],

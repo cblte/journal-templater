@@ -5,7 +5,20 @@ import { MONTHS } from './months.js';
 
 const SPREAD = { w: 210, h: 148.5 }, PANEL = SPREAD.w / 2;
 const PAPER = { a4: [210, 297], a5: [148.5, 210] };
-const FONT = { futura: "Futura, 'Century Gothic', 'Trebuchet MS', sans-serif", serif: "Georgia, 'Times New Roman', serif" };
+// Schriften (lokal installiert, Standard Futura): Schlüssel → [Name im Menü, CSS-Familie, kursiv]
+const FONT = {
+  futura: ['Futura', "Futura, 'Century Gothic', 'Trebuchet MS', sans-serif"],
+  avenir: ['Avenir Next', "'Avenir Next', Avenir, 'Segoe UI', sans-serif"],
+  gill: ['Gill Sans', "'Gill Sans', 'Gill Sans MT', Calibri, sans-serif"],
+  optima: ['Optima', "Optima, Candara, 'Segoe UI', sans-serif"],
+  serif: ['Georgia kursiv', "Georgia, 'Times New Roman', serif", 1],
+  georgia: ['Georgia', "Georgia, 'Times New Roman', serif"],
+  baskerville: ['Baskerville', "Baskerville, 'Baskerville Old Face', Georgia, serif"],
+  didot: ['Didot', "Didot, 'Bodoni MT', Georgia, serif"],
+  typewriter: ['Schreibmaschine', "'American Typewriter', 'Courier New', monospace"],
+  hand: ['Handschrift', "'Bradley Hand', 'Segoe Print', 'Comic Sans MS', cursive"],
+};
+export const FONTS = Object.fromEntries(Object.entries(FONT).map(([k, [name]]) => [k, name]));
 const f = (n) => +n.toFixed(3);
 
 // Papier im Hochformat [Breite, Höhe]; Mindestmaß = A5-Blatt
@@ -27,11 +40,11 @@ function colors(s) {
 
 // Text mit Zeilenumbruch (Enter oder „|"), Block um (x, y) vertikal zentriert (top: erste Zeile bei y); x% / y% beziehen sich auf die Cover-Seite
 function text(t, { x, y, size, align, font, fg, spacing = 1.15, top }) {
-  const lines = String(t || '').split(/\||\n/), lh = size * spacing;
+  const lines = String(t || '').split(/\||\n/), lh = size * spacing, fnt = FONT[font] || FONT.futura;
   const anchor = { left: 'start', center: 'middle', right: 'end' }[align];
   const esc = (v) => v.replace(/&/g, '&amp;').replace(/</g, '&lt;');
   return lines.map((l, i) => `<text x="${f(x)}" y="${f(y + (i - (top ? 0 : (lines.length - 1) / 2)) * lh + size * 0.35)}" text-anchor="${anchor}" ` +
-    `font-family="${FONT[font]}"${font === 'serif' ? ' font-style="italic"' : ''} font-size="${size}" fill="${fg}">${esc(l)}</text>`).join('');
+    `font-family="${fnt[1]}"${fnt[2] ? ' font-style="italic"' : ''} font-size="${size}" fill="${fg}">${esc(l)}</text>`).join('');
 }
 
 export function render(s) {
@@ -49,10 +62,10 @@ export function render(s) {
   const art =
     text(s.title, { x: tx, y: ty, size: s.titleSize, align: s.titleAlign, font: s.titleFont, fg }) +
     (s.rule ? `<path d="M${f(tx + anchorX)} ${f(ry)}h${ruleW}" stroke="${accent}" stroke-width="0.6"/>` : '') +
-    text(s.sub, { x: sx, y: sy, size: s.subSize, align: s.titleAlign, font: 'futura', fg }) +
-    text(s.freeText, { x: fx, y: fy, size: s.freeSize, align: s.freeAlign, font: 'futura', fg, spacing: 1.45, top: 1 }) +
-    text(s.backText, { x: bx, y: by, size: s.backSize, align: s.backAlign, font: 'futura', fg, spacing: 1.45, top: 1 }) +
-    (s.creditSide === 'none' ? '' : text(s.credit, { x: cx0, y: cy0, size: s.creditSize, align: 'center', font: 'futura', fg }));
+    text(s.sub, { x: sx, y: sy, size: s.subSize, align: s.titleAlign, font: s.subFont, fg }) +
+    text(s.freeText, { x: fx, y: fy, size: s.freeSize, align: s.freeAlign, font: s.freeFont, fg, spacing: 1.45, top: 1 }) +
+    text(s.backText, { x: bx, y: by, size: s.backSize, align: s.backAlign, font: s.backFont, fg, spacing: 1.45, top: 1 }) +
+    (s.creditSide === 'none' ? '' : text(s.credit, { x: cx0, y: cy0, size: s.creditSize, align: 'center', font: s.creditFont, fg }));
 
   // Marken (Schnitt-, Falz-, Tackerpunkte): doppelt gezeichnet (weiß unter dunkel), damit sie auf jeder Farbe lesbar sind
   const gap = 1.5, room = (m) => Math.min(5, m - gap - 0.5);
