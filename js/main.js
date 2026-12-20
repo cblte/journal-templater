@@ -52,22 +52,28 @@ const FIELDS = [
     ['titleY', 'Position vertikal (%)', 'number', { step: 1 }, 'cover'],
     ['rule', 'Akzentlinie unter dem Titel', 'checkbox', {}, 'cover'],
   ]],
-  ['Untertitel & Freitext', [
+  ['Untertitel', [
     ['sub', 'Untertitel', 'text', {}, 'cover'],
     ['subSize', 'Größe (mm)', 'number', { min: 2, step: 0.5 }, 'cover'],
     ['subX', 'Position horizontal (%)', 'number', { step: 1 }, 'cover'],
     ['subY', 'Position vertikal (%)', 'number', { step: 1 }, 'cover'],
-    ['freeText', 'Freitext Vorderseite', 'textarea', {}, 'cover'],
+  ]],
+  ['Freitext Vorderseite', [
+    ['freeText', 'Text', 'textarea', {}, 'cover'],
     ['freeSize', 'Größe (mm)', 'number', { min: 2, step: 0.5 }, 'cover'],
     ['freeAlign', 'Ausrichtung', 'select', SEL({ left: 'Links', center: 'Mitte', right: 'Rechts' }), 'cover'],
     ['freeX', 'Position horizontal (%)', 'number', { step: 1 }, 'cover'],
     ['freeY', 'Position vertikal (%)', 'number', { step: 1 }, 'cover'],
-    ['backText', 'Freitext Rückseite', 'textarea', {}, 'cover'],
+  ]],
+  ['Freitext Rückseite', [
+    ['backText', 'Text', 'textarea', {}, 'cover'],
     ['backSize', 'Größe (mm)', 'number', { min: 2, step: 0.5 }, 'cover'],
     ['backAlign', 'Ausrichtung', 'select', SEL({ left: 'Links', center: 'Mitte', right: 'Rechts' }), 'cover'],
     ['backX', 'Position horizontal (%)', 'number', { step: 1 }, 'cover'],
     ['backY', 'Position vertikal (%)', 'number', { step: 1 }, 'cover'],
-    ['credit', 'Signatur', 'text', {}, 'cover'],
+  ]],
+  ['Signatur', [
+    ['credit', 'Text', 'text', {}, 'cover'],
     ['creditSide', 'Signatur auf', 'select', SEL({ front: 'Vorderseite', back: 'Rückseite', none: 'Nirgends' }), 'cover'],
     ['creditSize', 'Größe (mm)', 'number', { min: 1.5, step: 0.5 }, 'cover'],
     ['creditX', 'Position horizontal (%)', 'number', { step: 1 }, 'cover'],
@@ -177,7 +183,7 @@ function draw() {
 // Felder mit zwei Beschriftungen: [Textknoten, Innen/Außen-Variante, Links/Rechts-Variante]
 const dynLabels = [];
 const onlyFor = []; // alle Felder: [Element, Layout-ID oder Funktion(set) oder undefined, Cover-Feld?]
-const COVER = new Set(['Papier & Farbe', 'Titel', 'Untertitel & Freitext', 'Cover-Marken']); // Blöcke nur für den Cover-Reiter
+const COVER = new Set(['Papier & Farbe', 'Titel', 'Untertitel', 'Freitext Vorderseite', 'Freitext Rückseite', 'Signatur', 'Cover-Marken']); // Blöcke nur für den Cover-Reiter
 
 function field([key, label, type, o = {}, only], cover) {
   const el = document.createElement(type === 'select' ? 'select' : type === 'textarea' ? 'textarea' : 'input');
