@@ -103,6 +103,8 @@ body {
 .stage svg { display: block; width: 100%; height: auto; background: #fff; box-shadow: 0 2px 10px #5a432a40; }
 .placeholder { text-align: center; }
 .stage svg.cover-print { display: none; }
+.stage svg.movable { cursor: grab; touch-action: none; }
+.stage svg.movable:active { cursor: grabbing; }
 
 @media print {
   .topbar, .panel, .zoom, figcaption, .guides { display: none; }

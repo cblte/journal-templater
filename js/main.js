@@ -1,6 +1,6 @@
 import { render as renderA5, size as sizeA5 } from './a5.js';
 import { render as renderA6, size as sizeA6, perSheet as psA6, mirrored as mirA6 } from './a6.js';
-import { FONTS, hasImage, setImage, clearImage, loadImage, render as renderCover, size as sizeCover, pageCss as cssCover } from './cover.js';
+import { FONTS, hasImage, setImage, clearImage, loadImage, fitZoom, imageBox, view, render as renderCover, size as sizeCover, pageCss as cssCover } from './cover.js';
 import { MONTHS } from './months.js';
 import { INFO } from './info.js';
 import { initZoom } from './zoom.js';
@@ -47,11 +47,13 @@ const FIELDS = [
   ['Bild', [
     ['photo', 'Bild wählen', 'file', {}, 'cover'],
     ['imgMode', 'Bild als', 'select', SEL({ none: 'Kein Bild', paper: 'Ganzes Papier (mit Beschnitt)', sheet: 'A5-Doppelseite', front: 'Nur Vorderseite', back: 'Nur Rückseite' }), 'cover'],
-    ['imgZoom', 'Zoom (%)', 'number', { min: 100, max: 400, step: 5 }, (s) => s.imgMode !== 'none'],
+    ['imgFit', 'Einpassen (ganzes Bild)', 'action', { fn: () => Object.assign(set, { imgZoom: fitZoom(set), imgX: 0, imgY: 0 }) }, (s) => s.imgMode !== 'none'],
+    ['imgFill', 'Füllen (Rand beschneiden)', 'action', { fn: () => Object.assign(set, { imgZoom: 100, imgX: 0, imgY: 0 }) }, (s) => s.imgMode !== 'none'],
+    ['imgZoom', 'Zoom (%)', 'number', { min: 10, max: 400, step: 5 }, (s) => s.imgMode !== 'none'],
     ['imgX', 'Verschieben horizontal (%)', 'number', { step: 1 }, (s) => s.imgMode !== 'none'],
     ['imgY', 'Verschieben vertikal (%)', 'number', { step: 1 }, (s) => s.imgMode !== 'none'],
     ['imgDim', 'Abdunkeln (+) / Aufhellen (−) (%)', 'number', { min: -80, max: 80, step: 5 }, (s) => s.imgMode !== 'none'],
-    ['photoDel', 'Bild entfernen', 'action', {}, () => hasImage()],
+    ['photoDel', 'Bild entfernen', 'action', { fn: () => { clearImage(); set.imgMode = 'none'; } }, () => hasImage()],
   ]],
   ['Lesbarkeit', [
     ['textAuto', 'Schriftfarbe automatisch anpassen', 'checkbox', {}, 'cover'],
@@ -219,7 +221,7 @@ function field([key, label, type, o = {}, only], cover) {
       });
       wrap.append(label, el);
     } else {
-      wrap.append(btn(label, () => { clearImage(); set.imgMode = 'none'; $('panel').querySelector('[name=imgMode]').value = 'none'; draw(); }));
+      wrap.append(btn(label, () => { o.fn(); syncFields(); draw(); }));
     }
     onlyFor.push([wrap, only, cover]);
     return wrap;
@@ -258,10 +260,14 @@ $('panel').append(Object.assign(document.createElement('p'), { id: 'info' }));
 const tools = Object.assign(document.createElement('div'), { className: 'tools' });
 $('info').after(tools);
 const store = (key, v) => { try { localStorage.setItem(key, JSON.stringify(v)); } catch {} };
+// Felder an `set` angleichen
+function syncFields() {
+  for (const el of $('panel').querySelectorAll('[name]')) el[el.type === 'checkbox' ? 'checked' : 'value'] = set[el.name];
+}
 // Einstellungen übernehmen: Felder, Schalter und Layout nachziehen
 function apply(next, l) {
   set = { ...DEFAULTS, ...next };
-  for (const el of $('panel').querySelectorAll('[name]')) el[el.type === 'checkbox' ? 'checked' : 'value'] = set[el.name];
+  syncFields();
   show(l);
 }
 const btn = (text, fn) => Object.assign(document.createElement('button'), { type: 'button', textContent: text, onclick: fn });
@@ -368,6 +374,37 @@ $('stage').addEventListener('click', (e) => {
   const hex = e.target.closest('[data-hex]')?.dataset.hex;
   if (hex) navigator.clipboard?.writeText(hex);
 });
+// Cover-Bild mit der Maus verschieben (ziehen) und zoomen (Alt + Mausrad)
+let drag = null, frame = 0;
+$('stage').addEventListener('pointerdown', (e) => {
+  const svg = e.target.closest('svg.movable');
+  const box = svg && layout.id === 'cover' && imageBox(set);
+  if (!box) return;
+  e.preventDefault();
+  drag = { x: e.clientX, y: e.clientY, ix: set.imgX, iy: set.imgY, box, mm: svg.viewBox.baseVal.width / svg.clientWidth };
+  view.dragging = true;
+});
+window.addEventListener('pointermove', (e) => {
+  if (!drag) return;
+  set.imgX = +(drag.ix + (((e.clientX - drag.x) * drag.mm) / drag.box[2]) * 100).toFixed(1);
+  set.imgY = +(drag.iy + (((e.clientY - drag.y) * drag.mm) / drag.box[3]) * 100).toFixed(1);
+  cancelAnimationFrame(frame);
+  frame = requestAnimationFrame(() => { syncFields(); draw(); });
+});
+window.addEventListener('pointerup', () => {
+  if (!drag) return;
+  drag = null;
+  view.dragging = false;
+  syncFields();
+  draw();
+});
+$('stage').addEventListener('wheel', (e) => {
+  if (!e.altKey || layout.id !== 'cover' || !imageBox(set)) return;
+  e.preventDefault();
+  set.imgZoom = Math.min(400, Math.max(10, set.imgZoom + (e.deltaY < 0 ? 5 : -5)));
+  syncFields();
+  draw();
+}, { passive: false });
 $('testprint').firstChild.addEventListener('input', (e) => { set.testPrint = e.target.checked; draw(); });
 $('print').addEventListener('click', () => window.print());
 

@@ -78,6 +78,26 @@ const paper = (s) => {
 export const size = (s) => { const [w, h] = paper(s); return { w: h, h: w, pw: PANEL }; };
 export const pageCss = (s) => { const [w, h] = paper(s); return `${w}mm ${h}mm`; };
 
+// Doppelseite mittig auf dem (quer gedachten) Papier: Entwurfsmaße und Versatz
+function geometry(s) {
+  const [PW, PH] = paper(s), DW = PH, DH = PW;
+  return { PW, PH, DW, DH, ox: (DW - SPREAD.w) / 2, oy: (DH - SPREAD.h) / 2 };
+}
+// Fläche des Bildes je Modus [x, y, Breite, Höhe] in Entwurfs-mm (null = kein Bild)
+export function imageBox(s) {
+  if (!img.src || s.imgMode === 'none') return null;
+  const { DW, DH, ox, oy } = geometry(s);
+  return { paper: [0, 0, DW, DH], sheet: [ox, oy, SPREAD.w, SPREAD.h], front: [ox + PANEL, oy, PANEL, SPREAD.h], back: [ox, oy, PANEL, SPREAD.h] }[s.imgMode];
+}
+// Zoom (%), bei dem das ganze Bild in die Fläche passt (100 % = Fläche gefüllt, Rand wird beschnitten)
+export function fitZoom(s) {
+  const b = imageBox(s);
+  if (!b) return 100;
+  const a = b[2] / img.w, c = b[3] / img.h;
+  return Math.round((100 * Math.min(a, c)) / Math.max(a, c));
+}
+export const view = { dragging: false }; // beim Ziehen nur den Entwurf neu zeichnen (Druckansicht spart das große Bild)
+
 // Schrift immer s.fg; Hintergrund nur bei „Vollfarbe" (sonst bleibt das Papier unbedruckt, Kartonfarbe nur in der Vorschau)
 function colors(s) {
   const [, , main, soft, accent] = MONTHS[+s.month] || MONTHS[0];
@@ -101,8 +121,7 @@ function text(t, { x, y, size, align, font, fg, spacing = 1.15, top }, ctx) {
 }
 
 export function render(s) {
-  const [PW, PH] = paper(s), DW = PH, DH = PW; // Entwurf: quer
-  const ox = (DW - SPREAD.w) / 2, oy = (DH - SPREAD.h) / 2; // Doppelseite mittig auf dem Papier
+  const { PW, PH, DW, DH, ox, oy } = geometry(s); // Entwurf: quer, Doppelseite mittig auf dem Papier
   const { bg, fg, accent, carton } = colors(s);
   const px = (side) => ox + (side === 'front' ? PANEL : 0); // linke Kante der Cover-Seite
   const at = (side, xp, yp) => [px(side) + (xp / 100) * PANEL, oy + (yp / 100) * SPREAD.h];
@@ -113,8 +132,7 @@ export function render(s) {
   const ruleW = 18, anchorX = { left: 0, center: -ruleW / 2, right: -ruleW }[s.titleAlign];
   const lines = String(s.title || '').split(/\||\n/).length, ry = ty + ((lines - 1) / 2) * s.titleSize * 1.15 + s.titleSize * 0.75;
   // Bildfläche je nach Modus und Platzierung (Zoom, Verschiebung in % der Fläche)
-  const box = img.src && s.imgMode !== 'none'
-    ? { paper: [0, 0, DW, DH], sheet: [ox, oy, SPREAD.w, SPREAD.h], front: [ox + PANEL, oy, PANEL, SPREAD.h], back: [ox, oy, PANEL, SPREAD.h] }[s.imgMode] : null;
+  const box = imageBox(s);
   let place = null;
   if (box) {
     const [bx0, by0, bw, bh] = box, sc = Math.max(bw / img.w, bh / img.h) * (s.imgZoom / 100), iw = img.w * sc, ih = img.h * sc;
@@ -196,6 +214,6 @@ export function render(s) {
   return [{
     title: `Cover · Entwurf (Rückseite links, Vorderseite rechts) · Papier ${PW} × ${PH} mm`,
     // Bildschirm: aufrechter Entwurf; Druck: um 90° gedrehtes Hochformat
-    svg: svg('cover-design', DW, DH, (bg ? '' : `<rect width="${f(DW)}" height="${f(DH)}" fill="${carton}"/>`) + body + tint + guides) + svg('cover-print', PW, PH, `<g transform="translate(${f(PW)},0) rotate(90)">${body.replace(/cv-clip/g, 'cv-clip-p')}</g>`),
+    svg: svg('cover-design' + (place ? ' movable' : ''), DW, DH, (bg ? '' : `<rect width="${f(DW)}" height="${f(DH)}" fill="${carton}"/>`) + body + tint + guides) + (view.dragging ? '' : svg('cover-print', PW, PH, `<g transform="translate(${f(PW)},0) rotate(90)">${body.replace(/cv-clip/g, 'cv-clip-p')}</g>`)),
   }];
 }
