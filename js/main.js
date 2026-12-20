@@ -196,6 +196,7 @@ function field([key, label, type, o = {}, only], cover) {
     }
   });
   const wrap = document.createElement('label');
+  if (type === 'text' || type === 'textarea') wrap.className = 'stack'; // Beschriftung über dem Feld, volle Breite
   const text = document.createTextNode(Array.isArray(label) ? label[0] : label);
   if (Array.isArray(label)) dynLabels.push([text, ...label]);
   wrap.append(text, el);
