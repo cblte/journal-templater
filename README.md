@@ -38,3 +38,5 @@ js/zoom.js     Zoom der Vorschau (Fit-Presets, Strg+Mausrad)
 legacy/        alter Stand, nur als Referenz (v. a. A6-Logik)
 archiv/        zurückgestellt: einzelseiten/ (A5-Vorlagen für 6-Loch-Ringordner, läuft unter /archiv/einzelseiten/)
 ```
+
+Cover-Reiter: Entwurf einer aufrechten Doppelseite (links Rückseite, rechts Vorderseite) mit Monatsfarben, Titel, Untertitel, Schnitt-/Falzmarken und Tackerpunkten. Papier A4 (Beschnitt rundum), A5 oder frei (z. B. 160 × 220); gedruckt wird um 90° gedreht auf Hochformat. Monatsfarben stehen in `js/months.js` (auch im Info-Reiter).

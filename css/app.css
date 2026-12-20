@@ -100,6 +100,7 @@ body {
 .stage figcaption { margin-bottom: 4px; font-size: 12px; color: var(--muted); }
 .stage svg { display: block; width: 100%; height: auto; background: #fff; box-shadow: 0 2px 10px #5a432a40; }
 .placeholder { text-align: center; }
+.stage svg.cover-print { display: none; }
 
 @media print {
   .topbar, .panel, .zoom, figcaption, .guides { display: none; }
@@ -107,6 +108,8 @@ body {
   .stage figure { width: auto; margin: 0; break-after: page; }
   .stage figure:last-child { break-after: auto; }
   .stage svg { width: auto; height: auto; box-shadow: none; }
+  .stage svg.cover-design { display: none; }
+  .stage svg.cover-print { display: block; }
 }
 
 .tools { display: flex; gap: 4px; margin: 8px 0; }
@@ -127,7 +130,7 @@ body {
 .swatch code { color: var(--muted); }
 .panel input[type="checkbox"] { width: auto; }
 .guides-toggle { margin-left: auto; display: flex; align-items: center; gap: 6px; cursor: pointer; }
-.panel label[hidden] { display: none; }
+.panel label[hidden], .panel details[hidden] { display: none; }
 
 button, input, select { color: inherit; }
 .panel select, .panel input:not([type="checkbox"]):not([type="color"]) { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 2px 4px; }

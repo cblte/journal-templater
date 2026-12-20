@@ -1,0 +1,85 @@
+// Cover für das A6-Heft: ein A5-Blatt (148,5 × 210), mittig gefaltet. Entworfen wird die aufrechte Doppelseite
+// 210 × 148,5 (links Rückseite, rechts Vorderseite, Rücken in der Mitte) auf einem größeren Papier mit Beschnitt;
+// gedruckt wird sie um 90° gedreht auf das Hochformat-Papier (wie die Innenseiten: Seitenoberkante zeigt nach rechts).
+import { MONTHS } from './months.js';
+
+const SPREAD = { w: 210, h: 148.5 }, PANEL = SPREAD.w / 2;
+const PAPER = { a4: [210, 297], a5: [148.5, 210] };
+const FONT = { futura: "Futura, 'Century Gothic', 'Trebuchet MS', sans-serif", serif: "Georgia, 'Times New Roman', serif" };
+const f = (n) => +n.toFixed(3);
+
+// Papier im Hochformat [Breite, Höhe]; Mindestmaß = A5-Blatt
+const paper = (s) => {
+  const [a, b] = s.paper === 'custom' ? [s.paperW, s.paperH] : PAPER[s.paper];
+  return [Math.max(Math.min(a, b), 148.5), Math.max(Math.max(a, b), 210)];
+};
+// Entwurfsansicht liegt quer; pw = Breite einer Cover-Seite für den Zoom „Seitenbreite"
+export const size = (s) => { const [w, h] = paper(s); return { w: h, h: w, pw: PANEL }; };
+export const pageCss = (s) => { const [w, h] = paper(s); return `${w}mm ${h}mm`; };
+
+function colors(s) {
+  if (s.month === 'custom') return { bg: s.bg, fg: s.fg, accent: s.fg };
+  const [, , main, soft, accent, onMain, onSoft] = MONTHS[s.month];
+  return ({ ...(s.tone === 'soft' ? { bg: soft, fg: onSoft, accent: main } : s.tone === 'accent' ? { bg: accent, fg: onSoft, accent: main } : { bg: main, fg: onMain, accent }) });
+}
+
+// Text mit „|" als Zeilenumbruch, Block um (x, y) vertikal zentriert; x% / y% beziehen sich auf die Cover-Seite
+function text(t, { x, y, size, align, font, fg }) {
+  const lines = String(t || '').split('|'), lh = size * 1.15;
+  const anchor = { left: 'start', center: 'middle', right: 'end' }[align];
+  const esc = (v) => v.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+  return lines.map((l, i) => `<text x="${f(x)}" y="${f(y + (i - (lines.length - 1) / 2) * lh + size * 0.35)}" text-anchor="${anchor}" ` +
+    `font-family="${FONT[font]}"${font === 'serif' ? ' font-style="italic"' : ''} font-size="${size}" fill="${fg}">${esc(l)}</text>`).join('');
+}
+
+export function render(s) {
+  const [PW, PH] = paper(s), DW = PH, DH = PW; // Entwurf: quer
+  const ox = (DW - SPREAD.w) / 2, oy = (DH - SPREAD.h) / 2; // Doppelseite mittig auf dem Papier
+  const { bg, fg, accent } = colors(s);
+  const px = (side) => ox + (side === 'front' ? PANEL : 0); // linke Kante der Cover-Seite
+  const at = (side, xp, yp) => [px(side) + (xp / 100) * PANEL, oy + (yp / 100) * SPREAD.h];
+
+  const [tx, ty] = at('front', s.titleX, s.titleY), [sx, sy] = at('front', s.subX, s.subY), [bx, by] = at('back', s.backX, s.backY);
+  const ruleW = 18, anchorX = { left: 0, center: -ruleW / 2, right: -ruleW }[s.titleAlign];
+  const lines = String(s.title || '').split('|').length, ry = ty + ((lines - 1) / 2) * s.titleSize * 1.15 + s.titleSize * 0.75;
+  const art =
+    text(s.title, { x: tx, y: ty, size: s.titleSize, align: s.titleAlign, font: s.titleFont, fg }) +
+    (s.rule ? `<path d="M${f(tx + anchorX)} ${f(ry)}h${ruleW}" stroke="${accent}" stroke-width="0.6"/>` : '') +
+    text(s.sub, { x: sx, y: sy, size: s.subSize, align: s.titleAlign, font: 'futura', fg }) +
+    text(s.backText, { x: bx, y: by, size: s.backSize, align: 'center', font: 'futura', fg });
+
+  // Marken (Schnitt-, Falz-, Tackerpunkte): doppelt gezeichnet (weiß unter dunkel), damit sie auf jeder Farbe lesbar sind
+  const gap = 1.5, room = (m) => Math.min(5, m - gap - 0.5);
+  const lx = room(ox), ly = room(oy), x0 = ox, x1 = ox + SPREAD.w, y0 = oy, y1 = oy + SPREAD.h, cx = ox + PANEL;
+  let crop = '';
+  if (s.cMarks) {
+    if (lx >= 1) for (const [x, dir] of [[x0, -1], [x1, 1]]) for (const y of [y0, y1]) crop += `M${f(x + dir * gap)} ${f(y)}h${f(dir * lx)}`;
+    if (ly >= 1) for (const y of [[y0, -1], [y1, 1]]) for (const x of [x0, x1]) crop += `M${f(x)} ${f(y[0] + y[1] * gap)}v${f(y[1] * ly)}`;
+  }
+  // Falzmarken (gestrichelt) am Rücken: im Beschnitt, bei knappem Papier innen am Rand
+  let fold = '';
+  if (s.cMarks) {
+    const out = ly >= 1;
+    fold = out ? `M${f(cx)} ${f(y0 - gap)}v${-ly}M${f(cx)} ${f(y1 + gap)}v${ly}` : `M${f(cx)} ${f(y0 + 3)}v5M${f(cx)} ${f(y1 - 8)}v5`;
+  }
+  const mark = (d, dash = '') => d ? `<path d="${d}" fill="none" stroke="#fff" stroke-width="0.7"${dash}/><path d="${d}" fill="none" stroke="#444" stroke-width="0.25"${dash}/>` : '';
+  const staples = s.staples
+    ? [s.stapleInset, SPREAD.h - s.stapleInset].map((d) => `<circle cx="${f(cx)}" cy="${f(oy + d)}" r="0.8" fill="${fg}" stroke="${bg}" stroke-width="0.3"/>`).join('')
+    : '';
+
+  // Vorschau-Hilfen (class guides: nie im Druck): Beschnitt abgedunkelt, Hilfslinien
+  const tint = s.tints
+    ? `<path class="guides" fill-rule="evenodd" fill="#000" fill-opacity="0.14" d="M0 0H${f(DW)}V${f(DH)}H0ZM${f(x0)} ${f(y0)}V${f(y1)}H${f(x1)}V${f(y0)}Z"/>` : '';
+  const guides = s.guides
+    ? `<g class="guides" fill="none" stroke="#2b5fd9" stroke-width="0.2" stroke-dasharray="1 1"><path d="M${f(cx)} ${f(y0)}V${f(y1)}"/>` +
+      `<rect x="${f(x0 + 5)}" y="${f(y0 + 5)}" width="${f(SPREAD.w - 10)}" height="${f(SPREAD.h - 10)}"/>` +
+      `<rect x="${f(x0)}" y="${f(y0)}" width="${SPREAD.w}" height="${SPREAD.h}"/></g>` : '';
+
+  const body = `<rect width="${f(DW)}" height="${f(DH)}" fill="${bg}"/>${art}${staples}${mark(crop)}${mark(fold, ' stroke-dasharray="1 1"')}`;
+  const svg = (cls, w, h, inner, view = `0 0 ${f(w)} ${f(h)}`) => `<svg class="${cls}" xmlns="http://www.w3.org/2000/svg" viewBox="${view}" width="${f(w)}mm" height="${f(h)}mm">${inner}</svg>`;
+  return [{
+    title: `Cover · Entwurf (Rückseite links, Vorderseite rechts) · Papier ${PW} × ${PH} mm`,
+    // Bildschirm: aufrechter Entwurf; Druck: um 90° gedrehtes Hochformat
+    svg: svg('cover-design', DW, DH, body + tint + guides) + svg('cover-print', PW, PH, `<g transform="translate(${f(PW)},0) rotate(90)">${body}</g>`),
+  }];
+}

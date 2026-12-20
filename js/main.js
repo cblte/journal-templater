@@ -1,12 +1,15 @@
 import { render as renderA5, size as sizeA5 } from './a5.js';
 import { render as renderA6, size as sizeA6, perSheet as psA6, mirrored as mirA6 } from './a6.js';
+import { render as renderCover, size as sizeCover, pageCss as cssCover } from './cover.js';
+import { MONTHS } from './months.js';
 import { INFO } from './info.js';
 import { initZoom } from './zoom.js';
 
 // perSheet = Seiten je A4-Blatt, mirrored(set) = wechseln Innen/Außen-Ränder (sonst Links/Rechts)
 const LAYOUTS = [
-  { id: 'a5', label: 'DIN A5 Notebook auf A4', render: renderA5, size: sizeA5, perSheet: 4, mirrored: (s) => s.orient !== 'portrait' },
-  { id: 'a6', label: 'DIN A6 Notebook auf A4', render: renderA6, size: sizeA6, perSheet: psA6, mirrored: mirA6 },
+  { id: 'a5', booklet: true, label: 'DIN A5 Notebook auf A4', render: renderA5, size: sizeA5, perSheet: 4, mirrored: (s) => s.orient !== 'portrait' },
+  { id: 'a6', booklet: true, label: 'DIN A6 Notebook auf A4', render: renderA6, size: sizeA6, perSheet: psA6, mirrored: mirA6 },
+  { id: 'cover', label: 'Cover', render: renderCover, size: sizeCover, pageCss: cssCover },
   { id: 'info', label: 'Info', info: true },
 ];
 
@@ -17,12 +20,49 @@ const DEFAULTS = {
   orient: 'landscape', a6: 'portrait', sheets: 6, cellFrac: 80, type: 'cells', gap: 5, color: '#dcdcdc', width: 0.2,
   mt: 10, mb: 10, mi: 10, mo: 10,
   numH: 'outer', numV: 'bottom', headRows: 0, headColor: '#f2f2f2', numRot: 0, numX: 0, numY: 0, numSize: 3.5, numBoxW: 2, numBoxH: 2,
+  paper: 'a4', paperW: 160, paperH: 220, month: new Date().getMonth(), tone: 'primary', bg: '#3E5669', fg: '#F7F5F0',
+  title: 'Journal', titleFont: 'serif', titleSize: 11, titleAlign: 'center', titleX: 50, titleY: 38, rule: true,
+  sub: String(new Date().getFullYear()), subSize: 4.5, subX: 50, subY: 49, backText: '', backSize: 3.5, backX: 50, backY: 92,
+  cMarks: true, staples: true, stapleInset: 30,
   flip: 'short', numBg: true, foldMarks: true, frame: false, frameLen: 1, guides: false, tints: false, testPrint: false,
 };
 
 // [Gruppe, [[key, Label, Typ, Optionen, nur-für-Layout]]] – Reihenfolge = Reihenfolge im Panel
 const SEL = (o) => ({ opts: o });
 const FIELDS = [
+  ['Papier & Farbe', [
+    ['paper', 'Papier', 'select', SEL({ a4: 'A4 (Beschnitt rundum)', a5: 'A5 (randlos)', custom: 'Eigenes Format' }), 'cover'],
+    ['paperW', 'Breite (mm)', 'number', { min: 148.5, step: 1 }, (s) => s.paper === 'custom'],
+    ['paperH', 'Höhe (mm)', 'number', { min: 210, step: 1 }, (s) => s.paper === 'custom'],
+    ['month', 'Monatsfarbe', 'select', SEL({ ...Object.fromEntries(MONTHS.map(([m, name], i) => [i, `${m} · ${name}`])), custom: 'Eigene Farben' }), 'cover'],
+    ['tone', 'Ton', 'select', SEL({ primary: 'Dunkel (Hauptfarbe)', soft: 'Hell', accent: 'Akzentfarbe' }), (s) => s.month !== 'custom'],
+    ['bg', 'Hintergrund', 'color', {}, (s) => s.month === 'custom'],
+    ['fg', 'Schrift', 'color', {}, (s) => s.month === 'custom'],
+  ]],
+  ['Titel', [
+    ['title', 'Titel („|" = neue Zeile)', 'text', {}, 'cover'],
+    ['titleFont', 'Schrift', 'select', SEL({ serif: 'Serif kursiv', futura: 'Futura' }), 'cover'],
+    ['titleSize', 'Größe (mm)', 'number', { min: 2, step: 0.5 }, 'cover'],
+    ['titleAlign', 'Ausrichtung', 'select', SEL({ left: 'Links', center: 'Mitte', right: 'Rechts' }), 'cover'],
+    ['titleX', 'Position horizontal (%)', 'number', { step: 1 }, 'cover'],
+    ['titleY', 'Position vertikal (%)', 'number', { step: 1 }, 'cover'],
+    ['rule', 'Akzentlinie unter dem Titel', 'checkbox', {}, 'cover'],
+  ]],
+  ['Untertitel & Rückseite', [
+    ['sub', 'Untertitel', 'text', {}, 'cover'],
+    ['subSize', 'Größe (mm)', 'number', { min: 2, step: 0.5 }, 'cover'],
+    ['subX', 'Position horizontal (%)', 'number', { step: 1 }, 'cover'],
+    ['subY', 'Position vertikal (%)', 'number', { step: 1 }, 'cover'],
+    ['backText', 'Text Rückseite', 'text', {}, 'cover'],
+    ['backSize', 'Größe Rückseite (mm)', 'number', { min: 2, step: 0.5 }, 'cover'],
+    ['backX', 'Rückseite horizontal (%)', 'number', { step: 1 }, 'cover'],
+    ['backY', 'Rückseite vertikal (%)', 'number', { step: 1 }, 'cover'],
+  ]],
+  ['Cover-Marken', [
+    ['cMarks', 'Schnitt- und Falzmarken', 'checkbox', {}, 'cover'],
+    ['staples', 'Tackerpunkte am Falz', 'checkbox', {}, 'cover'],
+    ['stapleInset', 'Tackerpunkte: Abstand vom Rand (mm)', 'number', { min: 5, step: 1 }, (s) => s.staples],
+  ]],
   ['Heft', [
     ['orient', 'Blatt', 'select', SEL({ landscape: 'A4 quer (A5 hoch)', portrait: 'A4 hoch (A5 quer)' }), 'a5'],
     ['a6', 'Seiten', 'select', SEL({ landscape: 'A6 quer', portrait: 'A6 hoch (90° gedreht)' }), 'a6'],
@@ -85,7 +125,7 @@ $('zoom').append(...toggles.map(([, l]) => l));
 // Testdruck: alle sichtbaren Einstellungen als [Überschrift, Text]-Zeilen
 function summary() {
   const shown = (only) => (typeof only === 'function' ? only(set) : !only || only === layout.id);
-  const lines = FIELDS.map(([title, fields]) => [title, fields.filter(([key, , , , only]) => key !== 'testPrint' && shown(only)).map(([key, label, type, o]) => {
+  const lines = FIELDS.filter(([title]) => !COVER.has(title)).map(([title, fields]) => [title, fields.filter(([key, , , , only]) => key !== 'testPrint' && shown(only)).map(([key, label, type, o]) => {
     const name = Array.isArray(label) ? label[layout.mirrored?.(set) ? 0 : 1] : label;
     const v = type === 'select' ? o.opts[set[key]] : type === 'checkbox' ? (set[key] ? 'ja' : 'nein') : set[key];
     return `${name}: ${v}`;
@@ -97,28 +137,33 @@ function draw() {
   for (const [key, label] of toggles) label.firstChild.checked = set[key];
   try { localStorage.setItem('jt-settings', JSON.stringify(set)); } catch {}
   $('panel').hidden = !!layout.info;
-  $('print').hidden = $('testprint').hidden = !!layout.info;
+  $('print').hidden = !!layout.info;
+  $('testprint').hidden = !layout.booklet;
   $('testprint').firstChild.checked = set.testPrint;
   $('zoom').hidden = !layout.render;
   $('stage').innerHTML = layout.info ? INFO : layout.render
-    ? layout.render(set.testPrint ? { ...set, note: summary() } : set).map((s) => `<figure><figcaption>${s.title}</figcaption>${s.svg}</figure>`).join('')
+    ? layout.render(set.testPrint && layout.booklet ? { ...set, note: summary() } : set).map((s) => `<figure><figcaption>${s.title}</figcaption>${s.svg}</figure>`).join('')
     : `<p class="placeholder">${layout.label}: noch nicht implementiert</p>`;
   for (const [node, mirrored, plain] of dynLabels) node.data = layout.mirrored?.(set) ? mirrored : plain;
-  for (const [el, only] of onlyFor) el.hidden = typeof only === 'function' ? !only(set) : only !== layout.id;
+  for (const [el, only, cover] of onlyFor) {
+    el.hidden = (cover ? layout.id !== 'cover' : !layout.booklet) || (typeof only === 'function' ? !only(set) : only !== undefined && only !== layout.id);
+  }
+  for (const sec of $('panel').querySelectorAll('details')) sec.hidden = [...sec.querySelectorAll('.fields > label')].every((l) => l.hidden);
   if (layout.size) {
     const sheet = layout.size(set);
-    document.getElementById('pagestyle').textContent = `@page { size: A4 ${sheet.w > sheet.h ? 'landscape' : 'portrait'}; margin: 0; }`;
+    document.getElementById('pagestyle').textContent = `@page { size: ${layout.pageCss?.(set) ?? `A4 ${sheet.w > sheet.h ? 'landscape' : 'portrait'}`}; margin: 0; }`;
     zoom.setSheet(sheet);
   }
   zoom.apply();
-  $('info').textContent = layout.render ? `${layout.perSheet * set.sheets} Seiten` : '';
+  $('info').textContent = layout.booklet ? `${layout.perSheet * set.sheets} Seiten` : '';
 }
 
 // Felder mit zwei Beschriftungen: [Textknoten, Innen/Außen-Variante, Links/Rechts-Variante]
 const dynLabels = [];
-const onlyFor = []; // Felder mit Bedingung: [Element, Layout-ID oder Funktion(set)]
+const onlyFor = []; // alle Felder: [Element, Layout-ID oder Funktion(set) oder undefined, Cover-Feld?]
+const COVER = new Set(['Papier & Farbe', 'Titel', 'Untertitel & Rückseite', 'Cover-Marken']); // Blöcke nur für den Cover-Reiter
 
-function field([key, label, type, o = {}, only]) {
+function field([key, label, type, o = {}, only], cover) {
   const el = document.createElement(type === 'select' ? 'select' : 'input');
   if (type === 'select') {
     el.innerHTML = Object.entries(o.opts).map(([v, t]) => `<option value="${v}">${t}</option>`).join('');
@@ -141,7 +186,7 @@ function field([key, label, type, o = {}, only]) {
   const text = document.createTextNode(Array.isArray(label) ? label[0] : label);
   if (Array.isArray(label)) dynLabels.push([text, ...label]);
   wrap.append(text, el);
-  if (only) onlyFor.push([wrap, only]);
+  onlyFor.push([wrap, only, cover]);
   return wrap;
 }
 
@@ -196,7 +241,7 @@ FIELDS.forEach(([title, fields], i) => {
     try { localStorage.setItem('jt-open', JSON.stringify(openState)); } catch {}
   });
   const body = Object.assign(document.createElement('div'), { className: 'fields' });
-  body.append(...fields.map(field));
+  body.append(...fields.map((d) => field(d, COVER.has(title))));
   sec.append(Object.assign(document.createElement('summary'), { textContent: title }), body);
   $('panel').append(sec);
 });

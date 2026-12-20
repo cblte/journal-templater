@@ -1,17 +1,11 @@
 // Inhalt des Info-Reiters: Hinweise, Anleitungen und Farben nach Monat.
 
-const MONTHS = [
-  ['Januar', 'Eisblau', '#9db8d2'], ['Februar', 'Flieder', '#b9a5cf'],
-  ['März', 'Frühlingsgrün', '#a9d6a0'], ['April', 'Kirschblüte', '#f2b5c4'],
-  ['Mai', 'Maigelb', '#f5df8a'], ['Juni', 'Minze', '#86cfc0'],
-  ['Juli', 'Aprikose', '#f4b183'], ['August', 'Sonnenrot', '#e8806f'],
-  ['September', 'Salbei', '#b5c4a1'], ['Oktober', 'Bernstein', '#d99a4e'],
-  ['November', 'Nebelgrau', '#a7aeb8'], ['Dezember', 'Tannengrün', '#5f8a74'],
-];
+import { MONTHS } from './months.js';
 
-const swatches = MONTHS.map(([m, name, hex]) =>
+// Je Monat Hauptfarbe (groß) plus helle Variante und Akzent als Streifen; Klick kopiert die Hauptfarbe
+const swatches = MONTHS.map(([m, name, hex, soft, accent]) =>
   `<button type="button" class="swatch" data-hex="${hex}" title="Farbwert kopieren">` +
-  `<span style="background:${hex}"></span><b>${m}</b>${name}<code>${hex}</code></button>`).join('');
+  `<span style="background:linear-gradient(90deg,${hex} 60%,${soft} 60% 80%,${accent} 80%)"></span><b>${m}</b>${name}<code>${hex}</code></button>`).join('');
 
 export const INFO = `
 <article class="info">
