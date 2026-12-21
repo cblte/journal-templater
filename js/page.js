@@ -112,7 +112,7 @@ const WEEKDAYS = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'];
 // (Tag 1 steht in jedem Monat in derselben Zeile, kürzere Monate lassen unten Zeilen frei).
 // Seite 2 trägt Überschrift, Tageszahl und Wochentag am Falz, Seite 3 die freien Zeilen; Wochenenden bekommen auf beiden Seiten einen Hintergrund.
 const esc = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;');
-function monthView(label, { nx, ny, gx, gy }, set, skip) {
+function monthView(label, { nx, ny, gx, gy }, set, skip, edge) {
   const gap = set.gap, y = +set.mvYear, m = +set.mvMonth, days = new Date(y, m + 1, 0).getDate();
   const top = gy + skip * gap, bottom = gy + ny * gap;
   const pitch = Math.min(gap, (bottom - top - 3 * gap) / 32); // 31 Zeilen + 1 freie Zeile unten + Platz für die Überschrift; passt es nicht auf die Rasterzeilen, rücken sie enger
@@ -177,10 +177,12 @@ function monthView(label, { nx, ny, gx, gy }, set, skip) {
     });
   }
   // durchgehende Linien über Tag 1 und unter dem letzten Tag, über beide Seiten
+  // Linie reicht bis zum Falz (edge), damit sie von Seite 2 zu Seite 3 ohne Lücke durchläuft; liegt über dem Habit-Tracker
+  const rx0 = label === 2 ? gx : edge, rx1 = label === 2 ? edge : gx + nx * gap;
   const rules = set.mvRule && set.mvRuleW > 0
-    ? `<path d="M${f(gx)} ${f(y0)}H${f(gx + nx * gap)}M${f(gx)} ${f(y0 + days * pitch)}H${f(gx + nx * gap)}" stroke="${set.mvRuleColor}" stroke-width="${set.mvRuleW}" fill="none"/>`
+    ? `<path d="M${f(rx0)} ${f(y0)}H${f(rx1)}M${f(rx0)} ${f(y0 + days * pitch)}H${f(rx1)}" stroke="${set.mvRuleColor}" stroke-width="${set.mvRuleW}" fill="none"/>`
     : '';
-  text = title + rules + text + track;
+  text = title + text + track + rules;
   return { bg, text };
 }
 
@@ -215,6 +217,6 @@ export function page({ id, label, side, ox = 0, oy = 0, w, h }, set) {
     // um o erweitert, damit Punkte/Linien auf den Rasterkanten nicht über die Fläche hinausragen
     ? `<rect x="${f(g.gx - o)}" y="${f(g.gy - o)}" width="${f(g.nx * set.gap + 2 * o)}" height="${f(header + 2 * o)}" fill="${set.headColor}"/>`
     : '';
-  const mv = set.monthView && (label === 2 || label === 3) ? monthView(label, g, set, rows) : null;
+  const mv = set.monthView && (label === 2 || label === 3) ? monthView(label, g, set, rows, left ? ox + w : ox) : null;
   return (mv?.bg || '') + head + pattern(id, set, g, rows) + (set.frame ? corners(g, set.gap, set.frameLen, set.color, f(set.width * 1.5)) : '') + (set.note && set.noteLabels?.includes(label) ? note(set.note, g, set.gap, rows, set.noteLabels.indexOf(label), set.noteLabels.length) : '') + (mv?.text || '') + number(label, side, set, g, header) + guides;
 }
