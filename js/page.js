@@ -189,12 +189,12 @@ function monthView(label, { nx, ny, gx, gy }, set, skip, edge) {
 }
 
 // Hilfslinien-Zählung: Spalten in der ersten Rasterzeile unter der Kopfzone, Reihen in der ersten Spalte.
-function counts({ nx, ny, gx, gy }, skip, gap) {
+function counts({ nx, ny, gx, gy }, skip, gap, cut = 0) {
   const t = (n, x, y) => `<text x="${f(x)}" y="${f(y)}" text-anchor="middle" dominant-baseline="central" ` +
     `font-family="sans-serif" font-size="${Math.min(gap * 0.45, 3)}" fill="#2b5fd9" stroke="none">${n}</text>`;
   let out = '';
   for (let i = 0; i < nx; i++) out += t(i + 1, gx + (i + 0.5) * gap, gy + (skip + 0.5) * gap);
-  for (let j = 1; j < ny - skip; j++) out += t(j + 1, gx + 0.5 * gap, gy + (skip + j + 0.5) * gap);
+  for (let j = 1; j < ny - skip - cut; j++) out += t(j + 1, gx + 0.5 * gap, gy + (skip + j + 0.5) * gap);
   return out;
 }
 
@@ -209,19 +209,19 @@ export function page({ id, label, side, ox = 0, oy = 0, w, h }, set) {
   const rows = Math.min(set.headRows || 0, g.ny);
   const header = rows * set.gap;
   const o = set.type === 'dots' ? set.width : set.width / 2;
+  // Wo die Seitenzahl steht, bleibt das Muster frei: unten die Feldhöhe als Band ohne Zeilen, oben beginnt das Muster entsprechend später
+  // (bei Kopfzone liegt die Zahl dort und das Muster beginnt ohnehin darunter)
+  const numRows = set.numH !== 'none' ? Math.ceil(set.numBoxH) : 0, top = set.numV === 'top';
   // Hilfslinien (class "guides") erscheinen nur in der Vorschau, nie im Druck; ohne Seitenrahmen, der würde sich
   // an Falz/Schnitt mit deren gestrichelter Linie überlagern und sie durchgezogen aussehen lassen
   const guides = set.guides
     ? `<g class="guides" fill="none" stroke="#2b5fd9" stroke-width="0.2" stroke-dasharray="1 1">` +
-      `<rect x="${f(area.x)}" y="${f(area.y)}" width="${f(area.w)}" height="${f(area.h)}"/>${counts(g, rows, set.gap)}</g>`
+      `<rect x="${f(area.x)}" y="${f(area.y)}" width="${f(area.w)}" height="${f(area.h)}"/>${counts(g, rows + (top && !header ? numRows : 0), set.gap, top ? 0 : numRows)}</g>`
     : '';
   const head = header
     // um o erweitert, damit Punkte/Linien auf den Rasterkanten nicht über die Fläche hinausragen
     ? `<rect x="${f(g.gx - o)}" y="${f(g.gy - o)}" width="${f(g.nx * set.gap + 2 * o)}" height="${f(header + 2 * o)}" fill="${set.headColor}"/>`
     : '';
   const mv = set.monthView && (label === 2 || label === 3) ? monthView(label, g, set, rows, left ? ox + w : ox) : null;
-  // Wo die Seitenzahl steht, bleibt das Muster frei: unten die Feldhöhe als Band ohne Zeilen, oben beginnt das Muster entsprechend später
-  // (bei Kopfzone liegt die Zahl dort und das Muster beginnt ohnehin darunter)
-  const numRows = set.numH !== 'none' ? Math.ceil(set.numBoxH) : 0, top = set.numV === 'top';
   return (mv?.bg || '') + head + pattern(id, set, g, rows + (top && !header ? numRows : 0), top ? 0 : numRows) + (set.frame ? corners(g, set.gap, set.frameLen, set.color, f(set.width * 1.5)) : '') + (set.note && set.noteLabels?.includes(label) ? note(set.note, g, set.gap, rows, set.noteLabels.indexOf(label), set.noteLabels.length) : '') + (mv?.text || '') + number(label, side, set, g, header) + guides;
 }
