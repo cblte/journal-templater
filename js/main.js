@@ -1,6 +1,6 @@
 import { render as renderA5, size as sizeA5 } from './a5.js';
 import { render as renderA6, size as sizeA6, perSheet as psA6, mirrored as mirA6 } from './a6.js';
-import { FONTS, hasImage, setImage, clearImage, loadImage, fitZoom, imageBox, view, render as renderCover, size as sizeCover, pageCss as cssCover } from './cover.js';
+import { FONTS, KEY_NAMES, hasImage, setImage, clearImage, loadImage, fitZoom, imageBox, view, render as renderCover, size as sizeCover, pageCss as cssCover } from './cover.js';
 import { MONTHS } from './months.js';
 import { INFO } from './info.js';
 import { initZoom } from './zoom.js';
@@ -27,10 +27,10 @@ const DEFAULTS = {
   backText: '', backSize: 3.5, backAlign: 'center', backX: 50, backY: 92,
   imgMode: 'none', imgZoom: 100, imgX: 0, imgY: 0, imgDim: 0, textAuto: false, textOutline: 'none', outlineW: 0.5,
   cMarks: true, staples: true, stapleInset: 30,
-  inOn: false, inFont: 'futura', inFlip: 'short',
+  inOn: false, inFont: 'futura', inFlip: 'short', inKeyNames: KEY_NAMES.join('\n'), inLKey: false, inLKeySize: 3.2, inRKey: false, inRKeySize: 3.2,
   inLHead: 'Notizen', inLHeadSize: 6, inLPattern: 'lines', inLGap: 7, inLRuler: 'outer', inLRulerInset: 0, inLRulerShift: 0, inLText: '', inLSize: 3.5, inLAlign: 'left', inLX: 12, inLY: 40,
   inRHead: '', inRHeadSize: 6, inRPattern: 'dots', inRGap: 5, inRRuler: 'none', inRRulerInset: 0, inRRulerShift: 0, inRText: '', inRSize: 3.5, inRAlign: 'left', inRX: 12, inRY: 40,
-  flip: 'short', numBg: true, foldMarks: true, frame: false, frameLen: 1, guides: false, tints: false, testPrint: false,
+  flip: 'short', numBg: true, numColor: '#444444', foldMarks: true, frame: false, frameLen: 1, guides: false, tints: false, testPrint: false,
 };
 
 // Innenseite: gleiche Felder für beide Hälften (k = inL Vorderdeckel innen, inR Rückdeckel innen)
@@ -39,6 +39,8 @@ const inside = (k) => {
   return [
     [k + 'Head', 'Überschrift', 'text', {}, on],
     [k + 'HeadSize', 'Überschrift: Größe (mm)', 'number', { min: 2, step: 0.5 }, on],
+    [k + 'Key', 'Legende (Bullet-Journal-Key)', 'checkbox', {}, on],
+    [k + 'KeySize', 'Legende: Größe (mm)', 'number', { min: 2, step: 0.5 }, (s) => s.inOn && s[k + 'Key']],
     [k + 'Pattern', 'Muster', 'select', SEL({ none: 'Keines', lines: 'Linien', dots: 'Punkte', grid: 'Kariert' }), on],
     [k + 'Gap', 'Abstand (mm)', 'number', { min: 2, step: 0.5 }, on],
     [k + 'Ruler', 'Lineal an der Kante', 'select', SEL({ none: 'Keines', outer: 'Außenkante (14 cm)', bottom: 'Unterkante (9 cm)', top: 'Oberkante (9 cm)' }), on],
@@ -125,6 +127,7 @@ const FIELDS = [
   ['Innenseite', [
     ['inOn', 'Innenseite drucken (2. Seite)', 'checkbox', {}, 'cover'],
     ['inFont', 'Schrift', 'select', SEL(FONTS), (s) => s.inOn],
+    ['inKeyNames', 'Legende: Namen (eine Zeile je Zeichen)', 'textarea', {}, (s) => s.inOn && (s.inLKey || s.inRKey)],
     ['inFlip', 'Wenden über', 'select', SEL({ short: 'Kurze Kante', long: 'Lange Kante' }), (s) => s.inOn],
   ]],
   ['Innen links (Vorderdeckel)', inside('inL')],
@@ -162,6 +165,7 @@ const FIELDS = [
     ['numBoxW', 'Feldbreite (Rasterzellen)', 'number', { min: 0.5, step: 0.5 }],
     ['numBoxH', 'Feldhöhe (Rasterzellen)', 'number', { min: 0.5, step: 0.5 }],
     ['numSize', 'Größe (mm)', 'number', { min: 1, step: 0.5 }],
+    ['numColor', 'Farbe', 'color'],
     ['numBg', 'Feld weiß hinterlegen', 'checkbox'],
   ]],
   ['Marken', [
@@ -223,7 +227,7 @@ function draw() {
   if (layout.size) {
     const sheet = layout.size(set);
     document.getElementById('pagestyle').textContent = `@page { size: ${layout.pageCss?.(set) ?? `A4 ${sheet.w > sheet.h ? 'landscape' : 'portrait'}`}; margin: 0; }`;
-    zoom.setSheet(sheet);
+    zoom.setSheet(sheet.preview ?? sheet);
   }
   paintFg();
   zoom.apply();

@@ -20,18 +20,14 @@ export function pattern(id, { type, gap, color, width: lw, cellFrac }, { nx, ny,
     const d = Array.from({ length: rows + 1 }, (_, r) => `M${f(gx)} ${f(y0 + r * gap)}H${x1}`).join('');
     return `<path d="${d}" fill="none" stroke="${color}" stroke-width="${f(2 * lw)}" stroke-linecap="round" stroke-dasharray="0 ${gap}"/>`;
   }
-  const ox = f(gx - o), oy = f(gy + skip * gap - o);
-  // U-Form: senkrechte Striche steigen von der Linie darunter nur bis frac der Zellhöhe auf (Lücke zur Linie darüber)
-  const frac = Math.min(1, Math.max(0.3, (cellFrac || 80) / 100));
-  const tile = {
-    lines: `<rect width="${gap}" height="${lw}"/>`,
-    grid: `<rect width="${gap}" height="${lw}"/><rect width="${lw}" height="${gap}"/>`,
-    cells: `<rect width="${gap}" height="${lw}"/><rect y="${f(gap * (1 - frac))}" width="${lw}" height="${f(gap * frac)}"/>`,
-    dots: `<circle cx="${lw}" cy="${lw}" r="${lw}"/>`,
-  }[type];
-  return `<pattern id="${id}" x="${ox}" y="${oy}" width="${gap}" height="${gap}" patternUnits="userSpaceOnUse">` +
-    `<g fill="${color}">${tile}</g></pattern>` +
-    `<rect x="${ox}" y="${oy}" width="${f(nx * gap + 2 * o)}" height="${f(rows * gap + 2 * o)}" fill="url(#${id})"/>`;
+  // Linien als echte Striche (ein Pfad): ein <pattern> rastern Browser beim Drucken und es wird verwaschen
+  const frac = Math.min(1, Math.max(0.3, (cellFrac || 80) / 100)); // U-Form: senkrechte Striche nur bis frac der Zellhöhe
+  const y0 = gy + skip * gap, x1 = gx + nx * gap, y1 = y0 + rows * gap;
+  let d = '';
+  for (let r = 0; r <= rows; r++) d += `M${f(gx - o)} ${f(y0 + r * gap)}H${f(x1 + o)}`;
+  if (type === 'grid') for (let c = 0; c <= nx; c++) d += `M${f(gx + c * gap)} ${f(y0 - o)}V${f(y1 + o)}`;
+  if (type === 'cells') for (let c = 0; c <= nx; c++) for (let r = 0; r < rows; r++) d += `M${f(gx + c * gap)} ${f(y0 + r * gap - o + gap * (1 - frac))}V${f(y0 + (r + 1) * gap - o)}`;
+  return `<path d="${d}" fill="none" stroke="${color}" stroke-width="${lw}"/>`;
 }
 
 // Seitenzahl: sitzt mittig in einem Feld aus ganzen Rasterzellen (numBoxW × numBoxH), unabhängig von der Ziffernzahl.
@@ -61,7 +57,7 @@ function number(label, side, set, { nx, ny, gx, gy }, header) {
   const tint = set.tints ? `<rect class="guides" x="${f(cx - bw / 2)}" y="${f(cy - bh / 2)}" width="${f(bw)}" height="${f(bh)}" fill="#ff8a00" fill-opacity="0.3"/>` : '';
   // Grundlinie statt "central": Ziffern (Höhe ≈ 0,7 em) sitzen so in jedem Browser mittig im Feld
   return `${bg}${tint}<text x="${cx}" y="${f(cy + set.numSize * 0.35)}" text-anchor="middle" font-family="sans-serif" ` +
-    `font-size="${set.numSize}" fill="#444" transform="rotate(${set.numRot} ${cx} ${cy})">${label}</text>`;
+    `font-size="${set.numSize}" fill="${set.numColor}" transform="rotate(${set.numRot} ${cx} ${cy})">${label}</text>`;
 }
 
 // Rahmen nur an den Ecken des Rasters: L-Winkel mit Armlänge len Zellen, Mitte der Linie auf der Rasterkante

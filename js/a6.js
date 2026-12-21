@@ -6,7 +6,8 @@ import { sheetPages } from './a5.js';
 
 const W = 297, H = 210, CUT = W / 2, FOLD = H / 2;
 
-export const size = () => ({ w: W, h: H, pw: CUT });
+// preview: Bildschirmmaße; bei „A6 hoch“ steht das Blatt in der Vorschau aufrecht (Druck bleibt A4 quer)
+export const size = (set) => ({ w: W, h: H, pw: CUT, ...(set?.a6 === 'portrait' && { preview: { w: H, h: W, pw: FOLD } }) });
 export const perSheet = 8; // A6-Seiten je A4-Bogen (beidseitig)
 // Innen/Außen-Ränder wechseln nur im Hochformat (linke/rechte Seiten am Falz)
 export const mirrored = (set) => set.a6 === 'portrait';
@@ -51,9 +52,12 @@ export function render(set) {
       // Kurzkanten-Duplex wendet links↔rechts: Rückseite wird 180° gedreht (Langkante: nicht)
       const body = marks + parts.join('');
       const g = back && set.flip === 'short' ? `<g transform="rotate(180 ${W / 2} ${H / 2})">${body}</g>` : body;
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}mm" height="${H}mm"`;
       out.push({
         title: `A4-Bogen ${k} · ${back ? 'Rückseite' : 'Vorderseite'} (Seite ${titles.join(' · ')})`,
-        svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}mm" height="${H}mm">${g}</svg>`,
+        svg: portrait
+          ? `${svg} class="cover-print">${g}</svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${H} ${W}" class="cover-design"><g transform="translate(0,${W}) rotate(-90)">${g}</g></svg>`
+          : `${svg}>${g}</svg>`,
       });
     }
   }

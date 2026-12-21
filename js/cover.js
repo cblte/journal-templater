@@ -108,6 +108,24 @@ function colors(s) {
 
 // Text mit Zeilenumbruch (Enter oder „|"), Block um (x, y) vertikal zentriert (top: erste Zeile bei y); x% / y% beziehen sich auf die Cover-Seite.
 // ctx.fgFor(Rahmen, Wunschfarbe) wählt die lesbare Farbe, ctx.outline(Farbe) liefert die Kontur-Attribute.
+// Bullet-Journal-Key: Zeichen (u = halbe Zeichengröße) und vorkonfigurierte Namen in derselben Reihenfolge
+export const KEY_NAMES = ['Task', 'Event', 'Appointment', 'In progress', 'Completed', 'Cancelled', 'Migrated', 'Note', 'Idea', 'Explore', 'Urgent'];
+function glyph(i, x, y, u, fg) {
+  const p = (a, b) => `${f(x + a * u)} ${f(y + b * u)}`, ring = (r, fill) => `<circle cx="${f(x)}" cy="${f(y)}" r="${f(r * u)}"${fill ? ` fill="${fg}"` : ''}/>`;
+  const line = (d) => `<path d="${d}"/>`;
+  return [
+    ring(0.45, 1), ring(0.7), `<rect x="${f(x - 0.65 * u)}" y="${f(y - 0.65 * u)}" width="${f(1.3 * u)}" height="${f(1.3 * u)}"/>`,
+    `${ring(0.7)}<path d="M${p(0, -0.7)}A${f(0.7 * u)} ${f(0.7 * u)} 0 0 0 ${p(0, 0.7)}Z" fill="${fg}"/>`,
+    line(`M${p(-0.7, -0.7)}L${p(0.7, 0.7)}M${p(0.7, -0.7)}L${p(-0.7, 0.7)}`),
+    `${ring(0.45, 1)}${line(`M${p(-1, 0)}H${f(x + u)}`)}`,
+    line(`M${p(-0.4, -0.7)}L${p(0.4, 0)}L${p(-0.4, 0.7)}`),
+    line(`M${p(-0.7, 0)}H${f(x + 0.7 * u)}`),
+    `<circle cx="${f(x)}" cy="${f(y - 0.2 * u)}" r="${f(0.6 * u)}"/>${line(`M${p(-0.3, 0.7)}H${f(x + 0.3 * u)}M${p(-0.2, 0.95)}H${f(x + 0.2 * u)}`)}`,
+    `${line(`M${p(-1, 0)}Q${p(0, -1.1)} ${p(1, 0)}Q${p(0, 1.1)} ${p(-1, 0)}Z`)}<circle cx="${f(x)}" cy="${f(y)}" r="${f(0.3 * u)}" fill="${fg}"/>`,
+    `${line(`M${p(0, -0.9)}V${f(y + 0.3 * u)}`)}<circle cx="${f(x)}" cy="${f(y + 0.8 * u)}" r="${f(0.2 * u)}" fill="${fg}" stroke="none"/>`,
+  ][i];
+}
+
 function text(t, { x, y, size, align, font, fg, spacing = 1.15, top }, ctx) {
   const lines = String(t || '').split(/\||\n/), lh = size * spacing, fnt = FONT[font] || FONT.futura;
   if (!lines.some((l) => l.trim())) return { svg: '', fg };
@@ -223,6 +241,19 @@ export function render(s) {
         const size = s[k + 'HeadSize'];
         out += T(s[k + 'Head'], { x: ax, y: ay + size * 0.5, size, align: 'left', font: s.inFont }, ctxIn).svg;
         ay += size * 1.7; ah -= size * 1.7;
+      }
+      if (s[k + 'Key']) {
+        // Key: ein Zeichen je Zeile aus inKeyNames (leere Zeile = Eintrag entfällt), Muster beginnt darunter
+        const sz = s[k + 'KeySize'], pitch = sz * 1.9, names = s.inKeyNames.split('\n');
+        let n = 0;
+        out += `<g fill="none" stroke="${fg}" stroke-width="0.3" stroke-linecap="round" stroke-linejoin="round">`;
+        names.slice(0, KEY_NAMES.length).forEach((name, i) => {
+          if (!name.trim()) return;
+          const cy = ay + pitch / 2 + n++ * pitch;
+          out += glyph(i, ax + sz * 0.5, cy, sz * 0.5, fg) + T(name, { x: ax + sz * 1.6, y: cy, size: sz, align: 'left', font: s.inFont }, ctxIn).svg;
+        });
+        out += '</g>';
+        ay += n * pitch + 3; ah -= n * pitch + 3;
       }
       const g = s[k + 'Gap'], pat = s[k + 'Pattern'];
       if (pat !== 'none' && g >= 2) {
