@@ -107,7 +107,7 @@ body {
 .stage svg.movable:active { cursor: grabbing; }
 
 @media print {
-  .topbar, .panel, .zoom, figcaption, .guides { display: none; }
+  .topbar, .panel, .resizer, .zoom, figcaption, .guides { display: none; }
   body, .body, .stage { display: block; height: auto; padding: 0; background: none; overflow: visible; }
   .stage figure { width: auto; margin: 0; break-after: page; }
   .stage figure:last-child { break-after: auto; }
@@ -116,9 +116,12 @@ body {
   .stage svg.cover-print { display: block; }
 }
 
-.tools { display: flex; gap: 4px; margin: 8px 0; }
-.tools select { flex: 1; min-width: 0; }
-.tools button { padding: 4px 8px; font: inherit; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); cursor: pointer; }
+.tools { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin: 8px 0; }
+.tools select { grid-column: 1 / -1; min-width: 0; width: 100%; }
+.tools button { padding: 4px 6px; font: inherit; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); cursor: pointer; }
+.tools button:disabled { opacity: 0.45; cursor: default; }
+.resizer { flex: none; width: 6px; margin-left: -3px; cursor: col-resize; position: relative; z-index: 1; touch-action: none; }
+.resizer:hover, .resizer:active { background: var(--accent); opacity: 0.45; }
 .presets { display: flex; gap: 4px; margin-top: 6px; }
 .presets button { flex: 1; padding: 4px 0; font: inherit; border: 1px solid var(--line); border-radius: 4px; background: var(--surface); cursor: pointer; }
 

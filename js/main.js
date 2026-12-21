@@ -377,18 +377,50 @@ favSel.addEventListener('input', () => {
   const f = favs[favSel.value];
   if (f) apply(f.set, LAYOUTS.find((l) => l.id === f.layout) || START);
 });
-tools.append(btn('Standard', () => apply({}, START)), favSel, btn('Merken', () => {
+// Favoriten oben als eigener Block: Auswahl über die ganze Breite, darunter drei gleich breite Tasten
+const delBtn = btn('Löschen', () => {
+  if (!favs[favSel.value]) return;
+  delete favs[favSel.value];
+  store('jt-favs', favs);
+  favList();
+});
+tools.append(favSel, btn('Merken', () => {
   const name = prompt('Name des Favoriten:', favSel.value)?.trim();
   if (!name) return;
   favs[name] = { layout: layout.render ? layout.id : START.id, set: { ...set } };
   store('jt-favs', favs);
   favList(name);
-}), btn('Löschen', () => {
-  if (!favs[favSel.value]) return;
-  delete favs[favSel.value];
-  store('jt-favs', favs);
-  favList();
-}));
+}), delBtn, btn('Zurücksetzen', () => apply({}, START)));
+tools.querySelector('button:nth-of-type(3)').title = 'Alle Einstellungen auf die Standardwerte setzen';
+const favState = () => { delBtn.disabled = !favs[favSel.value]; };
+favSel.addEventListener('input', favState);
+favState();
+
+// Breite der Seitenleiste: am Griff ziehen, Doppelklick setzt zurück; wird gemerkt
+const PANEL_W = [240, 640, 320]; // min, max, Standard in px
+const setPanelW = (w) => {
+  w = Math.min(PANEL_W[1], Math.max(PANEL_W[0], Math.round(w)));
+  $('panel').style.width = `${w}px`;
+  return w;
+};
+try { const w = +localStorage.getItem('jt-panel-w'); if (w) setPanelW(w); } catch {}
+$('resizer').addEventListener('pointerdown', (e) => {
+  e.preventDefault();
+  try { $('resizer').setPointerCapture(e.pointerId); } catch {}
+  const move = (ev) => { setPanelW(ev.clientX - $('panel').getBoundingClientRect().left); zoom.apply(); };
+  const up = () => {
+    window.removeEventListener('pointermove', move);
+    window.removeEventListener('pointerup', up);
+    try { localStorage.setItem('jt-panel-w', String(parseInt($('panel').style.width))); } catch {}
+  };
+  window.addEventListener('pointermove', move);
+  window.addEventListener('pointerup', up);
+});
+$('resizer').addEventListener('dblclick', () => {
+  setPanelW(PANEL_W[2]);
+  zoom.apply();
+  try { localStorage.removeItem('jt-panel-w'); } catch {}
+});
 
 // Einklappbare Blöcke mit eigener Tönung; offen/zu wird gemerkt
 const TINTS = ['#e8826f', '#8fb59c', '#e6b85c', '#9db8d2', '#b9a5cf', '#a7aeb8'];
