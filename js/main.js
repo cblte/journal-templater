@@ -1,6 +1,6 @@
 import { render as renderA5, size as sizeA5 } from './a5.js';
 import { render as renderA6, size as sizeA6, perSheet as psA6, mirrored as mirA6 } from './a6.js';
-import { FONTS, KEY_NAMES, hasImage, setImage, clearImage, loadImage, fitZoom, imageBox, view, render as renderCover, size as sizeCover, pageCss as cssCover } from './cover.js';
+import { FONTS, KEY_NAMES, dragInfo, hasImage, setImage, clearImage, loadImage, fitZoom, imageBox, view, render as renderCover, size as sizeCover, pageCss as cssCover } from './cover.js';
 import { MONTHS } from './months.js';
 import { INFO } from './info.js';
 import { initZoom } from './zoom.js';
@@ -31,7 +31,7 @@ const DEFAULTS = {
   inOn: false, inFont: 'futura', inFlip: 'short', inKeyNames: KEY_NAMES.join('\n'), inLKey: false, inLKeySize: 3.2, inRKey: false, inRKeySize: 3.2,
   inLHead: 'Notizen', inLHeadSize: 6, inLPattern: 'lines', inLGap: 7, inLRuler: 'outer', inLRulerInset: 0, inLRulerShift: 0, inLText: '', inLSize: 3.5, inLAlign: 'left', inLX: 12, inLY: 40,
   inRHead: '', inRHeadSize: 6, inRPattern: 'dots', inRGap: 5, inRRuler: 'none', inRRulerInset: 0, inRRulerShift: 0, inRText: '', inRSize: 3.5, inRAlign: 'left', inRX: 12, inRY: 40,
-  flip: 'short', numBg: true, numColor: '#c8c8c8', foldMarks: true, frame: false, frameLen: 1, guides: false, tints: false, testPrint: false,
+  flip: 'short', numBg: true, numColor: '#c8c8c8', foldMarks: true, frame: false, frameLen: 1, guides: false, tints: false, snap: true, testPrint: false,
 };
 
 // Innenseite: gleiche Felder für beide Hälften (k = inL Vorderdeckel innen, inR Rückdeckel innen)
@@ -238,7 +238,7 @@ const $ = (id) => document.getElementById(id);
 const zoom = initZoom($('stage'), $('zoom'));
 
 // Schalter (nur Vorschau, nie im Druck) in der Leiste über der Vorschau: Hilfslinien und Hilfsfarben
-const toggles = [['guides', 'Hilfslinien'], ['tints', 'Hilfsfarben']].map(([key, text]) => {
+const toggles = [['guides', 'Hilfslinien'], ['tints', 'Hilfsfarben'], ['snap', 'Einrasten']].map(([key, text]) => {
   const label = Object.assign(document.createElement('label'), { className: 'guides-toggle', innerHTML: `<input type="checkbox"> ${text}` });
   label.firstChild.addEventListener('input', (e) => { set[key] = e.target.checked; draw(); });
   return [key, label];
@@ -260,6 +260,7 @@ function summary() {
 
 function draw() {
   for (const [key, label] of toggles) label.firstChild.checked = set[key];
+  toggles.find(([k]) => k === 'snap')[1].hidden = layout.id !== 'cover'; // Einrasten gibt es nur beim Cover
   try { localStorage.setItem('jt-settings', JSON.stringify(set)); } catch {}
   $('panel').hidden = !!layout.info;
   $('print').hidden = !!layout.info;
@@ -457,20 +458,58 @@ $('stage').addEventListener('click', (e) => {
   const hex = e.target.closest('[data-hex]')?.dataset.hex;
   if (hex) navigator.clipboard?.writeText(hex);
 });
-// Cover-Bild mit der Maus verschieben (ziehen) und zoomen (Alt + Mausrad)
+// Cover mit der Maus: Texte ziehen (rasten ein, wenn "Einrasten" an ist), sonst das Bild verschieben und zoomen (Alt + Mausrad)
 let drag = null, frame = 0;
+const SNAP_MARGIN = 8, SNAP_DIST = 1.5; // Seitenkanten-Linie in mm Abstand vom Seitenrand, Einrastweite in mm
 $('stage').addEventListener('pointerdown', (e) => {
-  const svg = e.target.closest('svg.movable');
-  const box = svg && layout.id === 'cover' && imageBox(set);
-  if (!box) return;
+  if (layout.id !== 'cover') return;
+  const svg = e.target.closest('svg.cover-design');
+  const el = svg && e.target.closest('text[data-k]');
+  const info = el && dragInfo(set, el.dataset.k);
+  if (info) {
+    e.preventDefault();
+    // Umriss des ganzen Textes (alle Zeilen) in Entwurfs-mm
+    const r = [...svg.querySelectorAll(`text[data-k="${el.dataset.k}"]`)].map((t) => t.getBBox());
+    const x0 = Math.min(...r.map((b) => b.x)), y0 = Math.min(...r.map((b) => b.y));
+    const box = [x0, y0, Math.max(...r.map((b) => b.x + b.width)) - x0, Math.max(...r.map((b) => b.y + b.height)) - y0];
+    drag = { text: info, x: e.clientX, y: e.clientY, ix: set[info.xk], iy: set[info.yk], box, mm: svg.viewBox.baseVal.width / svg.clientWidth };
+    view.dragging = true;
+    return;
+  }
+  const movable = svg?.classList.contains('movable') && imageBox(set);
+  if (!movable) return;
   e.preventDefault();
-  drag = { x: e.clientX, y: e.clientY, ix: set.imgX, iy: set.imgY, box, mm: svg.viewBox.baseVal.width / svg.clientWidth };
+  drag = { x: e.clientX, y: e.clientY, ix: set.imgX, iy: set.imgY, box: movable, mm: svg.viewBox.baseVal.width / svg.clientWidth };
   view.dragging = true;
 });
+// Verschiebung dx in mm so korrigieren, dass Mitte oder Kanten des Textes auf Mitte bzw. Seitenkanten der Seite einrasten
+function snapAxis(start, size, d, p0, ps) {
+  const targets = [[start, p0 + SNAP_MARGIN], [start + size, p0 + ps - SNAP_MARGIN], [start + size / 2, p0 + ps / 2]];
+  let best = null;
+  for (const [from, to] of targets) {
+    const off = to - (from + d);
+    if (Math.abs(off) <= SNAP_DIST && (!best || Math.abs(off) < Math.abs(best.off))) best = { off, line: to };
+  }
+  return best;
+}
 window.addEventListener('pointermove', (e) => {
   if (!drag) return;
-  set.imgX = +(drag.ix + (((e.clientX - drag.x) * drag.mm) / drag.box[2]) * 100).toFixed(1);
-  set.imgY = +(drag.iy + (((e.clientY - drag.y) * drag.mm) / drag.box[3]) * 100).toFixed(1);
+  if (drag.text) {
+    const { xk, yk, panel, inside } = drag.text, [px, py, pw, ph] = panel;
+    let dx = (e.clientX - drag.x) * drag.mm, dy = (e.clientY - drag.y) * drag.mm;
+    view.snap = null;
+    if (set.snap) {
+      const sx = snapAxis(drag.box[0], drag.box[2], dx, px, pw), sy = snapAxis(drag.box[1], drag.box[3], dy, py, ph);
+      if (sx) dx += sx.off;
+      if (sy) dy += sy.off;
+      if (sx || sy) view.snap = { x: sx?.line ?? null, y: sy?.line ?? null, inside };
+    }
+    set[xk] = +(drag.ix + (dx / pw) * 100).toFixed(1);
+    set[yk] = +(drag.iy + (dy / ph) * 100).toFixed(1);
+  } else {
+    set.imgX = +(drag.ix + (((e.clientX - drag.x) * drag.mm) / drag.box[2]) * 100).toFixed(1);
+    set.imgY = +(drag.iy + (((e.clientY - drag.y) * drag.mm) / drag.box[3]) * 100).toFixed(1);
+  }
   cancelAnimationFrame(frame);
   frame = requestAnimationFrame(() => { syncFields(); draw(); });
 });
@@ -478,6 +517,7 @@ window.addEventListener('pointerup', () => {
   if (!drag) return;
   drag = null;
   view.dragging = false;
+  view.snap = null;
   syncFields();
   draw();
 });

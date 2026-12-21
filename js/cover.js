@@ -72,6 +72,15 @@ function geometry(s) {
   const [PW, PH] = paper(s), DW = PH, DH = PW;
   return { PW, PH, DW, DH, ox: (DW - SPREAD.w) / 2, oy: (DH - SPREAD.h) / 2 };
 }
+// Ziehbare Texte: Positionsfelder (in % der Seite) und Seitenfläche [x, y, Breite, Höhe] in Entwurfs-mm
+export function dragInfo(s, k) {
+  const { ox, oy } = geometry(s), front = [ox + PANEL, oy, PANEL, SPREAD.h], back = [ox, oy, PANEL, SPREAD.h];
+  const [xk, yk, panel] = {
+    title: ['titleX', 'titleY', front], sub: ['subX', 'subY', front], free: ['freeX', 'freeY', front], back: ['backX', 'backY', back],
+    credit: ['creditX', 'creditY', s.creditSide === 'back' ? back : front], inL: ['inLX', 'inLY', back], inR: ['inRX', 'inRY', front],
+  }[k] || [];
+  return xk ? { xk, yk, panel, inside: k.startsWith('in') } : null;
+}
 // Fläche des Bildes je Modus [x, y, Breite, Höhe] in Entwurfs-mm (null = kein Bild)
 export function imageBox(s) {
   if (!img.src || s.imgMode === 'none') return null;
@@ -85,7 +94,8 @@ export function fitZoom(s) {
   const a = b[2] / img.w, c = b[3] / img.h;
   return Math.round((100 * Math.min(a, c)) / Math.max(a, c));
 }
-export const view = { dragging: false }; // beim Ziehen nur den Entwurf neu zeichnen (Druckansicht spart das große Bild)
+export const view = { dragging: false, snap: null }; // snap: {x, y, inside} Einrast-Linien beim Ziehen
+ // beim Ziehen nur den Entwurf neu zeichnen (Druckansicht spart das große Bild)
 
 // Schrift immer s.fg; Hintergrund nur bei „Vollfarbe" (sonst bleibt das Papier unbedruckt, Kartonfarbe nur in der Vorschau)
 function colors(s) {
@@ -115,7 +125,7 @@ function glyph(i, x, y, u, fg) {
   ][i];
 }
 
-function text(t, { x, y, size, align, font, fg, spacing = 1.15, top }, ctx) {
+function text(t, { x, y, size, align, font, fg, spacing = 1.15, top, key }, ctx) {
   const lines = String(t || '').split(/\||\n/), lh = size * spacing, fnt = FONT[font] || FONT.futura;
   if (!lines.some((l) => l.trim())) return { svg: '', fg };
   const anchor = { left: 'start', center: 'middle', right: 'end' }[align];
@@ -123,7 +133,7 @@ function text(t, { x, y, size, align, font, fg, spacing = 1.15, top }, ctx) {
   const x0 = { left: x, center: x - w / 2, right: x - w }[align];
   fg = ctx.fgFor({ x0, x1: x0 + w, y0, y1: y0 + lines.length * lh + size * 0.2 }, fg);
   const esc = (v) => v.replace(/&/g, '&amp;').replace(/</g, '&lt;');
-  return { fg, svg: lines.map((l, i) => `<text x="${f(x)}" y="${f(y + (i - (top ? 0 : (lines.length - 1) / 2)) * lh + size * 0.35)}" text-anchor="${anchor}" ` +
+  return { fg, svg: lines.map((l, i) => `<text x="${f(x)}" y="${f(y + (i - (top ? 0 : (lines.length - 1) / 2)) * lh + size * 0.35)}" text-anchor="${anchor}"${key ? ` data-k="${key}"` : ''} ` +
     `font-family="${fnt[1]}"${fnt[2] ? ' font-style="italic"' : ''} font-size="${size}" fill="${fg}"${ctx.outline(fg)}>${esc(l)}</text>`).join('') };
 }
 
@@ -176,14 +186,14 @@ export function render(s) {
   });
   const ctx = mkCtx(lumAt), ctxIn = mkCtx(() => base); // Innenseite: kein Bild
   const T = (str, o) => text(str, { fg, ...o }, ctx);
-  const title = T(s.title, { x: tx, y: ty, size: s.titleSize, align: s.titleAlign, font: s.titleFont });
+  const title = T(s.title, { key: 'title', x: tx, y: ty, size: s.titleSize, align: s.titleAlign, font: s.titleFont });
   const art =
     title.svg +
     (s.rule ? `<path d="M${f(tx + anchorX)} ${f(ry)}h${ruleW}" stroke="${title.fg}" stroke-width="0.6"/>` : '') +
-    T(s.sub, { x: sx, y: sy, size: s.subSize, align: s.titleAlign, font: s.subFont }).svg +
-    T(s.freeText, { x: fx, y: fy, size: s.freeSize, align: s.freeAlign, font: s.freeFont, spacing: 1.45, top: 1 }).svg +
-    T(s.backText, { x: bx, y: by, size: s.backSize, align: s.backAlign, font: s.backFont, spacing: 1.45, top: 1 }).svg +
-    (s.creditSide === 'none' ? '' : T(s.credit, { x: cx0, y: cy0, size: s.creditSize, align: 'center', font: s.creditFont }).svg);
+    T(s.sub, { key: 'sub', x: sx, y: sy, size: s.subSize, align: s.titleAlign, font: s.subFont }).svg +
+    T(s.freeText, { key: 'free', x: fx, y: fy, size: s.freeSize, align: s.freeAlign, font: s.freeFont, spacing: 1.45, top: 1 }).svg +
+    T(s.backText, { key: 'back', x: bx, y: by, size: s.backSize, align: s.backAlign, font: s.backFont, spacing: 1.45, top: 1 }).svg +
+    (s.creditSide === 'none' ? '' : T(s.credit, { key: 'credit', x: cx0, y: cy0, size: s.creditSize, align: 'center', font: s.creditFont }).svg);
 
   // Marken (Schnitt-, Falz-, Tackerpunkte): doppelt gezeichnet (weiß unter dunkel), damit sie auf jeder Farbe lesbar sind
   const gap = 1.5, room = (m) => Math.min(5, m - gap - 0.5);
@@ -269,16 +279,19 @@ export function render(s) {
         }
         out += `<path d="${d}" stroke="${fg}" stroke-width="0.25" fill="none"/>${nums}`;
       }
-      if (s[k + 'Text']) out += T(s[k + 'Text'], { x: x0 + (s[k + 'X'] / 100) * PANEL, y: oy + (s[k + 'Y'] / 100) * H, size: s[k + 'Size'], align: s[k + 'Align'], font: s.inFont, spacing: 1.45, top: 1 }, ctxIn).svg;
+      if (s[k + 'Text']) out += T(s[k + 'Text'], { key: k, x: x0 + (s[k + 'X'] / 100) * PANEL, y: oy + (s[k + 'Y'] / 100) * H, size: s[k + 'Size'], align: s[k + 'Align'], font: s.inFont, spacing: 1.45, top: 1 }, ctxIn).svg;
     }
     return out;
   };
   const body = `${bg ? `<rect width="${f(DW)}" height="${f(DH)}" fill="${bg}"/>` : ''}${photo}${art}${staples}${mark(crop)}${mark(fold, ' stroke-dasharray="1 1"')}`;
+  // Einrast-Linien beim Ziehen (class guides: nie im Druck), nur auf der Seite, auf der gezogen wird
+  const snapLines = (inside) => view.snap && !!view.snap.inside === inside
+    ? `<g class="guides" stroke="#e0218a" stroke-width="0.25">${view.snap.x != null ? `<path d="M${f(view.snap.x)} 0V${f(DH)}"/>` : ''}${view.snap.y != null ? `<path d="M0 ${f(view.snap.y)}H${f(DW)}"/>` : ''}</g>` : '';
   const svg = (cls, w, h, inner, view = `0 0 ${f(w)} ${f(h)}`) => `<svg class="${cls}" xmlns="http://www.w3.org/2000/svg" viewBox="${view}" width="${f(w)}mm" height="${f(h)}mm">${inner}</svg>`;
   const figs = [{
     title: `Cover · Entwurf (Rückseite links, Vorderseite rechts) · Papier ${PW} × ${PH} mm`,
     // Bildschirm: aufrechter Entwurf; Druck: um 90° gedrehtes Hochformat
-    svg: svg('cover-design' + (place ? ' movable' : ''), DW, DH, (bg ? '' : `<rect width="${f(DW)}" height="${f(DH)}" fill="${carton}"/>`) + body + tint + guides) + (view.dragging ? '' : svg('cover-print', PW, PH, `<g transform="translate(${f(PW)},0) rotate(90)">${body.replace(/cv-clip/g, 'cv-clip-p')}</g>`)),
+    svg: svg('cover-design' + (place ? ' movable' : ''), DW, DH, (bg ? '' : `<rect width="${f(DW)}" height="${f(DH)}" fill="${carton}"/>`) + body + tint + guides + snapLines(false)) + (view.dragging ? '' : svg('cover-print', PW, PH, `<g transform="translate(${f(PW)},0) rotate(90)">${body.replace(/cv-clip/g, 'cv-clip-p')}</g>`)),
   }];
   if (s.inOn) {
     const body2 = `${bg ? `<rect width="${f(DW)}" height="${f(DH)}" fill="${bg}"/>` : ''}${insideArt()}`;
@@ -286,7 +299,7 @@ export function render(s) {
     const turn = s.inFlip === 'long' ? `translate(0,${f(DW)}) rotate(-90)` : `translate(${f(PW)},0) rotate(90)`;
     figs.push({
       title: 'Cover · Innenseite (links Vorderdeckel innen, rechts Rückdeckel innen) · Rückseite desselben Papiers',
-      svg: svg('cover-design', DW, DH, (bg ? '' : `<rect width="${f(DW)}" height="${f(DH)}" fill="${carton}"/>`) + body2 + tint + guides) +
+      svg: svg('cover-design', DW, DH, (bg ? '' : `<rect width="${f(DW)}" height="${f(DH)}" fill="${carton}"/>`) + body2 + tint + guides + snapLines(true)) +
         svg('cover-print', PW, PH, `<g transform="${turn}">${body2}</g>`),
     });
   }

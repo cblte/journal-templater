@@ -147,3 +147,4 @@ button, input, select { color: inherit; }
 .panel details[open] > summary::after { transform: rotate(90deg); }
 .panel details[open] > summary { border-bottom: 1px solid var(--line); }
 .panel .fields { padding: 6px 10px 10px; }
+.stage svg.cover-design text[data-k] { cursor: move; }

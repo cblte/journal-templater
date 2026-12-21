@@ -15,8 +15,8 @@ export function grid({ x, y, w, h }, gap) {
 }
 
 // Muster als SVG-<pattern> ab Rasterzeile `skip` (darüber liegt die Kopfzone), Linien/Punkte auf Rasterpunkten.
-export function pattern(id, { type, gap, color, width: lw, cellFrac }, { nx, ny, gx, gy }, skip) {
-  const rows = ny - skip;
+export function pattern(id, { type, gap, color, width: lw, cellFrac }, { nx, ny, gx, gy }, skip, cut = 0) {
+  const rows = ny - skip - cut; // cut: Rasterzeilen am unteren Rand ohne Muster
   if (type === 'blank' || gap <= lw * 2 || nx < 1 || rows < 1) return '';
   const o = type === 'dots' ? lw : lw / 2;
   // Punkte als Nulllängen-Striche mit runden Enden (eine Zeile = ein Pfad): bleibt bei jedem Zoom scharf, kein Kachel-Raster
@@ -220,5 +220,7 @@ export function page({ id, label, side, ox = 0, oy = 0, w, h }, set) {
     ? `<rect x="${f(g.gx - o)}" y="${f(g.gy - o)}" width="${f(g.nx * set.gap + 2 * o)}" height="${f(header + 2 * o)}" fill="${set.headColor}"/>`
     : '';
   const mv = set.monthView && (label === 2 || label === 3) ? monthView(label, g, set, rows, left ? ox + w : ox) : null;
-  return (mv?.bg || '') + head + pattern(id, set, g, rows) + (set.frame ? corners(g, set.gap, set.frameLen, set.color, f(set.width * 1.5)) : '') + (set.note && set.noteLabels?.includes(label) ? note(set.note, g, set.gap, rows, set.noteLabels.indexOf(label), set.noteLabels.length) : '') + (mv?.text || '') + number(label, side, set, g, header) + guides;
+  // Monatsübersicht: dort, wo die Seitenzahl steht, bleibt das Muster frei (unten die Feldhöhe, oben entsprechend später beginnend)
+  const numRows = mv && set.numH !== 'none' ? Math.ceil(set.numBoxH) : 0;
+  return (mv?.bg || '') + head + pattern(id, set, g, rows + (set.numV === 'top' ? numRows : 0), set.numV === 'top' ? 0 : numRows) + (set.frame ? corners(g, set.gap, set.frameLen, set.color, f(set.width * 1.5)) : '') + (set.note && set.noteLabels?.includes(label) ? note(set.note, g, set.gap, rows, set.noteLabels.indexOf(label), set.noteLabels.length) : '') + (mv?.text || '') + number(label, side, set, g, header) + guides;
 }
