@@ -27,7 +27,7 @@ const DEFAULTS = {
   backText: '', backSize: 3.5, backAlign: 'center', backX: 50, backY: 92,
   imgMode: 'none', imgZoom: 100, imgX: 0, imgY: 0, imgDim: 0, textAuto: false, textOutline: 'none', outlineW: 0.5,
   cMarks: true, staples: true, stapleInset: 30, stapleLen: 10,
-  mvOn: false, mvMonth: new Date().getMonth(), mvYear: new Date().getFullYear(), mvWeekendBg: true, mvWeekend: '#f0f0f0', mvHabits: 5, mvCal: false, mvRule: false, mvRuleColor: '#8c8c8c', mvRuleW: 0.3, mvCalPage: '2', mvHead3: '', mvText3: '', mvMonthX: 0, mvMonthY: 0, mvNumX: 0, mvHead3X: 0, mvHead3Y: 0, mvText3X: 0, mvText3Y: 0, mvMonthFont: 'serif', mvDayFont: 'futura', mvNumFont: 'futura',
+  mvOn: false, mvMonth: new Date().getMonth(), mvYear: new Date().getFullYear(), mvWeekendBg: true, mvWeekend: '#f0f0f0', mvWeekendTone: 'soft', mvHabits: 5, mvCal: false, mvRule: false, mvRuleColor: '#8c8c8c', mvRuleW: 0.3, mvCalPage: '2', mvHead3: '', mvText3: '', mvMonthX: 0, mvMonthY: 0, mvNumX: 0, mvHead3X: 0, mvHead3Y: 0, mvText3X: 0, mvText3Y: 0, mvMonthFont: 'serif', mvDayFont: 'futura', mvNumFont: 'futura',
   inOn: false, inFont: 'futura', inFlip: 'short', inKeyNames: KEY_NAMES.join('\n'), inLKey: false, inLKeySize: 3.2, inRKey: false, inRKeySize: 3.2,
   inLHead: 'Notizen', inLHeadSize: 6, inLPattern: 'lines', inLGap: 7, inLRuler: 'outer', inLRulerInset: 0, inLRulerShift: 0, inLText: '', inLSize: 3.5, inLAlign: 'left', inLX: 12, inLY: 40,
   inRHead: '', inRHeadSize: 6, inRPattern: 'dots', inRGap: 5, inRRuler: 'none', inRRulerInset: 0, inRRulerShift: 0, inRText: '', inRSize: 3.5, inRAlign: 'left', inRX: 12, inRY: 40,
@@ -166,7 +166,8 @@ const FIELDS = [
     ['mvRuleColor', 'Linie: Farbe', 'color', {}, (s) => s.mvOn && s.mvRule && layout.id === 'a5'],
     ['mvRuleW', 'Linie: Strichstärke (mm)', 'number', { min: 0.05, step: 0.05 }, (s) => s.mvOn && s.mvRule && layout.id === 'a5'],
     ['mvWeekendBg', 'Wochenende einfärben', 'checkbox', {}, (s) => s.mvOn && layout.id === 'a5'],
-    ['mvWeekend', 'Wochenende: Farbe', 'color', {}, (s) => s.mvOn && s.mvWeekendBg && layout.id === 'a5'],
+    ['mvWeekendTone', 'Wochenende: Farbquelle', 'select', SEL({ soft: 'Monatsfarbe hell', accent: 'Monatsfarbe Akzent', custom: 'Eigene Farbe' }), (s) => s.mvOn && s.mvWeekendBg && layout.id === 'a5'],
+    ['mvWeekend', 'Wochenende: eigene Farbe', 'color', {}, (s) => s.mvOn && s.mvWeekendBg && s.mvWeekendTone === 'custom' && layout.id === 'a5'],
   ]],
   ['Muster', [
     ['type', 'Muster', 'select', SEL({ lines: 'Linien', grid: 'Kariert', cells: 'Kariert (U-Form)', dots: 'Punkte', blank: 'Blanko' })],
