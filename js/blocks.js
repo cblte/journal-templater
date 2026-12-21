@@ -20,7 +20,7 @@ export function blocks(label, { nx, ny, gx, gy }, set, skip, cut) {
   const title = label === 4 ? set.ciTitle : set.bdTitle;
   if (title) {
     const y = gy + (row + 2) * gap;
-    bg += `<rect x="${f(x0)}" y="${f(gy + row * gap)}" width="${f(x1 - x0)}" height="${f(2 * gap)}" fill="#fff"/>`;
+    if (label === 4) bg += `<rect x="${f(x0)}" y="${f(gy + row * gap)}" width="${f(x1 - x0)}" height="${f(2 * gap)}" fill="#fff"/>`; // Brain Dump: Titel direkt auf die Linien
     text += `<text x="${f(x0 + 1)}" y="${f(y - gap * 0.35)}" ${font} font-size="${f(fs * 1.5)}" fill="${color}">${esc(title)}</text>`;
     row += 3;
   }
@@ -30,7 +30,6 @@ export function blocks(label, { nx, ny, gx, gy }, set, skip, cut) {
     if (c < 2 || ny - cut - row < 3) return { bg: '', text: '' };
     bg += `<rect x="${f(x0 + c * gap)}" y="${f(top)}" width="${f((nx - 2 * c) * gap)}" height="${f((ny - cut - row) * gap)}" fill="#fff"/>`;
     [[x0, heads[0]], [x1 - c * gap, heads[1]]].forEach(([x, t]) => {
-      bg += `<rect x="${f(x)}" y="${f(top)}" width="${f(c * gap)}" height="${f(2 * gap)}" fill="#fff"/>`;
       rules += `M${f(x)} ${f(bot)}H${f(x + c * gap)}`;
       if (t.trim()) text += `<text x="${f(x + 1)}" y="${f(bot - gap * 0.4)}" ${font} font-size="${f(fs)}" fill="${color}">${esc(t)}</text>`;
     });
