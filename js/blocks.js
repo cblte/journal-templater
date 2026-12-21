@@ -16,11 +16,12 @@ export function blocks(label, { nx, ny, gx, gy }, set, skip, cut) {
   const fs = +set.ciSize > 0 ? +set.ciSize : Math.min(gap * 1.1, 6);
   let bg = '', text = '', rules = '', row = skip;
   const free = ny - skip - cut;
-  // Seite 4: erste 3 Zeilen für den Titel (Zeile 1 leer, 2 Zeilen Titelzone)
-  if (label === 4 && set.ciTitle) {
+  // Seitentitel: erste 3 Zeilen (2 Zeilen Titelzone, 1 Zeile Abstand)
+  const title = label === 4 ? set.ciTitle : set.bdTitle;
+  if (title) {
     const y = gy + (row + 2) * gap;
     bg += `<rect x="${f(x0)}" y="${f(gy + row * gap)}" width="${f(x1 - x0)}" height="${f(2 * gap)}" fill="#fff"/>`;
-    text += `<text x="${f(x0 + 1)}" y="${f(y - gap * 0.35)}" ${font} font-size="${f(fs * 1.5)}" fill="${color}">${esc(set.ciTitle)}</text>`;
+    text += `<text x="${f(x0 + 1)}" y="${f(y - gap * 0.35)}" ${font} font-size="${f(fs * 1.5)}" fill="${color}">${esc(title)}</text>`;
     row += 3;
   }
   if (label === 5) {
