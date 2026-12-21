@@ -124,6 +124,11 @@ function monthView(label, { nx, ny, gx, gy }, set, skip) {
   // Tageszahlen links, beginnend in Spalte 1 des Rasters
   const xl = gx + 1.2 + (+set.mvNumX || 0);
   // Wochenendfarbe: eigene Farbe oder Monatsfarbe aus dem Cover-Designer (hell / Akzent)
+  // Farben: Titel (Monatsname, Überschriften) und übrige Texte getrennt wählbar: Grau (Standard), Hauptfarbe oder dunkle Textfarbe des Monats (wie im Cover-Designer) oder eigene Farbe;
+  // Wochentage und Jahr bekommen bei Grau ein helleres Grau
+  const pick = (tone, custom) => ({ main: MONTHS[m][2], dark: MONTHS[m][6], custom }[tone] || '#444444');
+  const tc = pick(set.mvTextTone, set.mvTextColor), tc2 = tc === '#444444' ? '#8a8a8a' : tc;
+  const tt = pick(set.mvTitleTone, set.mvTitleColor), tt2 = tt === '#444444' ? '#8a8a8a' : tt;
   const wk = { soft: MONTHS[m][3], accent: MONTHS[m][4] }[set.mvWeekendTone] || set.mvWeekend;
   const y0 = bottom - 32 * pitch; // Tag 1 liegt immer in derselben Zeile (31 Zeilen enden eine Zeile über der untersten Rasterzeile); kürzere Monate lassen unten Zeilen frei
   let bg = '', text = '', title = '';
@@ -137,8 +142,8 @@ function monthView(label, { nx, ny, gx, gy }, set, skip) {
     }
     if (label === 2) {
       const by = f(ry + pitch / 2 + fs * 0.35), w = weekend ? ' font-weight="700"' : '';
-      text += `<text x="${f(xl)}" y="${by}" ${ff(set.mvNumFont)} font-size="${f(fsNum)}" fill="#444"${w}>${i + 1}</text>` +
-        `<text x="${f(gx + 1.5 * gap + (+set.mvNumX || 0))}" y="${by}" text-anchor="middle" ${ff(set.mvDayFont)} font-size="${f(fsDay)}" fill="#8a8a8a"${w}>${set.mvDayLetter ? WEEKDAY_LETTERS[dow] : WEEKDAYS[dow]}</text>`;
+      text += `<text x="${f(xl)}" y="${by}" ${ff(set.mvNumFont)} font-size="${f(fsNum)}" fill="${tc}"${w}>${i + 1}</text>` +
+        `<text x="${f(gx + 1.5 * gap + (+set.mvNumX || 0))}" y="${by}" text-anchor="middle" ${ff(set.mvDayFont)} font-size="${f(fsDay)}" fill="${tc2}"${w}>${set.mvDayLetter ? WEEKDAY_LETTERS[dow] : WEEKDAYS[dow]}</text>`;
     }
   }
   if (trackW) {
@@ -153,8 +158,8 @@ function monthView(label, { nx, ny, gx, gy }, set, skip) {
   }
   if (label === 2) {
     const ts = size(set.mvMonthSize, Math.min(gap * 2.4, 9));
-    title = `<text x="${f(gx + (+set.mvMonthX || 0))}" y="${f(top + Math.ceil((ts * 1.05) / gap) * gap - 0.8 + (+set.mvMonthY || 0))}" ${ff(set.mvMonthFont)} font-size="${f(ts)}" fill="#444">${MONTHS_DE[m]}` +
-      `<tspan font-size="${f(ts * 0.5)}" fill="#8a8a8a"> ${y}</tspan></text>`;
+    title = `<text x="${f(gx + (+set.mvMonthX || 0))}" y="${f(top + Math.ceil((ts * 1.05) / gap) * gap - 0.8 + (+set.mvMonthY || 0))}" ${ff(set.mvMonthFont)} font-size="${f(ts)}" fill="${tt}">${MONTHS_DE[m]}` +
+      `<tspan font-size="${f(ts * 0.5)}" fill="${tt2}"> ${y}</tspan></text>`;
   }
   // Kalenderzellen = Rasterzellen (bei voller Größe auf Rasterspalten, damit die Zahlen in den Kästchen stehen)
   if (set.mvCal && label === (set.mvCalPage === '3' ? 3 : 2)) { // Mini-Kalender oben rechts auf Seite 2 (oder 3), Woche beginnt am Montag
@@ -162,22 +167,22 @@ function monthView(label, { nx, ny, gx, gy }, set, skip) {
     const first = (new Date(y, m, 1).getDay() + 6) % 7, rows = 1 + Math.ceil((first + days) / 7), over = Math.max(0, Math.min(gap, set.mt - 3)), // darf bis zu eine Zeile in den oberen Rand ragen (bleibt im bedruckbaren Bereich)
       cell = rows * gap <= y0 - top + over + 1e-6 ? gap : (y0 - top) / rows, ky = Math.min(top, y0 - rows * cell) , kx = cell === gap ? gx + (Math.floor((gx + nx * gap - (trackW ? trackW + gap : 0) - gx) / gap + 1e-6) - 7) * gap : gx + nx * gap - (trackW ? trackW + gap : 0) - 7 * cell, kfs = size(set.mvCalSize, cell * 0.55);
     let k = '';
-    (set.mvDayLetter ? ['M', 'D', 'M', 'D', 'F', 'S', 'S'] : ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So']).forEach((n, c) => { k += `<text x="${f(kx + (c + 0.5) * cell)}" y="${f(ky + 0.5 * cell + kfs * 0.35)}" text-anchor="middle" ${ff(set.mvDayFont)} font-size="${f(kfs * 0.85)}" fill="#8a8a8a">${n}</text>`; });
+    (set.mvDayLetter ? ['M', 'D', 'M', 'D', 'F', 'S', 'S'] : ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So']).forEach((n, c) => { k += `<text x="${f(kx + (c + 0.5) * cell)}" y="${f(ky + 0.5 * cell + kfs * 0.35)}" text-anchor="middle" ${ff(set.mvDayFont)} font-size="${f(kfs * 0.85)}" fill="${tc2}">${n}</text>`; });
     for (let d = 1; d <= days; d++) {
       const c = (first + d - 1) % 7, r = 1 + Math.floor((first + d - 1) / 7), cx = kx + c * cell, cy = ky + r * cell;
       if (c > 4 && set.mvWeekendBg) k = `<rect x="${f(cx)}" y="${f(cy)}" width="${f(cell)}" height="${f(cell)}" fill="${wk}"/>` + k;
-      k += `<text x="${f(cx + cell / 2)}" y="${f(cy + cell / 2 + kfs * 0.35)}" text-anchor="middle" ${ff(set.mvNumFont)} font-size="${f(kfs)}" fill="#444">${d}</text>`;
+      k += `<text x="${f(cx + cell / 2)}" y="${f(cy + cell / 2 + kfs * 0.35)}" text-anchor="middle" ${ff(set.mvNumFont)} font-size="${f(kfs)}" fill="${tc}">${d}</text>`;
     }
     cal += k; // ohne Hintergrund: das Raster scheint durch, die Zahlen stehen in den Rasterzellen
   }
   if (label === 2 && set.mvText2) // Textfeld zentriert oberhalb der Tageszeilen, sitzt auf der Linie über Tag 1
-    title += `<text x="${f(gx + (nx * gap) / 2 + (+set.mvText2X || 0))}" y="${f(y0 - 0.8 + (+set.mvText2Y || 0))}" text-anchor="middle" ${ff(set.mvText2Font)} font-size="${f(size(set.mvText2Size, Math.min(gap * 0.9, 4.5)))}" fill="#444">${esc(set.mvText2)}</text>`;
+    title += `<text x="${f(gx + (nx * gap) / 2 + (+set.mvText2X || 0))}" y="${f(y0 - 0.8 + (+set.mvText2Y || 0))}" text-anchor="middle" ${ff(set.mvText2Font)} font-size="${f(size(set.mvText2Size, Math.min(gap * 0.9, 4.5)))}" fill="${tt}">${esc(set.mvText2)}</text>`;
   if (label === 3 && (set.mvHead3 || set.mvText3)) { // Überschrift und Freitext links im freien Bereich über den Tageszeilen, Text sitzt auf den Linien
     const ts = size(set.mvHead3Size, Math.min(gap * 2.4, 9)), t = Math.ceil((ts * 1.05) / gap);
-    if (set.mvHead3) title += `<text x="${f(gx + (+set.mvHead3X || 0))}" y="${f(top + t * gap - 0.8 + (+set.mvHead3Y || 0))}" ${ff(set.mvHead3Font)} font-size="${f(ts)}" fill="#444">${esc(set.mvHead3)}</text>`;
+    if (set.mvHead3) title += `<text x="${f(gx + (+set.mvHead3X || 0))}" y="${f(top + t * gap - 0.8 + (+set.mvHead3Y || 0))}" ${ff(set.mvHead3Font)} font-size="${f(ts)}" fill="${tt}">${esc(set.mvHead3)}</text>`;
     String(set.mvText3 || '').split('\n').forEach((l, i) => {
       const ry = top + (t + 1 + i) * gap - 0.8 + (+set.mvText3Y || 0);
-      if (l.trim() && ry < y0) title += `<text x="${f(gx + (+set.mvText3X || 0))}" y="${f(ry)}" ${ff(set.mvText3Font)} font-size="${f(size(set.mvText3Size, Math.min(gap * 0.6, 3.8)))}" fill="#444">${esc(l)}</text>`;
+      if (l.trim() && ry < y0) title += `<text x="${f(gx + (+set.mvText3X || 0))}" y="${f(ry)}" ${ff(set.mvText3Font)} font-size="${f(size(set.mvText3Size, Math.min(gap * 0.6, 3.8)))}" fill="${tc}">${esc(l)}</text>`;
     });
   }
   // durchgehende Linien über Tag 1 und unter dem letzten Tag, über beide Seiten
