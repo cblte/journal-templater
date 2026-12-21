@@ -1,7 +1,11 @@
 // Layout-unabhängige Seiten-Bausteine (Muster + Seitenzahl), alle Maße in mm.
 // Wiederverwendbar für A5, später A6.
 
+import { FONT } from './fonts.js';
+
 const f = (n) => +n.toFixed(3);
+// font-Attribute für eine Schriftwahl (Schlüssel aus fonts.js)
+const ff = (k) => { const [, fam, it] = FONT[k] || FONT.futura; return `font-family="${fam}"${it ? ' font-style="italic"' : ''}`; };
 
 // Raster zentriert in der Nutzfläche: nx × ny Zellen, Ursprung (gx, gy).
 export function grid({ x, y, w, h }, gap) {
@@ -125,8 +129,8 @@ function monthView(label, { nx, ny, gx, gy }, set, skip) {
     }
     if (label === 2) {
       const by = f(ry + pitch / 2 + fs * 0.35), w = weekend ? ' font-weight="700"' : '';
-      text += `<text x="${f(xl)}" y="${by}" font-size="${f(fs)}" fill="#444"${w}>${i + 1}</text>` +
-        `<text x="${f(xl + fs * 1.9)}" y="${by}" font-size="${f(fs)}" fill="#8a8a8a"${w}>${WEEKDAYS[dow]}</text>`;
+      text += `<text x="${f(xl)}" y="${by}" ${ff(set.mvNumFont)} font-size="${f(fs)}" fill="#444"${w}>${i + 1}</text>` +
+        `<text x="${f(xl + fs * 1.9)}" y="${by}" ${ff(set.mvDayFont)} font-size="${f(fs)}" fill="#8a8a8a"${w}>${WEEKDAYS[dow]}</text>`;
     }
   }
   if (trackW) {
@@ -139,21 +143,21 @@ function monthView(label, { nx, ny, gx, gy }, set, skip) {
   }
   if (label === 2) {
     const ts = Math.min(gap * 2.4, 9);
-    title = `<text x="${f(gx)}" y="${f(top + Math.ceil((ts * 1.05) / gap) * gap - 0.8)}" font-family="Georgia, 'Times New Roman', serif" font-style="italic" font-size="${f(ts)}" fill="#444">${MONTHS_DE[m]}` +
+    title = `<text x="${f(gx)}" y="${f(top + Math.ceil((ts * 1.05) / gap) * gap - 0.8)}" ${ff(set.mvMonthFont)} font-size="${f(ts)}" fill="#444">${MONTHS_DE[m]}` +
       `<tspan font-size="${f(ts * 0.5)}" fill="#8a8a8a"> ${y}</tspan></text>`;
   }
   if (label === 3 && set.mvCal) { // Mini-Kalender oben rechts auf Seite 3, Woche beginnt am Montag
     const room = y0 - top - 0.5 * gap, cell = Math.min(gap, room / 7), kx = gx + nx * gap - 7 * cell, kfs = cell * 0.55, first = (new Date(y, m, 1).getDay() + 6) % 7;
     let k = '';
-    ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'].forEach((n, c) => { k += `<text x="${f(kx + (c + 0.5) * cell)}" y="${f(top + 0.5 * cell + kfs * 0.35)}" text-anchor="middle" font-size="${f(kfs * 0.85)}" fill="#8a8a8a">${n}</text>`; });
+    ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'].forEach((n, c) => { k += `<text x="${f(kx + (c + 0.5) * cell)}" y="${f(top + 0.5 * cell + kfs * 0.35)}" text-anchor="middle" ${ff(set.mvDayFont)} font-size="${f(kfs * 0.85)}" fill="#8a8a8a">${n}</text>`; });
     for (let d = 1; d <= days; d++) {
       const c = (first + d - 1) % 7, r = 1 + Math.floor((first + d - 1) / 7), cx = kx + c * cell, cy = top + r * cell;
       if (c > 4 && set.mvWeekendBg) k = `<rect x="${f(cx)}" y="${f(cy)}" width="${f(cell)}" height="${f(cell)}" fill="${set.mvWeekend}"/>` + k;
-      k += `<text x="${f(cx + cell / 2)}" y="${f(cy + cell / 2 + kfs * 0.35)}" text-anchor="middle" font-size="${f(kfs)}" fill="#444">${d}</text>`;
+      k += `<text x="${f(cx + cell / 2)}" y="${f(cy + cell / 2 + kfs * 0.35)}" text-anchor="middle" ${ff(set.mvNumFont)} font-size="${f(kfs)}" fill="#444">${d}</text>`;
     }
-    track += `<rect x="${f(kx)}" y="${f(top)}" width="${f(7 * cell)}" height="${f(7 * cell)}" fill="#fff"/><g font-family="Futura, 'Century Gothic', 'Trebuchet MS', sans-serif">${k}</g>`;
+    track += `<rect x="${f(kx)}" y="${f(top)}" width="${f(7 * cell)}" height="${f(7 * cell)}" fill="#fff"/>${k}`;
   }
-  text = title + (text ? `<g font-family="Futura, 'Century Gothic', 'Trebuchet MS', sans-serif">${text}</g>` : '') + track;
+  text = title + text + track;
   return { bg, text };
 }
 
