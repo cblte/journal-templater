@@ -6,7 +6,7 @@ import { MONTHS } from './months.js';
 
 const f = (n) => +n.toFixed(3);
 // font-Attribute für eine Schriftwahl (Schlüssel aus fonts.js)
-const ff = (k) => { const [, fam, it] = FONT[k] || FONT.futura; return `font-family="${fam}"${it ? ' font-style="italic"' : ''}`; };
+const ff = (k) => { const [, fam, it] = FONT[k] || FONT.jost; return `font-family="${fam}"${it ? ' font-style="italic"' : ''}`; };
 
 // Raster zentriert in der Nutzfläche: nx × ny Zellen, Ursprung (gx, gy).
 export function grid({ x, y, w, h }, gap) {
@@ -104,7 +104,7 @@ function note(lines, { nx, ny, gx, gy }, gap, skip, part, parts) {
   const y0 = gy + skip * gap;
   return `<rect x="${f(gx - 0.3)}" y="${f(y0 - 0.3)}" width="${f(nx * gap + 0.6)}" height="${f(rows.length * pitch + 0.6)}" fill="#fff"/>` +
     rows.map(([t, bold], i) => `<text x="${f(gx + gap / 2)}" y="${f(y0 + (i + 0.5) * pitch + fs * 0.35)}" ` +
-      `font-family="Futura, 'Century Gothic', 'Trebuchet MS', sans-serif" font-size="${f(fs)}" fill="#444"${bold ? ' font-weight="700"' : ''}>${esc(t)}</text>`).join('');
+      `font-family="Jost, Futura, 'Century Gothic', 'Trebuchet MS', sans-serif" font-size="${f(fs)}" fill="#444"${bold ? ' font-weight="700"' : ''}>${esc(t)}</text>`).join('');
 }
 
 const MONTHS_DE = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
@@ -129,6 +129,7 @@ function monthView(label, { nx, ny, gx, gy }, set, skip) {
   const pick = (tone, custom) => ({ main: MONTHS[m][2], dark: MONTHS[m][6], custom }[tone] || '#444444');
   const tc = pick(set.mvTextTone, set.mvTextColor), tc2 = tc === '#444444' ? '#8a8a8a' : tc;
   const tt = pick(set.mvTitleTone, set.mvTitleColor), tt2 = tt === '#444444' ? '#8a8a8a' : tt;
+  const ruleColor = { main: MONTHS[m][2], dark: MONTHS[m][6], accent: MONTHS[m][4] }[set.mvRuleTone] || set.mvRuleColor;
   const wk = { soft: MONTHS[m][3], accent: MONTHS[m][4] }[set.mvWeekendTone] || set.mvWeekend;
   const y0 = bottom - 32 * pitch; // Tag 1 liegt immer in derselben Zeile (31 Zeilen enden eine Zeile über der untersten Rasterzeile); kürzere Monate lassen unten Zeilen frei
   let bg = '', text = '', title = '';
@@ -141,7 +142,7 @@ function monthView(label, { nx, ny, gx, gy }, set, skip) {
       if (trackW) track += `<rect x="${f(tx)}" y="${f(ry)}" width="${f(trackW)}" height="${f(pitch)}" fill="${wk}"/>`;
     }
     if (label === 2) {
-      const by = f(ry + pitch / 2 + fs * 0.35), w = weekend ? ' font-weight="700"' : '';
+      const by = f(ry + pitch / 2 + fs * 0.35), w = '';
       text += `<text x="${f(xl)}" y="${by}" ${ff(set.mvNumFont)} font-size="${f(fsNum)}" fill="${tc}"${w}>${i + 1}</text>` +
         `<text x="${f(gx + 1.5 * gap + (+set.mvNumX || 0))}" y="${by}" text-anchor="middle" ${ff(set.mvDayFont)} font-size="${f(fsDay)}" fill="${tc2}"${w}>${set.mvDayLetter ? WEEKDAY_LETTERS[dow] : WEEKDAYS[dow]}</text>`;
     }
@@ -153,8 +154,10 @@ function monthView(label, { nx, ny, gx, gy }, set, skip) {
     for (let c = 0; c <= set.mvHabits; c++) d += `M${f(tx + c * cw)} ${f(y0)}V${f(y0 + days * pitch)}`;
     // darüber je Spalte eine senkrechte Schreiblinie für den Namen der Gewohnheit (Text von unten nach oben schreiben)
     for (let c = 0; c <= set.mvHabits; c++) d += `M${f(tx + c * cw)} ${f(top)}V${f(y0)}`;
+    // Kästchen und Schreiblinien in Musterfarbe/-stärke, nur die Trennlinie zwischen Tagen und Tracker in der Linienfarbe
     track = `<rect x="${f(tx)}" y="${f(top)}" width="${f(trackW)}" height="${f(y0 - top + days * pitch)}" fill="#fff"/>` +
-      track + `<path d="${d}" stroke="#b4b4b4" stroke-width="0.2" fill="none"/>`;
+      track + `<path d="${d}" stroke="${set.color}" stroke-width="${set.width}" fill="none"/>` +
+      `<path d="M${f(tx)} ${f(top)}V${f(y0 + days * pitch)}" stroke="${ruleColor}" stroke-width="${set.mvRuleW > 0 ? set.mvRuleW : set.width}" fill="none"/>`;
   }
   if (label === 2) {
     const ts = size(set.mvMonthSize, Math.min(gap * 2.4, 9));
@@ -189,7 +192,7 @@ function monthView(label, { nx, ny, gx, gy }, set, skip) {
   // Linien bleiben innerhalb des Rasterrahmens (wie die Musterlinien), auch wenn die Ränder groß sind; liegen über dem Habit-Tracker
   const rx0 = gx, rx1 = gx + nx * gap;
   const rules = set.mvRule && set.mvRuleW > 0
-    ? `<path d="M${f(rx0)} ${f(y0)}H${f(rx1)}M${f(rx0)} ${f(y0 + days * pitch)}H${f(rx1)}" stroke="${{ main: MONTHS[m][2], dark: MONTHS[m][6], accent: MONTHS[m][4] }[set.mvRuleTone] || set.mvRuleColor}" stroke-width="${set.mvRuleW}" fill="none"/>`
+    ? `<path d="M${f(rx0)} ${f(y0)}H${f(rx1)}M${f(rx0)} ${f(y0 + days * pitch)}H${f(rx1)}" stroke="${ruleColor}" stroke-width="${set.mvRuleW}" fill="none"/>`
     : '';
   // Reihenfolge: Tracker-Fläche und Kalenderfelder, Linien (über dem Tracker), dann alle Texte und die Kalenderzahlen obenauf
   text = track + calBg + rules + title + text + cal;

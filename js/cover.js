@@ -126,7 +126,7 @@ function glyph(i, x, y, u, fg) {
 }
 
 function text(t, { x, y, size, align, font, fg, spacing = 1.15, top, key }, ctx) {
-  const lines = String(t || '').split(/\||\n/), lh = size * spacing, fnt = FONT[font] || FONT.futura;
+  const lines = String(t || '').split(/\||\n/), lh = size * spacing, fnt = FONT[font] || FONT.jost;
   if (!lines.some((l) => l.trim())) return { svg: '', fg };
   const anchor = { left: 'start', center: 'middle', right: 'end' }[align];
   const w = Math.max(...lines.map((l) => l.length)) * size * 0.56, y0 = y - (top ? 0 : ((lines.length - 1) / 2) * lh) - size * 0.6;
@@ -274,7 +274,7 @@ export function render(s) {
           if (i % 10 === 0 && i > 0) {
             const n = String(i / 10), q = dir * 5.6;
             nums += horizontal ? `<text x="${f(p)}" y="${f(edge + q + 0.8)}" text-anchor="middle"` : `<text x="${f(edge + q)}" y="${f(p + 0.8)}" text-anchor="middle"`;
-            nums += ` font-family="${FONT[s.inFont]?.[1] || FONT.futura[1]}" font-size="2.2" fill="${fg}">${n}</text>`;
+            nums += ` font-family="${FONT[s.inFont]?.[1] || FONT.jost[1]}" font-size="2.2" fill="${fg}">${n}</text>`;
           }
         }
         out += `<path d="${d}" stroke="${fg}" stroke-width="0.25" fill="none"/>${nums}`;

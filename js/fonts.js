@@ -1,5 +1,6 @@
 // Schriftauswahl für Cover und Monatsübersicht: Schlüssel → [Name, CSS-Familie, kursiv?]
 export const FONT = {
+  jost: ['Jost', "Jost, Futura, 'Century Gothic', sans-serif"],
   futura: ['Futura', "Futura, 'Century Gothic', 'Trebuchet MS', sans-serif"],
   avenir: ['Avenir Next', "'Avenir Next', Avenir, 'Segoe UI', sans-serif"],
   gill: ['Gill Sans', "'Gill Sans', 'Gill Sans MT', Calibri, sans-serif"],
@@ -10,7 +11,6 @@ export const FONT = {
   didot: ['Didot', "Didot, 'Bodoni MT', Georgia, serif"],
   typewriter: ['Schreibmaschine', "'American Typewriter', 'Courier New', monospace"],
   hand: ['Handschrift', "'Bradley Hand', 'Segoe Print', 'Comic Sans MS', cursive"],
-  jost: ['Jost', "Jost, Futura, 'Century Gothic', sans-serif"],
   cormorant: ['Cormorant Garamond', "'Cormorant Garamond', Garamond, Georgia, serif"],
   playfair: ['Playfair Display', "'Playfair Display', Didot, Georgia, serif"],
   caveat: ['Caveat', "Caveat, 'Bradley Hand', cursive"],
