@@ -71,20 +71,29 @@ function corners({ nx, ny, gx, gy }, gap, len, color, lw) {
 // Testdruck: Einstellungen als Text auf Seite 1, je Zeile eine Rasterzeile (Mitte der Zelle, Anfang an der ersten Spalte).
 // lines = [[Überschrift, Text mit " · " als Trenner]]; bricht an der Rasterbreite um, schneidet unten bei Platzmangel ab.
 function note(lines, { nx, ny, gx, gy }, gap, skip) {
-  const fs = gap * 0.5, cpl = Math.floor(((nx - 1) * gap) / (fs * 0.55)), rows = [];
-  for (const [head, text] of lines) {
-    rows.push([head, 1]);
-    let cur = '';
-    for (const t of text.split(' · ')) {
-      if (cur && cur.length + t.length + 3 > cpl) { rows.push([cur]); cur = t; } else cur = cur ? `${cur} · ${t}` : t;
+  const room = (ny - skip - 2) * gap; // unten Platz für die Seitenzahl lassen
+  // Schrift an die Seite anpassen: erst eine Textzeile je Rasterzeile, passt es nicht, 2 bzw. 3 Zeilen je Rasterzeile (kleinere Schrift)
+  let rows = [], pitch = gap, fs = gap * 0.5;
+  for (const k of [1, 2, 3]) {
+    pitch = gap / k;
+    fs = Math.min(gap * 0.5, pitch * 0.8);
+    const cpl = Math.floor(((nx - 1) * gap) / (fs * 0.55));
+    rows = [];
+    for (const [head, text] of lines) {
+      rows.push([head, 1]);
+      let cur = '';
+      for (const t of text.split(' · ')) {
+        if (cur && cur.length + t.length + 3 > cpl) { rows.push([cur]); cur = t; } else cur = cur ? `${cur} · ${t}` : t;
+      }
+      rows.push([cur]);
     }
-    rows.push([cur]);
+    if (rows.length * pitch <= room) break;
   }
-  rows.length = Math.min(rows.length, ny - skip - 2); // unten Platz für die Seitenzahl lassen
+  rows.length = Math.max(0, Math.min(rows.length, Math.floor(room / pitch)));
   const esc = (t) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;');
   const y0 = gy + skip * gap;
-  return `<rect x="${f(gx - 0.3)}" y="${f(y0 - 0.3)}" width="${f(nx * gap + 0.6)}" height="${f(rows.length * gap + 0.6)}" fill="#fff"/>` +
-    rows.map(([t, bold], i) => `<text x="${f(gx + gap / 2)}" y="${f(y0 + (i + 0.5) * gap + fs * 0.35)}" ` +
+  return `<rect x="${f(gx - 0.3)}" y="${f(y0 - 0.3)}" width="${f(nx * gap + 0.6)}" height="${f(rows.length * pitch + 0.6)}" fill="#fff"/>` +
+    rows.map(([t, bold], i) => `<text x="${f(gx + gap / 2)}" y="${f(y0 + (i + 0.5) * pitch + fs * 0.35)}" ` +
       `font-family="Futura, 'Century Gothic', 'Trebuchet MS', sans-serif" font-size="${f(fs)}" fill="#444"${bold ? ' font-weight="700"' : ''}>${esc(t)}</text>`).join('');
 }
 
