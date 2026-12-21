@@ -89,7 +89,8 @@ body {
 .panel input, .panel select, .panel textarea { width: 120px; font: inherit; }
 .panel label.xy { justify-content: flex-start; color: var(--muted); }
 .panel label.xy input { width: 52px; }
-.panel label.xy input:first-of-type { margin-left: auto; }
+.panel label.xy span { display: flex; align-items: center; gap: 4px; }
+.panel label.xy span:first-of-type { margin-left: auto; }
 .panel label.stack { flex-direction: column; align-items: stretch; gap: 3px; }
 .panel label.stack input, .panel label.stack textarea { width: auto; resize: vertical; }
 .panel input[type="color"] { padding: 0; }

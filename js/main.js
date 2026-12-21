@@ -336,7 +336,9 @@ function field([key, label, type, o = {}, only], cover) {
       const el = Object.assign(document.createElement('input'), { type: 'number', name: key + ax, step: o.step, title: ax === 'X' ? 'horizontal' : 'vertikal' });
       el.value = set[key + ax];
       el.addEventListener('input', () => { if (el.valueAsNumber === el.valueAsNumber) { set[key + ax] = el.valueAsNumber; draw(); } });
-      wrap.append(ax.toLowerCase(), el);
+      const part = document.createElement('span');
+      part.append(ax.toLowerCase() + ' ', el);
+      wrap.append(part);
     }
     onlyFor.push([wrap, only, cover]);
     return wrap;
