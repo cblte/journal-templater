@@ -40,3 +40,7 @@ archiv/        zurückgestellt: einzelseiten/ (A5-Vorlagen für 6-Loch-Ringordne
 ```
 
 Cover-Reiter: Innenseite (Lineal, Linien/Punkte/Kariert mit Überschrift, Freitext), Bild-Upload (bleibt im Browser, verkleinert), Schrift passt sich dem Untergrund an (optional mit Rahmen). Entwurf einer aufrechten Doppelseite (links Rückseite, rechts Vorderseite) mit Monatsfarben, Titel, Untertitel, Schnitt-/Falzmarken und Tackerpunkten. Papier A4 (Beschnitt rundum), A5 oder frei (z. B. 160 × 220); gedruckt wird um 90° gedreht auf Hochformat. Monatsfarben stehen in `js/months.js` (auch im Info-Reiter).
+
+## Schriften
+
+Die Auswahl enthält die macOS-Systemschriften (Futura, Avenir, Gill Sans, Optima, Georgia, Baskerville, Didot u. a.) und fünf selbst gehostete Google Fonts in `fonts/` (Jost, Cormorant Garamond, Playfair Display, Caveat, Amatic SC; SIL Open Font License). Eingebunden über `css/fonts.css`, nur lateinischer Zeichensatz inkl. Umlaute.
