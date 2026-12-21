@@ -100,6 +100,50 @@ function note(lines, { nx, ny, gx, gy }, gap, skip, part, parts) {
       `font-family="Futura, 'Century Gothic', 'Trebuchet MS', sans-serif" font-size="${f(fs)}" fill="#444"${bold ? ' font-weight="700"' : ''}>${esc(t)}</text>`).join('');
 }
 
+const MONTHS_DE = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
+const WEEKDAYS = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'];
+
+// Monatsübersicht über die Doppelseite 2 | 3: Zeile je Tag, der letzte Tag steht immer in der untersten Rasterzeile
+// (die Zeilenpositionen bleiben so für alle Monate gleich, kürzere Monate lassen oben Platz).
+// Seite 2 trägt Überschrift, Tageszahl und Wochentag am Falz, Seite 3 die freien Zeilen; Wochenenden bekommen auf beiden Seiten einen Hintergrund.
+function monthView(label, { nx, ny, gx, gy }, set, skip) {
+  const gap = set.gap, y = +set.mvYear, m = +set.mvMonth, days = new Date(y, m + 1, 0).getDate();
+  const top = gy + skip * gap, bottom = gy + ny * gap;
+  const pitch = Math.min(gap, (bottom - top - 3 * gap) / 31); // 31 Zeilen + Platz für die Überschrift; passt es nicht auf die Rasterzeilen, rücken sie enger
+  const fs = Math.min(pitch * 0.58, 3.5), xr = gx + nx * gap - 1.2;
+  let bg = '', text = '', title = '';
+  const cw = pitch, trackW = label === 3 ? Math.max(0, +set.mvHabits || 0) * cw : 0, tx = gx + nx * gap - trackW; // Habit-Tracker ganz rechts auf Seite 3
+  let track = '';
+  for (let i = 0; i < days; i++) {
+    const dow = new Date(y, m, i + 1).getDay(), weekend = dow === 0 || dow === 6, ry = bottom - (days - i) * pitch;
+    if (weekend && set.mvWeekendBg) {
+      bg += `<rect x="${f(gx)}" y="${f(ry)}" width="${f(nx * gap)}" height="${f(pitch)}" fill="${set.mvWeekend}"/>`;
+      if (trackW) track += `<rect x="${f(tx)}" y="${f(ry)}" width="${f(trackW)}" height="${f(pitch)}" fill="${set.mvWeekend}"/>`;
+    }
+    if (label === 2) {
+      const by = f(ry + pitch / 2 + fs * 0.35), w = weekend ? ' font-weight="700"' : '';
+      text += `<text x="${f(xr - fs * 2.2)}" y="${by}" text-anchor="end" font-size="${f(fs)}" fill="#444"${w}>${i + 1}</text>` +
+        `<text x="${f(xr)}" y="${by}" text-anchor="end" font-size="${f(fs)}" fill="#8a8a8a"${w}>${WEEKDAYS[dow]}</text>`;
+    }
+  }
+  if (trackW) {
+    // Kästchen je Tag und Gewohnheit: weiße Fläche über dem Muster, Wochenendton, Gitter; die Zeilen sind dieselben wie die Tage links
+    const y0 = bottom - days * pitch;
+    let d = '';
+    for (let i = 0; i <= days; i++) d += `M${f(tx)} ${f(y0 + i * pitch)}H${f(tx + trackW)}`;
+    for (let c = 0; c <= set.mvHabits; c++) d += `M${f(tx + c * cw)} ${f(y0)}V${f(bottom)}`;
+    track = `<rect x="${f(tx)}" y="${f(y0)}" width="${f(trackW)}" height="${f(days * pitch)}" fill="#fff"/>` +
+      track + `<path d="${d}" stroke="#b4b4b4" stroke-width="0.2" fill="none"/>`;
+  }
+  if (label === 2) {
+    const ts = Math.min(gap * 2.4, 9);
+    title = `<text x="${f(gx)}" y="${f(top + Math.ceil((ts * 1.05) / gap) * gap - 0.8)}" font-family="Georgia, 'Times New Roman', serif" font-style="italic" font-size="${f(ts)}" fill="#444">${MONTHS_DE[m]}` +
+      `<tspan font-size="${f(ts * 0.5)}" fill="#8a8a8a"> ${y}</tspan></text>`;
+  }
+  text = title + (text ? `<g font-family="Futura, 'Century Gothic', 'Trebuchet MS', sans-serif">${text}</g>` : '') + track;
+  return { bg, text };
+}
+
 // Hilfslinien-Zählung: Spalten in der ersten Rasterzeile unter der Kopfzone, Reihen in der ersten Spalte.
 function counts({ nx, ny, gx, gy }, skip, gap) {
   const t = (n, x, y) => `<text x="${f(x)}" y="${f(y)}" text-anchor="middle" dominant-baseline="central" ` +
@@ -131,5 +175,6 @@ export function page({ id, label, side, ox = 0, oy = 0, w, h }, set) {
     // um o erweitert, damit Punkte/Linien auf den Rasterkanten nicht über die Fläche hinausragen
     ? `<rect x="${f(g.gx - o)}" y="${f(g.gy - o)}" width="${f(g.nx * set.gap + 2 * o)}" height="${f(header + 2 * o)}" fill="${set.headColor}"/>`
     : '';
-  return head + pattern(id, set, g, rows) + (set.frame ? corners(g, set.gap, set.frameLen, set.color, f(set.width * 1.5)) : '') + (set.note && set.noteLabels?.includes(label) ? note(set.note, g, set.gap, rows, set.noteLabels.indexOf(label), set.noteLabels.length) : '') + number(label, side, set, g, header) + guides;
+  const mv = set.monthView && (label === 2 || label === 3) ? monthView(label, g, set, rows) : null;
+  return (mv?.bg || '') + head + pattern(id, set, g, rows) + (set.frame ? corners(g, set.gap, set.frameLen, set.color, f(set.width * 1.5)) : '') + (set.note && set.noteLabels?.includes(label) ? note(set.note, g, set.gap, rows, set.noteLabels.indexOf(label), set.noteLabels.length) : '') + (mv?.text || '') + number(label, side, set, g, header) + guides;
 }

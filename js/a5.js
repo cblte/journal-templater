@@ -16,6 +16,7 @@ export function sheetPages(n, k, back) {
 // Liefert eine Liste { title, svg } – Vorder- und Rückseite je Blatt.
 export function render(set) {
   // Testdruck-Text steht nur auf der Vorderseite des ersten Bogens und links (letzte Seite) zuerst, rechts (Seite 1) danach
+  if (set.mvOn) set = { ...set, monthView: true }; // Monatsübersicht auf Seite 2 | 3
   if (set.note) set = { ...set, noteLabels: [4 * set.sheets, 1] };
   const portrait = set.orient === 'portrait';
   const { w: W, h: H } = size(set);

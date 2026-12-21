@@ -27,6 +27,7 @@ const DEFAULTS = {
   backText: '', backSize: 3.5, backAlign: 'center', backX: 50, backY: 92,
   imgMode: 'none', imgZoom: 100, imgX: 0, imgY: 0, imgDim: 0, textAuto: false, textOutline: 'none', outlineW: 0.5,
   cMarks: true, staples: true, stapleInset: 30,
+  mvOn: false, mvMonth: new Date().getMonth(), mvYear: new Date().getFullYear(), mvWeekendBg: true, mvWeekend: '#f0f0f0', mvHabits: 5,
   inOn: false, inFont: 'futura', inFlip: 'short', inKeyNames: KEY_NAMES.join('\n'), inLKey: false, inLKeySize: 3.2, inRKey: false, inRKeySize: 3.2,
   inLHead: 'Notizen', inLHeadSize: 6, inLPattern: 'lines', inLGap: 7, inLRuler: 'outer', inLRulerInset: 0, inLRulerShift: 0, inLText: '', inLSize: 3.5, inLAlign: 'left', inLX: 12, inLY: 40,
   inRHead: '', inRHeadSize: 6, inRPattern: 'dots', inRGap: 5, inRRuler: 'none', inRRulerInset: 0, inRRulerShift: 0, inRText: '', inRSize: 3.5, inRAlign: 'left', inRX: 12, inRY: 40,
@@ -141,6 +142,14 @@ const FIELDS = [
     ['orient', 'Blatt', 'select', SEL({ landscape: 'A4 quer (A5 hoch)', portrait: 'A4 hoch (A5 quer)' }), 'a5'],
     ['a6', 'Seiten', 'select', SEL({ landscape: 'A6 quer', portrait: 'A6 hoch (90° gedreht)' }), 'a6'],
     ['sheets', 'A4-Blätter', 'number', { min: 1, max: 40, step: 1 }]]],
+  ['Monatsübersicht', [
+    ['mvOn', 'Monatsübersicht (Seite 2 und 3)', 'checkbox', {}, 'a5'],
+    ['mvMonth', 'Monat', 'select', SEL(Object.fromEntries(['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'].map((n, i) => [i, n]))), (s) => s.mvOn && layout.id === 'a5'],
+    ['mvYear', 'Jahr', 'number', { min: 1900, max: 2200, step: 1 }, (s) => s.mvOn && layout.id === 'a5'],
+    ['mvHabits', 'Habit-Tracker: Spalten (Seite 3, rechts)', 'number', { min: 0, max: 12, step: 1 }, (s) => s.mvOn && layout.id === 'a5'],
+    ['mvWeekendBg', 'Wochenende einfärben', 'checkbox', {}, (s) => s.mvOn && layout.id === 'a5'],
+    ['mvWeekend', 'Wochenende: Farbe', 'color', {}, (s) => s.mvOn && s.mvWeekendBg && layout.id === 'a5'],
+  ]],
   ['Muster', [
     ['type', 'Muster', 'select', SEL({ lines: 'Linien', grid: 'Kariert', cells: 'Kariert (U-Form)', dots: 'Punkte', blank: 'Blanko' })],
     ['gap', 'Abstand (mm)', 'number', { min: 2, step: 0.5 }],
