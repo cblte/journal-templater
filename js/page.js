@@ -70,9 +70,10 @@ function corners({ nx, ny, gx, gy }, gap, len, color, lw) {
 
 // Testdruck: Einstellungen als Text auf Seite 1, je Zeile eine Rasterzeile (Mitte der Zelle, Anfang an der ersten Spalte).
 // lines = [[Überschrift, Text mit " · " als Trenner]]; bricht an der Rasterbreite um, schneidet unten bei Platzmangel ab.
-function note(lines, { nx, ny, gx, gy }, gap, skip) {
+function note(lines, { nx, ny, gx, gy }, gap, skip, part) {
   const room = (ny - skip - 2) * gap; // unten Platz für die Seitenzahl lassen
-  // Schrift an die Seite anpassen: erst eine Textzeile je Rasterzeile, passt es nicht, 2 bzw. 3 Zeilen je Rasterzeile (kleinere Schrift)
+  // Normale Schrift (eine Textzeile je Rasterzeile); was nicht auf Seite 1 passt, läuft auf Seite 2 weiter (part 0/1).
+  // Nur wenn es auch dafür zu lang ist: kleinere Schrift (2 bzw. 3 Zeilen je Rasterzeile)
   let rows = [], pitch = gap, fs = gap * 0.5;
   for (const k of [1, 2, 3]) {
     pitch = gap / k;
@@ -87,9 +88,11 @@ function note(lines, { nx, ny, gx, gy }, gap, skip) {
       }
       rows.push([cur]);
     }
-    if (rows.length * pitch <= room) break;
+    if (rows.length * pitch <= 2 * room) break;
   }
-  rows.length = Math.max(0, Math.min(rows.length, Math.floor(room / pitch)));
+  const cap = Math.max(1, Math.floor(room / pitch));
+  rows = rows.slice(part * cap, (part + 1) * cap);
+  if (!rows.length) return '';
   const esc = (t) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;');
   const y0 = gy + skip * gap;
   return `<rect x="${f(gx - 0.3)}" y="${f(y0 - 0.3)}" width="${f(nx * gap + 0.6)}" height="${f(rows.length * pitch + 0.6)}" fill="#fff"/>` +
@@ -128,5 +131,5 @@ export function page({ id, label, side, ox = 0, oy = 0, w, h }, set) {
     // um o erweitert, damit Punkte/Linien auf den Rasterkanten nicht über die Fläche hinausragen
     ? `<rect x="${f(g.gx - o)}" y="${f(g.gy - o)}" width="${f(g.nx * set.gap + 2 * o)}" height="${f(header + 2 * o)}" fill="${set.headColor}"/>`
     : '';
-  return head + pattern(id, set, g, rows) + (set.frame ? corners(g, set.gap, set.frameLen, set.color, f(set.width * 1.5)) : '') + (set.note && label === 1 ? note(set.note, g, set.gap, rows) : '') + number(label, side, set, g, header) + guides;
+  return head + pattern(id, set, g, rows) + (set.frame ? corners(g, set.gap, set.frameLen, set.color, f(set.width * 1.5)) : '') + (set.note && (label === 1 || label === 2) ? note(set.note, g, set.gap, rows, label - 1) : '') + number(label, side, set, g, header) + guides;
 }
