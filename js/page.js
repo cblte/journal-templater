@@ -111,12 +111,14 @@ const WEEKDAYS = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'];
 // Monatsübersicht über die Doppelseite 2 | 3: Zeile je Tag, Tag 31 steht eine Zeile über der untersten Rasterzeile
 // (Tag 1 steht in jedem Monat in derselben Zeile, kürzere Monate lassen unten Zeilen frei).
 // Seite 2 trägt Überschrift, Tageszahl und Wochentag am Falz, Seite 3 die freien Zeilen; Wochenenden bekommen auf beiden Seiten einen Hintergrund.
+// Größe in mm; 0 oder leer = automatisch (aus Raster bzw. Zeilenhöhe)
+const size = (v, auto) => (+v > 0 ? +v : auto);
 const esc = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;');
 function monthView(label, { nx, ny, gx, gy }, set, skip, edge) {
   const gap = set.gap, y = +set.mvYear, m = +set.mvMonth, days = new Date(y, m + 1, 0).getDate();
   const top = gy + skip * gap, bottom = gy + ny * gap;
   const pitch = Math.min(gap, (bottom - top - 3 * gap) / 32); // 31 Zeilen + 1 freie Zeile unten + Platz für die Überschrift; passt es nicht auf die Rasterzeilen, rücken sie enger
-  const fs = Math.min(pitch * 0.58, 3.5);
+  const fs = Math.min(pitch * 0.58, 3.5), fsNum = size(set.mvNumSize, fs), fsDay = size(set.mvDaySize, fs);
   // Tageszahlen links, beginnend in Spalte 1 des Rasters
   const xl = gx + 1.2 + (+set.mvNumX || 0);
   // Wochenendfarbe: eigene Farbe oder Monatsfarbe aus dem Cover-Designer (hell / Akzent)
@@ -133,8 +135,8 @@ function monthView(label, { nx, ny, gx, gy }, set, skip, edge) {
     }
     if (label === 2) {
       const by = f(ry + pitch / 2 + fs * 0.35), w = weekend ? ' font-weight="700"' : '';
-      text += `<text x="${f(xl)}" y="${by}" ${ff(set.mvNumFont)} font-size="${f(fs)}" fill="#444"${w}>${i + 1}</text>` +
-        `<text x="${f(xl + fs * 1.9)}" y="${by}" ${ff(set.mvDayFont)} font-size="${f(fs)}" fill="#8a8a8a"${w}>${WEEKDAYS[dow]}</text>`;
+      text += `<text x="${f(xl)}" y="${by}" ${ff(set.mvNumFont)} font-size="${f(fsNum)}" fill="#444"${w}>${i + 1}</text>` +
+        `<text x="${f(xl + fsNum * 1.9)}" y="${by}" ${ff(set.mvDayFont)} font-size="${f(fsDay)}" fill="#8a8a8a"${w}>${WEEKDAYS[dow]}</text>`;
     }
   }
   if (trackW) {
@@ -148,7 +150,7 @@ function monthView(label, { nx, ny, gx, gy }, set, skip, edge) {
       track + `<path d="${d}" stroke="#b4b4b4" stroke-width="0.2" fill="none"/>`;
   }
   if (label === 2) {
-    const ts = Math.min(gap * 2.4, 9);
+    const ts = size(set.mvMonthSize, Math.min(gap * 2.4, 9));
     title = `<text x="${f(gx + (+set.mvMonthX || 0))}" y="${f(top + Math.ceil((ts * 1.05) / gap) * gap - 0.8 + (+set.mvMonthY || 0))}" ${ff(set.mvMonthFont)} font-size="${f(ts)}" fill="#444">${MONTHS_DE[m]}` +
       `<tspan font-size="${f(ts * 0.5)}" fill="#8a8a8a"> ${y}</tspan></text>`;
   }
@@ -156,7 +158,7 @@ function monthView(label, { nx, ny, gx, gy }, set, skip, edge) {
   if (set.mvCal && label === (set.mvCalPage === '3' ? 3 : 2)) { // Mini-Kalender oben rechts auf Seite 2 (oder 3), Woche beginnt am Montag
     // rows = Kopfzeile + benötigte Wochen
     const first = (new Date(y, m, 1).getDay() + 6) % 7, rows = 1 + Math.ceil((first + days) / 7), over = Math.max(0, Math.min(gap, set.mt - 3)), // darf bis zu eine Zeile in den oberen Rand ragen (bleibt im bedruckbaren Bereich)
-      cell = rows * gap <= y0 - top + over + 1e-6 ? gap : (y0 - top) / rows, ky = Math.min(top, y0 - rows * cell) , kx = cell === gap ? gx + (Math.floor((gx + nx * gap - (trackW ? trackW + gap : 0) - gx) / gap + 1e-6) - 7) * gap : gx + nx * gap - (trackW ? trackW + gap : 0) - 7 * cell, kfs = cell * 0.55;
+      cell = rows * gap <= y0 - top + over + 1e-6 ? gap : (y0 - top) / rows, ky = Math.min(top, y0 - rows * cell) , kx = cell === gap ? gx + (Math.floor((gx + nx * gap - (trackW ? trackW + gap : 0) - gx) / gap + 1e-6) - 7) * gap : gx + nx * gap - (trackW ? trackW + gap : 0) - 7 * cell, kfs = size(set.mvCalSize, cell * 0.55);
     let k = '';
     ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'].forEach((n, c) => { k += `<text x="${f(kx + (c + 0.5) * cell)}" y="${f(ky + 0.5 * cell + kfs * 0.35)}" text-anchor="middle" ${ff(set.mvDayFont)} font-size="${f(kfs * 0.85)}" fill="#8a8a8a">${n}</text>`; });
     for (let d = 1; d <= days; d++) {
@@ -167,13 +169,13 @@ function monthView(label, { nx, ny, gx, gy }, set, skip, edge) {
     track += k; // ohne Hintergrund: das Raster scheint durch, die Zahlen stehen in den Rasterzellen
   }
   if (label === 2 && set.mvText2) // Textfeld zentriert oberhalb der Tageszeilen, sitzt auf der Linie über Tag 1
-    title += `<text x="${f(gx + (nx * gap) / 2 + (+set.mvText2X || 0))}" y="${f(y0 - 0.8 + (+set.mvText2Y || 0))}" text-anchor="middle" ${ff(set.mvText2Font)} font-size="${f(Math.min(gap * 0.9, 4.5))}" fill="#444">${esc(set.mvText2)}</text>`;
+    title += `<text x="${f(gx + (nx * gap) / 2 + (+set.mvText2X || 0))}" y="${f(y0 - 0.8 + (+set.mvText2Y || 0))}" text-anchor="middle" ${ff(set.mvText2Font)} font-size="${f(size(set.mvText2Size, Math.min(gap * 0.9, 4.5)))}" fill="#444">${esc(set.mvText2)}</text>`;
   if (label === 3 && (set.mvHead3 || set.mvText3)) { // Überschrift und Freitext links im freien Bereich über den Tageszeilen, Text sitzt auf den Linien
-    const ts = Math.min(gap * 2.4, 9), t = Math.ceil((ts * 1.05) / gap);
+    const ts = size(set.mvHead3Size, Math.min(gap * 2.4, 9)), t = Math.ceil((ts * 1.05) / gap);
     if (set.mvHead3) title += `<text x="${f(gx + (+set.mvHead3X || 0))}" y="${f(top + t * gap - 0.8 + (+set.mvHead3Y || 0))}" ${ff(set.mvHead3Font)} font-size="${f(ts)}" fill="#444">${esc(set.mvHead3)}</text>`;
     String(set.mvText3 || '').split('\n').forEach((l, i) => {
       const ry = top + (t + 1 + i) * gap - 0.8 + (+set.mvText3Y || 0);
-      if (l.trim() && ry < y0) title += `<text x="${f(gx + (+set.mvText3X || 0))}" y="${f(ry)}" ${ff(set.mvText3Font)} font-size="${f(Math.min(gap * 0.6, 3.8))}" fill="#444">${esc(l)}</text>`;
+      if (l.trim() && ry < y0) title += `<text x="${f(gx + (+set.mvText3X || 0))}" y="${f(ry)}" ${ff(set.mvText3Font)} font-size="${f(size(set.mvText3Size, Math.min(gap * 0.6, 3.8)))}" fill="#444">${esc(l)}</text>`;
     });
   }
   // durchgehende Linien über Tag 1 und unter dem letzten Tag, über beide Seiten
