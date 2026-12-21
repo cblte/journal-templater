@@ -166,6 +166,8 @@ function monthView(label, { nx, ny, gx, gy }, set, skip) {
     }
     track += k; // ohne Hintergrund: das Raster scheint durch, die Zahlen stehen in den Rasterzellen
   }
+  if (label === 2 && set.mvText2) // Textfeld zentriert oberhalb der Tageszeilen, sitzt auf der Linie über Tag 1
+    title += `<text x="${f(gx + (nx * gap) / 2 + (+set.mvText2X || 0))}" y="${f(y0 - 0.8 + (+set.mvText2Y || 0))}" text-anchor="middle" ${ff(set.mvMonthFont)} font-size="${f(Math.min(gap * 0.9, 4.5))}" fill="#444">${esc(set.mvText2)}</text>`;
   if (label === 3 && (set.mvHead3 || set.mvText3)) { // Überschrift und Freitext links im freien Bereich über den Tageszeilen, Text sitzt auf den Linien
     const ts = Math.min(gap * 2.4, 9), t = Math.ceil((ts * 1.05) / gap);
     if (set.mvHead3) title += `<text x="${f(gx + (+set.mvHead3X || 0))}" y="${f(top + t * gap - 0.8 + (+set.mvHead3Y || 0))}" ${ff(set.mvMonthFont)} font-size="${f(ts)}" fill="#444">${esc(set.mvHead3)}</text>`;
