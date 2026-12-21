@@ -202,7 +202,8 @@ function summary() {
   const shown = (only) => (typeof only === 'function' ? only(set) : !only || only === layout.id);
   const lines = FIELDS.filter(([title]) => !COVER.has(title)).map(([title, fields]) => [title, fields.filter(([key, , , , only]) => key !== 'testPrint' && shown(only)).map(([key, label, type, o]) => {
     const name = Array.isArray(label) ? label[layout.mirrored?.(set) ? 0 : 1] : label;
-    const v = type === 'select' ? o.opts[set[key]] : type === 'checkbox' ? (set[key] ? 'ja' : 'nein') : set[key];
+    const gray = type === 'color' && /^#([0-9a-f]{2})\1\1$/i.test(set[key]) ? parseInt(set[key].slice(1, 3), 16) : null; // Grautöne wie im Panel als Zahl
+    const v = type === 'select' ? o.opts[set[key]] : type === 'checkbox' ? (set[key] ? 'ja' : 'nein') : gray !== null ? `${gray} (${set[key]})` : set[key];
     return `${name}: ${v}`;
   }).join(' · ')]).filter(([, t]) => t);
   return [['Testdruck', `${new Date().toLocaleDateString('de-DE')} · ${layout.label} · ${layout.perSheet * set.sheets} Seiten`], ...lines];
