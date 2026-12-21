@@ -1,4 +1,4 @@
-// Monthly Check-in (Seite 4) und Brain Dump (Seite 5): Seite in Felder aus ganzen Rasterzeilen geteilt, je Feld eine Überschrift.
+// Monthly Check-in (Seite 4) und Brain Dump (Seite 5): Seite in Felder aus ganzen Rasterzellen geteilt, je Feld eine Überschrift.
 // Die Überschriftzone ist zwei Rasterzeilen hoch (überdeckt das Muster) und endet mit einer Linie in der Monatsfarbe; darunter schreibt man auf dem Muster.
 import { FONT } from './fonts.js';
 import { MONTHS } from './months.js';
@@ -6,7 +6,7 @@ import { MONTHS } from './months.js';
 const f = (n) => +n.toFixed(3);
 const esc = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;');
 
-// label 4: Titel + 3 Felder, label 5: 2 Felder. skip/cut: Rasterzeilen oben/unten ohne Muster (Seitenzahlband)
+// label 4: Titel + 3 Felder übereinander, label 5: 2 Spalten links | rechts. skip/cut: Rasterzeilen oben/unten ohne Muster (Seitenzahlband)
 export function blocks(label, { nx, ny, gx, gy }, set, skip, cut) {
   const gap = set.gap, m = +set.mvMonth, color = { main: MONTHS[m][2], dark: MONTHS[m][6] }[set.mvTitleTone] || (set.mvTitleTone === 'custom' ? set.mvTitleColor : '#444444');
   const heads = (label === 4 ? [set.ciH1, set.ciH2, set.ciH3] : [set.bdH1, set.bdH2]).map((t) => t || '');
@@ -22,6 +22,18 @@ export function blocks(label, { nx, ny, gx, gy }, set, skip, cut) {
     bg += `<rect x="${f(x0)}" y="${f(gy + row * gap)}" width="${f(x1 - x0)}" height="${f(2 * gap)}" fill="#fff"/>`;
     text += `<text x="${f(x0 + 1)}" y="${f(y - gap * 0.35)}" ${font} font-size="${f(fs * 1.5)}" fill="${color}">${esc(set.ciTitle)}</text>`;
     row += 3;
+  }
+  if (label === 5) {
+    // links | rechts: je Spalte ganze Zellen, dazwischen mindestens eine Zelle Steg ohne Muster
+    const c = Math.floor((nx - 1) / 2), top = gy + row * gap, bot = top + 2 * gap;
+    if (c < 2 || ny - cut - row < 3) return { bg: '', text: '' };
+    bg += `<rect x="${f(x0 + c * gap)}" y="${f(top)}" width="${f((nx - 2 * c) * gap)}" height="${f((ny - cut - row) * gap)}" fill="#fff"/>`;
+    [[x0, heads[0]], [x1 - c * gap, heads[1]]].forEach(([x, t]) => {
+      bg += `<rect x="${f(x)}" y="${f(top)}" width="${f(c * gap)}" height="${f(2 * gap)}" fill="#fff"/>`;
+      rules += `M${f(x)} ${f(bot)}H${f(x + c * gap)}`;
+      if (t.trim()) text += `<text x="${f(x + 1)}" y="${f(bot - gap * 0.4)}" ${font} font-size="${f(fs)}" fill="${color}">${esc(t)}</text>`;
+    });
+    return { bg: '', text: bg + text + `<path d="${rules}" stroke="${color}" stroke-width="${w}" fill="none"/>` };
   }
   const n = heads.length, each = Math.floor((ny - cut - row) / n);
   if (free < 3 * n || each < 3) return { bg: '', text: bg + text };
