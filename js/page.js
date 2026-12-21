@@ -189,7 +189,7 @@ function monthView(label, { nx, ny, gx, gy }, set, skip) {
   // Linien bleiben innerhalb des Rasterrahmens (wie die Musterlinien), auch wenn die Ränder groß sind; liegen über dem Habit-Tracker
   const rx0 = gx, rx1 = gx + nx * gap;
   const rules = set.mvRule && set.mvRuleW > 0
-    ? `<path d="M${f(rx0)} ${f(y0)}H${f(rx1)}M${f(rx0)} ${f(y0 + days * pitch)}H${f(rx1)}" stroke="${set.mvRuleColor}" stroke-width="${set.mvRuleW}" fill="none"/>`
+    ? `<path d="M${f(rx0)} ${f(y0)}H${f(rx1)}M${f(rx0)} ${f(y0 + days * pitch)}H${f(rx1)}" stroke="${{ main: MONTHS[m][2], dark: MONTHS[m][6], accent: MONTHS[m][4] }[set.mvRuleTone] || set.mvRuleColor}" stroke-width="${set.mvRuleW}" fill="none"/>`
     : '';
   // Reihenfolge: Tracker-Fläche, Linien (über dem Tracker), dann alle Texte und der Kalender obenauf
   text = track + rules + title + text + cal;
