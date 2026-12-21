@@ -108,7 +108,7 @@ function note(lines, { nx, ny, gx, gy }, gap, skip, part, parts) {
 }
 
 const MONTHS_DE = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
-const WEEKDAYS = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'];
+const WEEKDAYS = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'], WEEKDAY_LETTERS = ['S', 'M', 'D', 'M', 'D', 'F', 'S'];
 
 // Monatsübersicht über die Doppelseite 2 | 3: Zeile je Tag, Tag 31 steht eine Zeile über der untersten Rasterzeile
 // (Tag 1 steht in jedem Monat in derselben Zeile, kürzere Monate lassen unten Zeilen frei).
@@ -138,7 +138,7 @@ function monthView(label, { nx, ny, gx, gy }, set, skip) {
     if (label === 2) {
       const by = f(ry + pitch / 2 + fs * 0.35), w = weekend ? ' font-weight="700"' : '';
       text += `<text x="${f(xl)}" y="${by}" ${ff(set.mvNumFont)} font-size="${f(fsNum)}" fill="#444"${w}>${i + 1}</text>` +
-        `<text x="${f(xl + fsNum * 1.9)}" y="${by}" ${ff(set.mvDayFont)} font-size="${f(fsDay)}" fill="#8a8a8a"${w}>${WEEKDAYS[dow]}</text>`;
+        `<text x="${f(gx + 1.5 * gap + (+set.mvNumX || 0))}" y="${by}" text-anchor="middle" ${ff(set.mvDayFont)} font-size="${f(fsDay)}" fill="#8a8a8a"${w}>${set.mvDayLetter ? WEEKDAY_LETTERS[dow] : WEEKDAYS[dow]}</text>`;
     }
   }
   if (trackW) {
@@ -162,7 +162,7 @@ function monthView(label, { nx, ny, gx, gy }, set, skip) {
     const first = (new Date(y, m, 1).getDay() + 6) % 7, rows = 1 + Math.ceil((first + days) / 7), over = Math.max(0, Math.min(gap, set.mt - 3)), // darf bis zu eine Zeile in den oberen Rand ragen (bleibt im bedruckbaren Bereich)
       cell = rows * gap <= y0 - top + over + 1e-6 ? gap : (y0 - top) / rows, ky = Math.min(top, y0 - rows * cell) , kx = cell === gap ? gx + (Math.floor((gx + nx * gap - (trackW ? trackW + gap : 0) - gx) / gap + 1e-6) - 7) * gap : gx + nx * gap - (trackW ? trackW + gap : 0) - 7 * cell, kfs = size(set.mvCalSize, cell * 0.55);
     let k = '';
-    ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'].forEach((n, c) => { k += `<text x="${f(kx + (c + 0.5) * cell)}" y="${f(ky + 0.5 * cell + kfs * 0.35)}" text-anchor="middle" ${ff(set.mvDayFont)} font-size="${f(kfs * 0.85)}" fill="#8a8a8a">${n}</text>`; });
+    (set.mvDayLetter ? ['M', 'D', 'M', 'D', 'F', 'S', 'S'] : ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So']).forEach((n, c) => { k += `<text x="${f(kx + (c + 0.5) * cell)}" y="${f(ky + 0.5 * cell + kfs * 0.35)}" text-anchor="middle" ${ff(set.mvDayFont)} font-size="${f(kfs * 0.85)}" fill="#8a8a8a">${n}</text>`; });
     for (let d = 1; d <= days; d++) {
       const c = (first + d - 1) % 7, r = 1 + Math.floor((first + d - 1) / 7), cx = kx + c * cell, cy = ky + r * cell;
       if (c > 4 && set.mvWeekendBg) k = `<rect x="${f(cx)}" y="${f(cy)}" width="${f(cell)}" height="${f(cell)}" fill="${wk}"/>` + k;
