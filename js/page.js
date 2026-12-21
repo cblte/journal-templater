@@ -117,7 +117,7 @@ function monthView(label, { nx, ny, gx, gy }, set, skip) {
   const pitch = Math.min(gap, (bottom - top - 3 * gap) / 32); // 31 Zeilen + 1 freie Zeile unten + Platz für die Überschrift; passt es nicht auf die Rasterzeilen, rücken sie enger
   const fs = Math.min(pitch * 0.58, 3.5);
   // Tageszahlen links; liegt dort unten die Seitenzahl (Außen/Links, unten), rücken sie um deren Feldbreite ein
-  const xl = gx + 1.2 + (set.numV === 'bottom' && (set.numH === 'outer' || set.numH === 'left') ? set.numBoxW * gap : 0);
+  const xl = gx + 1.2 + (+set.mvNumX || 0) + (set.numV === 'bottom' && (set.numH === 'outer' || set.numH === 'left') ? set.numBoxW * gap : 0);
   const y0 = bottom - 32 * pitch; // Tag 1 liegt immer in derselben Zeile (31 Zeilen enden eine Zeile über der untersten Rasterzeile); kürzere Monate lassen unten Zeilen frei
   let bg = '', text = '', title = '';
   const cw = pitch, trackW = label === 3 ? Math.max(0, +set.mvHabits || 0) * cw : 0, tx = gx + nx * gap - trackW; // Habit-Tracker ganz rechts auf Seite 3
@@ -146,7 +146,7 @@ function monthView(label, { nx, ny, gx, gy }, set, skip) {
   }
   if (label === 2) {
     const ts = Math.min(gap * 2.4, 9);
-    title = `<text x="${f(gx)}" y="${f(top + Math.ceil((ts * 1.05) / gap) * gap - 0.8)}" ${ff(set.mvMonthFont)} font-size="${f(ts)}" fill="#444">${MONTHS_DE[m]}` +
+    title = `<text x="${f(gx + (+set.mvMonthX || 0))}" y="${f(top + Math.ceil((ts * 1.05) / gap) * gap - 0.8 + (+set.mvMonthY || 0))}" ${ff(set.mvMonthFont)} font-size="${f(ts)}" fill="#444">${MONTHS_DE[m]}` +
       `<tspan font-size="${f(ts * 0.5)}" fill="#8a8a8a"> ${y}</tspan></text>`;
   }
   if (label === 3 && set.mvCal) { // Mini-Kalender oben rechts auf Seite 3, Woche beginnt am Montag
@@ -162,10 +162,10 @@ function monthView(label, { nx, ny, gx, gy }, set, skip) {
   }
   if (label === 3 && (set.mvHead3 || set.mvText3)) { // Überschrift und Freitext links im freien Bereich über den Tageszeilen, Text sitzt auf den Linien
     const ts = Math.min(gap * 2.4, 9), t = Math.ceil((ts * 1.05) / gap);
-    if (set.mvHead3) title += `<text x="${f(gx)}" y="${f(top + t * gap - 0.8)}" ${ff(set.mvMonthFont)} font-size="${f(ts)}" fill="#444">${esc(set.mvHead3)}</text>`;
+    if (set.mvHead3) title += `<text x="${f(gx + (+set.mvHead3X || 0))}" y="${f(top + t * gap - 0.8 + (+set.mvHead3Y || 0))}" ${ff(set.mvMonthFont)} font-size="${f(ts)}" fill="#444">${esc(set.mvHead3)}</text>`;
     String(set.mvText3 || '').split('\n').forEach((l, i) => {
-      const ry = top + (t + 1 + i) * gap - 0.8;
-      if (l.trim() && ry < y0) title += `<text x="${f(gx)}" y="${f(ry)}" ${ff(set.mvNumFont)} font-size="${f(Math.min(gap * 0.6, 3.8))}" fill="#444">${esc(l)}</text>`;
+      const ry = top + (t + 1 + i) * gap - 0.8 + (+set.mvText3Y || 0);
+      if (l.trim() && ry < y0) title += `<text x="${f(gx + (+set.mvText3X || 0))}" y="${f(ry)}" ${ff(set.mvNumFont)} font-size="${f(Math.min(gap * 0.6, 3.8))}" fill="#444">${esc(l)}</text>`;
     });
   }
   text = title + text + track;
