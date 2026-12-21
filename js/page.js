@@ -103,19 +103,20 @@ function note(lines, { nx, ny, gx, gy }, gap, skip, part, parts) {
 const MONTHS_DE = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
 const WEEKDAYS = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'];
 
-// Monatsübersicht über die Doppelseite 2 | 3: Zeile je Tag, der letzte Tag steht immer in der untersten Rasterzeile
-// (die Zeilenpositionen bleiben so für alle Monate gleich, kürzere Monate lassen oben Platz).
+// Monatsübersicht über die Doppelseite 2 | 3: Zeile je Tag, Tag 31 steht in der untersten Rasterzeile
+// (Tag 1 steht in jedem Monat in derselben Zeile, kürzere Monate lassen unten Zeilen frei).
 // Seite 2 trägt Überschrift, Tageszahl und Wochentag am Falz, Seite 3 die freien Zeilen; Wochenenden bekommen auf beiden Seiten einen Hintergrund.
 function monthView(label, { nx, ny, gx, gy }, set, skip) {
   const gap = set.gap, y = +set.mvYear, m = +set.mvMonth, days = new Date(y, m + 1, 0).getDate();
   const top = gy + skip * gap, bottom = gy + ny * gap;
   const pitch = Math.min(gap, (bottom - top - 3 * gap) / 31); // 31 Zeilen + Platz für die Überschrift; passt es nicht auf die Rasterzeilen, rücken sie enger
   const fs = Math.min(pitch * 0.58, 3.5), xr = gx + nx * gap - 1.2;
+  const y0 = bottom - 31 * pitch; // Tag 1 liegt immer in derselben Zeile (31 Zeilen enden an der untersten Rasterzeile); kürzere Monate lassen unten Zeilen frei
   let bg = '', text = '', title = '';
   const cw = pitch, trackW = label === 3 ? Math.max(0, +set.mvHabits || 0) * cw : 0, tx = gx + nx * gap - trackW; // Habit-Tracker ganz rechts auf Seite 3
   let track = '';
   for (let i = 0; i < days; i++) {
-    const dow = new Date(y, m, i + 1).getDay(), weekend = dow === 0 || dow === 6, ry = bottom - (days - i) * pitch;
+    const dow = new Date(y, m, i + 1).getDay(), weekend = dow === 0 || dow === 6, ry = y0 + i * pitch;
     if (weekend && set.mvWeekendBg) {
       bg += `<rect x="${f(gx)}" y="${f(ry)}" width="${f(nx * gap)}" height="${f(pitch)}" fill="${set.mvWeekend}"/>`;
       if (trackW) track += `<rect x="${f(tx)}" y="${f(ry)}" width="${f(trackW)}" height="${f(pitch)}" fill="${set.mvWeekend}"/>`;
@@ -128,10 +129,9 @@ function monthView(label, { nx, ny, gx, gy }, set, skip) {
   }
   if (trackW) {
     // Kästchen je Tag und Gewohnheit: weiße Fläche über dem Muster, Wochenendton, Gitter; die Zeilen sind dieselben wie die Tage links
-    const y0 = bottom - days * pitch;
     let d = '';
     for (let i = 0; i <= days; i++) d += `M${f(tx)} ${f(y0 + i * pitch)}H${f(tx + trackW)}`;
-    for (let c = 0; c <= set.mvHabits; c++) d += `M${f(tx + c * cw)} ${f(y0)}V${f(bottom)}`;
+    for (let c = 0; c <= set.mvHabits; c++) d += `M${f(tx + c * cw)} ${f(y0)}V${f(y0 + days * pitch)}`;
     track = `<rect x="${f(tx)}" y="${f(y0)}" width="${f(trackW)}" height="${f(days * pitch)}" fill="#fff"/>` +
       track + `<path d="${d}" stroke="#b4b4b4" stroke-width="0.2" fill="none"/>`;
   }
