@@ -14,7 +14,7 @@ export const mirrored = (set) => set.a6 === 'portrait';
 
 export function render(set) {
   // Testdruck-Text steht nur auf der Vorderseite des ersten A4-Bogens, auf zwei nebeneinander liegenden Seiten: hoch = erste und letzte Seite (in der aufrechten Vorschau links/rechts), quer = unten links/rechts
-  if (set.note) { const m = set.sheets; set = { ...set, noteLabels: set.a6 === 'portrait' ? [1, 8 * m] : [1, 2 * m + 1] }; }
+  if (set.note) { const m = set.sheets; set = { ...set, noteLabels: set.a6 === 'portrait' ? [8 * m, 1] : [1, 2 * m + 1] }; }
   const portrait = set.a6 === 'portrait';
   const M = set.sheets, N = 2 * M; // N A5-Blätter, im Heft ineinandergelegt
   const pw = portrait ? FOLD : CUT, ph = portrait ? CUT : FOLD;
