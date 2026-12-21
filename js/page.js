@@ -128,7 +128,7 @@ function monthView(label, { nx, ny, gx, gy }, set, skip) {
   const y0 = bottom - 32 * pitch; // Tag 1 liegt immer in derselben Zeile (31 Zeilen enden eine Zeile über der untersten Rasterzeile); kürzere Monate lassen unten Zeilen frei
   let bg = '', text = '', title = '';
   const cw = pitch, trackW = label === 3 ? Math.max(0, +set.mvHabits || 0) * cw : 0, tx = gx + nx * gap - trackW; // Habit-Tracker ganz rechts auf Seite 3
-  let track = '';
+  let track = '', cal = '';
   for (let i = 0; i < days; i++) {
     const dow = new Date(y, m, i + 1).getDay(), weekend = dow === 0 || dow === 6, ry = y0 + i * pitch;
     if (weekend && set.mvWeekendBg) {
@@ -168,7 +168,7 @@ function monthView(label, { nx, ny, gx, gy }, set, skip) {
       if (c > 4 && set.mvWeekendBg) k = `<rect x="${f(cx)}" y="${f(cy)}" width="${f(cell)}" height="${f(cell)}" fill="${wk}"/>` + k;
       k += `<text x="${f(cx + cell / 2)}" y="${f(cy + cell / 2 + kfs * 0.35)}" text-anchor="middle" ${ff(set.mvNumFont)} font-size="${f(kfs)}" fill="#444">${d}</text>`;
     }
-    track += k; // ohne Hintergrund: das Raster scheint durch, die Zahlen stehen in den Rasterzellen
+    cal += k; // ohne Hintergrund: das Raster scheint durch, die Zahlen stehen in den Rasterzellen
   }
   if (label === 2 && set.mvText2) // Textfeld zentriert oberhalb der Tageszeilen, sitzt auf der Linie über Tag 1
     title += `<text x="${f(gx + (nx * gap) / 2 + (+set.mvText2X || 0))}" y="${f(y0 - 0.8 + (+set.mvText2Y || 0))}" text-anchor="middle" ${ff(set.mvText2Font)} font-size="${f(size(set.mvText2Size, Math.min(gap * 0.9, 4.5)))}" fill="#444">${esc(set.mvText2)}</text>`;
@@ -186,7 +186,8 @@ function monthView(label, { nx, ny, gx, gy }, set, skip) {
   const rules = set.mvRule && set.mvRuleW > 0
     ? `<path d="M${f(rx0)} ${f(y0)}H${f(rx1)}M${f(rx0)} ${f(y0 + days * pitch)}H${f(rx1)}" stroke="${set.mvRuleColor}" stroke-width="${set.mvRuleW}" fill="none"/>`
     : '';
-  text = title + text + track + rules;
+  // Reihenfolge: Tracker-Fläche, Linien (über dem Tracker), dann alle Texte und der Kalender obenauf
+  text = track + rules + title + text + cal;
   return { bg, text };
 }
 
