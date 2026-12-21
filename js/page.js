@@ -119,7 +119,8 @@ const esc = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;');
 function monthView(label, { nx, ny, gx, gy }, set, skip) {
   const gap = set.gap, y = +set.mvYear, m = +set.mvMonth, days = new Date(y, m + 1, 0).getDate();
   const top = gy + skip * gap, bottom = gy + ny * gap;
-  const pitch = Math.min(gap, (bottom - top - 3 * gap) / 32); // 31 Zeilen + 1 freie Zeile unten + Platz für die Überschrift; passt es nicht auf die Rasterzeilen, rücken sie enger
+  // 31 Zeilen + 1 freie Zeile unten + mindestens 1 Zeile für die Überschrift; nur wenn das nicht auf die Rasterzeilen passt, rücken sie enger (dann liegen die Linien nicht mehr auf dem Raster)
+  const pitch = bottom - top >= 33 * gap - 1e-6 ? gap : Math.min(gap, (bottom - top - 3 * gap) / 32);
   const fs = Math.min(pitch * 0.58, 3.5), fsNum = size(set.mvNumSize, fs), fsDay = size(set.mvDaySize, fs);
   // Tageszahlen links, beginnend in Spalte 1 des Rasters
   const xl = gx + 1.2 + (+set.mvNumX || 0);
