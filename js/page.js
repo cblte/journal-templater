@@ -110,6 +110,7 @@ const WEEKDAYS = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'];
 // Monatsübersicht über die Doppelseite 2 | 3: Zeile je Tag, Tag 31 steht in der untersten Rasterzeile
 // (Tag 1 steht in jedem Monat in derselben Zeile, kürzere Monate lassen unten Zeilen frei).
 // Seite 2 trägt Überschrift, Tageszahl und Wochentag am Falz, Seite 3 die freien Zeilen; Wochenenden bekommen auf beiden Seiten einen Hintergrund.
+const esc = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;');
 function monthView(label, { nx, ny, gx, gy }, set, skip) {
   const gap = set.gap, y = +set.mvYear, m = +set.mvMonth, days = new Date(y, m + 1, 0).getDate();
   const top = gy + skip * gap, bottom = gy + ny * gap;
@@ -138,7 +139,9 @@ function monthView(label, { nx, ny, gx, gy }, set, skip) {
     let d = '';
     for (let i = 0; i <= days; i++) d += `M${f(tx)} ${f(y0 + i * pitch)}H${f(tx + trackW)}`;
     for (let c = 0; c <= set.mvHabits; c++) d += `M${f(tx + c * cw)} ${f(y0)}V${f(y0 + days * pitch)}`;
-    track = `<rect x="${f(tx)}" y="${f(y0)}" width="${f(trackW)}" height="${f(days * pitch)}" fill="#fff"/>` +
+    // darüber je Spalte eine senkrechte Schreiblinie für den Namen der Gewohnheit (Text von unten nach oben schreiben)
+    for (let c = 0; c <= set.mvHabits; c++) d += `M${f(tx + c * cw)} ${f(top)}V${f(y0)}`;
+    track = `<rect x="${f(tx)}" y="${f(top)}" width="${f(trackW)}" height="${f(y0 - top + days * pitch)}" fill="#fff"/>` +
       track + `<path d="${d}" stroke="#b4b4b4" stroke-width="0.2" fill="none"/>`;
   }
   if (label === 2) {
@@ -147,7 +150,7 @@ function monthView(label, { nx, ny, gx, gy }, set, skip) {
       `<tspan font-size="${f(ts * 0.5)}" fill="#8a8a8a"> ${y}</tspan></text>`;
   }
   if (label === 3 && set.mvCal) { // Mini-Kalender oben rechts auf Seite 3, Woche beginnt am Montag
-    const room = y0 - top - 0.5 * gap, cell = Math.min(gap, room / 7), kx = gx + nx * gap - 7 * cell, kfs = cell * 0.55, first = (new Date(y, m, 1).getDay() + 6) % 7;
+    const room = y0 - top - 0.5 * gap, cell = Math.min(gap, room / 7), kx = gx + nx * gap - (trackW ? trackW + gap : 0) - 7 * cell, kfs = cell * 0.55, first = (new Date(y, m, 1).getDay() + 6) % 7;
     let k = '';
     ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'].forEach((n, c) => { k += `<text x="${f(kx + (c + 0.5) * cell)}" y="${f(top + 0.5 * cell + kfs * 0.35)}" text-anchor="middle" ${ff(set.mvDayFont)} font-size="${f(kfs * 0.85)}" fill="#8a8a8a">${n}</text>`; });
     for (let d = 1; d <= days; d++) {
@@ -156,6 +159,14 @@ function monthView(label, { nx, ny, gx, gy }, set, skip) {
       k += `<text x="${f(cx + cell / 2)}" y="${f(cy + cell / 2 + kfs * 0.35)}" text-anchor="middle" ${ff(set.mvNumFont)} font-size="${f(kfs)}" fill="#444">${d}</text>`;
     }
     track += `<rect x="${f(kx)}" y="${f(top)}" width="${f(7 * cell)}" height="${f(7 * cell)}" fill="#fff"/>${k}`;
+  }
+  if (label === 3 && (set.mvHead3 || set.mvText3)) { // Überschrift und Freitext links im freien Bereich über den Tageszeilen, Text sitzt auf den Linien
+    const ts = Math.min(gap * 2.4, 9), t = Math.ceil((ts * 1.05) / gap);
+    if (set.mvHead3) title += `<text x="${f(gx)}" y="${f(top + t * gap - 0.8)}" ${ff(set.mvMonthFont)} font-size="${f(ts)}" fill="#444">${esc(set.mvHead3)}</text>`;
+    String(set.mvText3 || '').split('\n').forEach((l, i) => {
+      const ry = top + (t + 1 + i) * gap - 0.8;
+      if (l.trim() && ry < y0) title += `<text x="${f(gx)}" y="${f(ry)}" ${ff(set.mvNumFont)} font-size="${f(Math.min(gap * 0.6, 3.8))}" fill="#444">${esc(l)}</text>`;
+    });
   }
   text = title + text + track;
   return { bg, text };
