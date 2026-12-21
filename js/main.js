@@ -27,7 +27,7 @@ const DEFAULTS = {
   backText: '', backSize: 3.5, backAlign: 'center', backX: 50, backY: 92,
   imgMode: 'none', imgZoom: 100, imgX: 0, imgY: 0, imgDim: 0, textAuto: false, textOutline: 'none', outlineW: 0.5,
   cMarks: true, staples: true, stapleInset: 30, stapleLen: 10,
-  mvOn: false, mvMonth: new Date().getMonth(), mvYear: new Date().getFullYear(), mvWeekendBg: true, mvWeekend: '#f0f0f0', mvWeekendTone: 'soft', mvHabits: 5, mvCal: false, mvRule: false, mvRuleColor: '#8c8c8c', mvRuleW: 0.3, mvCalPage: '2', mvText2: 'Highlights', mvText2X: 0, mvText2Y: 0, mvHead3: '', mvText3: '', mvMonthX: 0, mvMonthY: 0, mvNumX: 0, mvHead3X: 0, mvHead3Y: 0, mvText3X: 0, mvText3Y: 0, mvMonthFont: 'serif', mvDayFont: 'futura', mvNumFont: 'futura',
+  mvOn: false, mvMonth: new Date().getMonth(), mvYear: new Date().getFullYear(), mvWeekendBg: true, mvWeekend: '#f0f0f0', mvWeekendTone: 'soft', mvHabits: 5, mvCal: false, mvRule: false, mvRuleColor: '#8c8c8c', mvRuleW: 0.3, mvCalPage: '2', mvText2: 'Highlights', mvText2Font: 'serif', mvHead3Font: 'serif', mvText3Font: 'futura', mvText2X: 0, mvText2Y: 0, mvHead3: '', mvText3: '', mvMonthX: 0, mvMonthY: 0, mvNumX: 0, mvHead3X: 0, mvHead3Y: 0, mvText3X: 0, mvText3Y: 0, mvMonthFont: 'serif', mvDayFont: 'futura', mvNumFont: 'futura',
   inOn: false, inFont: 'futura', inFlip: 'short', inKeyNames: KEY_NAMES.join('\n'), inLKey: false, inLKeySize: 3.2, inRKey: false, inRKeySize: 3.2,
   inLHead: 'Notizen', inLHeadSize: 6, inLPattern: 'lines', inLGap: 7, inLRuler: 'outer', inLRulerInset: 0, inLRulerShift: 0, inLText: '', inLSize: 3.5, inLAlign: 'left', inLX: 12, inLY: 40,
   inRHead: '', inRHeadSize: 6, inRPattern: 'dots', inRGap: 5, inRRuler: 'none', inRRulerInset: 0, inRRulerShift: 0, inRText: '', inRSize: 3.5, inRAlign: 'left', inRX: 12, inRY: 40,
@@ -146,22 +146,7 @@ const FIELDS = [
   ['Monatsübersicht', [
     ['mvOn', 'Monatsübersicht (Seite 2 und 3)', 'checkbox', {}, 'a5'],
     ['mvMonth', 'Monat', 'select', SEL(Object.fromEntries(['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'].map((n, i) => [i, n]))), (s) => s.mvOn && layout.id === 'a5'],
-    ['mvMonthFont', 'Schrift: Monatsname', 'select', SEL(FONTS), (s) => s.mvOn && layout.id === 'a5'],
-    ['mvDayFont', 'Schrift: Wochentage', 'select', SEL(FONTS), (s) => s.mvOn && layout.id === 'a5'],
-    ['mvNumFont', 'Schrift: Zahlen', 'select', SEL(FONTS), (s) => s.mvOn && layout.id === 'a5'],
     ['mvYear', 'Jahr', 'number', { min: 1900, max: 2200, step: 1 }, (s) => s.mvOn && layout.id === 'a5'],
-    ['mvText2', 'Seite 2: Text über den Tagen', 'text', {}, (s) => s.mvOn && layout.id === 'a5'],
-    ['mvText2X', 'Seite 2 Text: horizontal (mm)', 'number', { step: 0.5 }, (s) => s.mvOn && layout.id === 'a5'],
-    ['mvText2Y', 'Seite 2 Text: vertikal (mm)', 'number', { step: 0.5 }, (s) => s.mvOn && layout.id === 'a5'],
-    ['mvHead3', 'Seite 3: Überschrift', 'text', {}, (s) => s.mvOn && layout.id === 'a5'],
-    ['mvText3', 'Seite 3: Freitext', 'textarea', {}, (s) => s.mvOn && layout.id === 'a5'],
-    ['mvMonthX', 'Monatsname: Versatz horizontal (mm)', 'number', { step: 0.5 }, (s) => s.mvOn && layout.id === 'a5'],
-    ['mvMonthY', 'Monatsname: Versatz vertikal (mm)', 'number', { step: 0.5 }, (s) => s.mvOn && layout.id === 'a5'],
-    ['mvNumX', 'Tageszahlen: Versatz horizontal (mm)', 'number', { step: 0.5 }, (s) => s.mvOn && layout.id === 'a5'],
-    ['mvHead3X', 'Seite 3 Überschrift: horizontal (mm)', 'number', { step: 0.5 }, (s) => s.mvOn && layout.id === 'a5'],
-    ['mvHead3Y', 'Seite 3 Überschrift: vertikal (mm)', 'number', { step: 0.5 }, (s) => s.mvOn && layout.id === 'a5'],
-    ['mvText3X', 'Seite 3 Freitext: horizontal (mm)', 'number', { step: 0.5 }, (s) => s.mvOn && layout.id === 'a5'],
-    ['mvText3Y', 'Seite 3 Freitext: vertikal (mm)', 'number', { step: 0.5 }, (s) => s.mvOn && layout.id === 'a5'],
     ['mvHabits', 'Habit-Tracker: Spalten (Seite 3, rechts)', 'number', { min: 0, max: 12, step: 1 }, (s) => s.mvOn && layout.id === 'a5'],
     ['mvCal', 'Kalender (oben rechts)', 'checkbox', {}, (s) => s.mvOn && layout.id === 'a5'],
     ['mvCalPage', 'Kalender: Seite', 'select', SEL({ 2: 'Seite 2', 3: 'Seite 3' }), (s) => s.mvOn && s.mvCal && layout.id === 'a5'],
@@ -171,6 +156,28 @@ const FIELDS = [
     ['mvWeekendBg', 'Wochenende einfärben', 'checkbox', {}, (s) => s.mvOn && layout.id === 'a5'],
     ['mvWeekendTone', 'Wochenende: Farbquelle', 'select', SEL({ soft: 'Monatsfarbe hell', accent: 'Monatsfarbe Akzent', custom: 'Eigene Farbe' }), (s) => s.mvOn && s.mvWeekendBg && layout.id === 'a5'],
     ['mvWeekend', 'Wochenende: eigene Farbe', 'color', {}, (s) => s.mvOn && s.mvWeekendBg && s.mvWeekendTone === 'custom' && layout.id === 'a5'],
+  ]],
+  ['Monatsübersicht: Texte', [
+    ['mvMonthFont', 'Monatsname: Schrift', 'select', SEL(FONTS), (s) => s.mvOn && layout.id === 'a5'],
+    ['mvDayFont', 'Wochentage: Schrift', 'select', SEL(FONTS), (s) => s.mvOn && layout.id === 'a5'],
+    ['mvNumFont', 'Tageszahlen: Schrift', 'select', SEL(FONTS), (s) => s.mvOn && layout.id === 'a5'],
+    ['mvText2', 'Seite 2: Text über den Tagen', 'text', {}, (s) => s.mvOn && layout.id === 'a5'],
+    ['mvText2Font', 'Seite 2 Text: Schrift', 'select', SEL(FONTS), (s) => s.mvOn && layout.id === 'a5'],
+    ['mvHead3', 'Seite 3: Überschrift', 'text', {}, (s) => s.mvOn && layout.id === 'a5'],
+    ['mvHead3Font', 'Seite 3 Überschrift: Schrift', 'select', SEL(FONTS), (s) => s.mvOn && layout.id === 'a5'],
+    ['mvText3', 'Seite 3: Freitext', 'textarea', {}, (s) => s.mvOn && layout.id === 'a5'],
+    ['mvText3Font', 'Seite 3 Freitext: Schrift', 'select', SEL(FONTS), (s) => s.mvOn && layout.id === 'a5'],
+  ]],
+  ['Monatsübersicht: Positionen', [
+    ['mvMonthX', 'Monatsname: horizontal (mm)', 'number', { step: 0.5 }, (s) => s.mvOn && layout.id === 'a5'],
+    ['mvMonthY', 'Monatsname: vertikal (mm)', 'number', { step: 0.5 }, (s) => s.mvOn && layout.id === 'a5'],
+    ['mvNumX', 'Tageszahlen: horizontal (mm)', 'number', { step: 0.5 }, (s) => s.mvOn && layout.id === 'a5'],
+    ['mvText2X', 'Seite 2 Text: horizontal (mm)', 'number', { step: 0.5 }, (s) => s.mvOn && layout.id === 'a5'],
+    ['mvText2Y', 'Seite 2 Text: vertikal (mm)', 'number', { step: 0.5 }, (s) => s.mvOn && layout.id === 'a5'],
+    ['mvHead3X', 'Seite 3 Überschrift: horizontal (mm)', 'number', { step: 0.5 }, (s) => s.mvOn && layout.id === 'a5'],
+    ['mvHead3Y', 'Seite 3 Überschrift: vertikal (mm)', 'number', { step: 0.5 }, (s) => s.mvOn && layout.id === 'a5'],
+    ['mvText3X', 'Seite 3 Freitext: horizontal (mm)', 'number', { step: 0.5 }, (s) => s.mvOn && layout.id === 'a5'],
+    ['mvText3Y', 'Seite 3 Freitext: vertikal (mm)', 'number', { step: 0.5 }, (s) => s.mvOn && layout.id === 'a5'],
   ]],
   ['Muster', [
     ['type', 'Muster', 'select', SEL({ lines: 'Linien', grid: 'Kariert', cells: 'Kariert (U-Form)', dots: 'Punkte', blank: 'Blanko' })],
@@ -269,6 +276,7 @@ function draw() {
 // Felder mit zwei Beschriftungen: [Textknoten, Innen/Außen-Variante, Links/Rechts-Variante]
 const dynLabels = [];
 const onlyFor = []; // alle Felder: [Element, Layout-ID oder Funktion(set) oder undefined, Cover-Feld?]
+const CLOSED = new Set(['Monatsübersicht: Positionen']); // Blöcke, die standardmäßig eingeklappt starten
 const COVER = new Set(['Papier & Farbe', 'Bild', 'Lesbarkeit', 'Titel', 'Untertitel', 'Freitext Vorderseite', 'Freitext Rückseite', 'Signatur', 'Innenseite', 'Innen links (Vorderdeckel)', 'Innen rechts (Rückdeckel)', 'Cover-Marken']); // Blöcke nur für den Cover-Reiter
 
 function field([key, label, type, o = {}, only], cover) {
@@ -369,7 +377,7 @@ let openState = {};
 try { openState = JSON.parse(localStorage.getItem('jt-open')) || {}; } catch {}
 FIELDS.forEach(([title, fields], i) => {
   const sec = document.createElement('details');
-  sec.open = openState[title] !== false;
+  sec.open = openState[title] ?? !CLOSED.has(title);
   sec.style.setProperty('--tint', TINTS[i % TINTS.length]);
   sec.addEventListener('toggle', () => {
     openState[title] = sec.open;
