@@ -168,7 +168,11 @@ function monthView(label, { nx, ny, gx, gy }, set, skip) {
       if (l.trim() && ry < y0) title += `<text x="${f(gx + (+set.mvText3X || 0))}" y="${f(ry)}" ${ff(set.mvNumFont)} font-size="${f(Math.min(gap * 0.6, 3.8))}" fill="#444">${esc(l)}</text>`;
     });
   }
-  text = title + text + track;
+  // durchgehende Linien über Tag 1 und unter dem letzten Tag, über beide Seiten
+  const rules = set.mvRule && set.mvRuleW > 0
+    ? `<path d="M${f(gx)} ${f(y0)}H${f(gx + nx * gap)}M${f(gx)} ${f(y0 + days * pitch)}H${f(gx + nx * gap)}" stroke="${set.mvRuleColor}" stroke-width="${set.mvRuleW}" fill="none"/>`
+    : '';
+  text = title + rules + text + track;
   return { bg, text };
 }
 
