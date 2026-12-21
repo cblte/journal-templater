@@ -201,7 +201,7 @@ export function render(s) {
   }
   const mark = (d, dash = '') => d ? `<path d="${d}" fill="none" stroke="#fff" stroke-width="0.7"${dash}/><path d="${d}" fill="none" stroke="#444" stroke-width="0.25"${dash}/>` : '';
   const staples = s.staples
-    ? [s.stapleInset, SPREAD.h - s.stapleInset].map((d) => `<circle cx="${f(cx)}" cy="${f(oy + d)}" r="0.45" fill="#c8c8c8"/>`).join('')
+    ? [s.stapleInset, SPREAD.h - s.stapleInset].map((d) => `<path d="M${f(cx)} ${f(oy + d - s.stapleLen / 2)}V${f(oy + d + s.stapleLen / 2)}" stroke="#c8c8c8" stroke-width="0.25" fill="none"/>`).join('')
     : '';
 
   // Vorschau-Hilfen (class guides: nie im Druck): Beschnitt abgedunkelt, Hilfslinien

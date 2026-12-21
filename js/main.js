@@ -26,7 +26,7 @@ const DEFAULTS = {
   credit: 'Made by Carsten', creditSide: 'front', creditSize: 2.8, creditX: 50, creditY: 94,
   backText: '', backSize: 3.5, backAlign: 'center', backX: 50, backY: 92,
   imgMode: 'none', imgZoom: 100, imgX: 0, imgY: 0, imgDim: 0, textAuto: false, textOutline: 'none', outlineW: 0.5,
-  cMarks: true, staples: true, stapleInset: 30,
+  cMarks: true, staples: true, stapleInset: 30, stapleLen: 10,
   mvOn: false, mvMonth: new Date().getMonth(), mvYear: new Date().getFullYear(), mvWeekendBg: true, mvWeekend: '#f0f0f0', mvHabits: 5, mvCal: false, mvRule: false, mvRuleColor: '#8c8c8c', mvRuleW: 0.3, mvCalPage: '2', mvHead3: '', mvText3: '', mvMonthX: 0, mvMonthY: 0, mvNumX: 0, mvHead3X: 0, mvHead3Y: 0, mvText3X: 0, mvText3Y: 0, mvMonthFont: 'serif', mvDayFont: 'futura', mvNumFont: 'futura',
   inOn: false, inFont: 'futura', inFlip: 'short', inKeyNames: KEY_NAMES.join('\n'), inLKey: false, inLKeySize: 3.2, inRKey: false, inRKeySize: 3.2,
   inLHead: 'Notizen', inLHeadSize: 6, inLPattern: 'lines', inLGap: 7, inLRuler: 'outer', inLRulerInset: 0, inLRulerShift: 0, inLText: '', inLSize: 3.5, inLAlign: 'left', inLX: 12, inLY: 40,
@@ -136,6 +136,7 @@ const FIELDS = [
   ['Cover-Marken', [
     ['cMarks', 'Schnitt- und Falzmarken', 'checkbox', {}, 'cover'],
     ['staples', 'Tackerpunkte am Falz', 'checkbox', {}, 'cover'],
+    ['stapleLen', 'Tackermarke: Länge (mm)', 'number', { min: 1, step: 1 }, (s) => s.staples],
     ['stapleInset', 'Tackerpunkte: Abstand vom Rand (mm)', 'number', { min: 5, step: 1 }, (s) => s.staples],
   ]],
   ['Heft', [
