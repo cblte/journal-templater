@@ -128,10 +128,11 @@ body {
 .info h1, .info h2 { font-family: var(--serif); font-style: italic; font-weight: normal; }
 .info h1 { margin: 0 0 8px; }
 .info h2 { margin: 24px 0 6px; font-size: 16px; }
-.swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
-.swatch { display: flex; flex-direction: column; gap: 2px; padding: 8px; text-align: left; font: inherit; font-size: 13px; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; cursor: pointer; }
-.swatch span { height: 48px; margin-bottom: 4px; border-radius: 4px; }
-.swatch code { color: var(--muted); }
+.swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px; }
+.swatch { display: flex; flex-direction: column; gap: 3px; padding: 8px; font-size: 13px; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; }
+.swatch i { margin-bottom: 4px; color: var(--muted); }
+.chip { display: flex; justify-content: space-between; align-items: center; padding: 4px 8px; font: inherit; font-size: 12px; border: 1px solid #0002; border-radius: 4px; cursor: pointer; }
+.chip code { font-size: 11px; opacity: 0.85; }
 .panel input[type="checkbox"] { width: auto; }
 .guides-toggle { margin-left: auto; display: flex; align-items: center; gap: 6px; cursor: pointer; }
 .panel label[hidden], .panel details[hidden] { display: none; }

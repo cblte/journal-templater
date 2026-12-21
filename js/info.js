@@ -2,10 +2,14 @@
 
 import { MONTHS } from './months.js';
 
-// Je Monat Hauptfarbe (groß) plus helle Variante und Akzent als Streifen; Klick kopiert die Hauptfarbe
-const swatches = MONTHS.map(([m, name, hex, soft, accent]) =>
-  `<button type="button" class="swatch" data-hex="${hex}" title="Farbwert kopieren">` +
-  `<span style="background:linear-gradient(90deg,${hex} 60%,${soft} 60% 80%,${accent} 80%)"></span><b>${m}</b>${name}<code>${hex}</code></button>`).join('');
+// Je Monat alle fünf Farben als Chips (Hauptfarbe, hell, Akzent, Text auf Hauptfarbe, Text auf hell/Akzent); Klick kopiert den Farbwert
+// Beschriftung hell auf dunklen Farbflächen, dunkel auf hellen
+const dark = (h) => (0.299 * parseInt(h.slice(1, 3), 16) + 0.587 * parseInt(h.slice(3, 5), 16) + 0.114 * parseInt(h.slice(5, 7), 16)) < 140;
+const CHIPS = ['Haupt', 'Hell', 'Akzent', 'Text auf Haupt', 'Text auf Hell'];
+const swatches = MONTHS.map(([m, name, ...c]) =>
+  `<div class="swatch"><b>${m}</b><i>${name}</i>` +
+  c.map((hex, i) => `<button type="button" class="chip" data-hex="${hex}" title="${CHIPS[i]}: Farbwert kopieren" style="background:${hex};color:${dark(hex) ? '#fff' : '#222'}"><span>${CHIPS[i]}</span><code>${hex}</code></button>`).join('') +
+  '</div>').join('');
 
 export const INFO = `
 <article class="info">
@@ -35,6 +39,6 @@ export const INFO = `
   Wer das Heft quer benutzt, dreht die Zahl um 90° oder 270°.</p>
 
   <h2>Farben nach Monat</h2>
-  <p>Als Vorlage für Cover und Umschläge. Ein Klick kopiert den Farbwert.</p>
+  <p>Als Vorlage für Cover, Umschläge und die Monatsübersicht. Jeder Monat hat fünf Farben, ein Klick auf eine Farbe kopiert ihren Farbwert.</p>
   <div class="swatches">${swatches}</div>
 </article>`;
