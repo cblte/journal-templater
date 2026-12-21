@@ -27,7 +27,7 @@ const DEFAULTS = {
   backText: '', backSize: 3.5, backAlign: 'center', backX: 50, backY: 92,
   imgMode: 'none', imgZoom: 100, imgX: 0, imgY: 0, imgDim: 0, textAuto: false, textOutline: 'none', outlineW: 0.5,
   cMarks: true, staples: true, stapleInset: 30, stapleLen: 10,
-  ciOn: false, ciTitle: 'Monthly Check-in', ciH1: 'Mind · Kopf & Gefühle', ciH2: 'Body · Körper', ciH3: 'Spirit · Sinn & Verbindung', bdTitle: 'Brain Dump', bdH1: 'Arbeit', bdH2: 'Privat / Admin', ciFont: 'serif', ciSize: 0, ciRuleW: 0.3,
+  ciOn: false, ciTitleX: 0, ciTitleY: 0, ciH1X: 0, ciH1Y: 0, ciH2X: 0, ciH2Y: 0, ciH3X: 0, ciH3Y: 0, bdTitleX: 0, bdTitleY: 0, bdH1X: 0, bdH1Y: 0, bdH2X: 0, bdH2Y: 0, ciTitle: 'Monthly Check-in', ciH1: 'Mind · Kopf & Gefühle', ciH2: 'Body · Körper', ciH3: 'Spirit · Sinn & Verbindung', bdTitle: 'Brain Dump', bdH1: 'Arbeit', bdH2: 'Privat / Admin', ciFont: 'serif', ciSize: 0, ciRuleW: 0.3,
   mvOn: false, mvMonth: new Date().getMonth(), mvYear: new Date().getFullYear(), mvWeekendBg: true, mvWeekend: '#f0f0f0', mvWeekendTone: 'soft', mvHabits: 5, mvCal: false, mvRule: false, mvRuleTone: 'main', mvRuleColor: '#8c8c8c', mvRuleW: 0.3, mvCalPage: '2', mvText2: 'Highlights', mvDayLetter: true, mvTitleTone: 'main', mvTitleColor: '#3E5669', mvTextTone: 'default', mvTextColor: '#444444', mvMonthSize: 9, mvNumSize: 2.9, mvDaySize: 2.9, mvText2Size: 4.5, mvHead3Size: 9, mvText3Size: 3, mvCalSize: 2.75, mvPos2: false, mvPos3: false, mvText2Font: 'serif', mvHead3Font: 'serif', mvText3Font: 'jost', mvText2X: 0, mvText2Y: 0, mvHead3: '', mvText3: '', mvMonthX: 5, mvMonthY: 5, mvNumX: 0, mvHead3X: 0, mvHead3Y: 0, mvText3X: 0, mvText3Y: 0, mvMonthFont: 'serif', mvDayFont: 'jost', mvNumFont: 'jost',
   inOn: false, inFont: 'jost', inFlip: 'short', inKeyNames: KEY_NAMES.join('\n'), inLKey: false, inLKeySize: 3.2, inRKey: false, inRKeySize: 3.2,
   inLHead: 'Notizen', inLHeadSize: 6, inLPattern: 'lines', inLGap: 7, inLRuler: 'outer', inLRulerInset: 0, inLRulerShift: 0, inLText: '', inLSize: 3.5, inLAlign: 'left', inLX: 12, inLY: 40,
@@ -51,8 +51,7 @@ const inside = (k) => {
     [k + 'Text', 'Freitext', 'textarea', {}, on],
     [k + 'Size', 'Freitext: Größe (mm)', 'number', { min: 2, step: 0.5 }, on],
     [k + 'Align', 'Freitext: Ausrichtung', 'select', SEL({ left: 'Links', center: 'Mitte', right: 'Rechts' }), on],
-    [k + 'X', 'Freitext: horizontal (%)', 'number', { step: 1 }, on],
-    [k + 'Y', 'Freitext: vertikal (%)', 'number', { step: 1 }, on],
+    [k, 'Freitext: Pos. (%)', 'xy', { step: 1 }, on],
   ];
 };
 
@@ -76,8 +75,7 @@ const FIELDS = [
     ['imgFit', 'Einpassen (ganzes Bild)', 'action', { fn: () => Object.assign(set, { imgZoom: fitZoom(set), imgX: 0, imgY: 0 }) }, (s) => s.imgMode !== 'none'],
     ['imgFill', 'Füllen (Rand beschneiden)', 'action', { fn: () => Object.assign(set, { imgZoom: 100, imgX: 0, imgY: 0 }) }, (s) => s.imgMode !== 'none'],
     ['imgZoom', 'Zoom (%)', 'number', { min: 10, max: 400, step: 5 }, (s) => s.imgMode !== 'none'],
-    ['imgX', 'Verschieben horizontal (%)', 'number', { step: 1 }, (s) => s.imgMode !== 'none'],
-    ['imgY', 'Verschieben vertikal (%)', 'number', { step: 1 }, (s) => s.imgMode !== 'none'],
+    ['img', 'Verschieben (%)', 'xy', { step: 1 }, (s) => s.imgMode !== 'none'],
     ['imgDim', 'Abdunkeln (+) / Aufhellen (−) (%)', 'number', { min: -80, max: 80, step: 5 }, (s) => s.imgMode !== 'none'],
     ['photoDel', 'Bild entfernen', 'action', { fn: () => { clearImage(); set.imgMode = 'none'; } }, () => hasImage()],
   ]],
@@ -91,40 +89,35 @@ const FIELDS = [
     ['titleFont', 'Schrift', 'select', SEL(FONTS), 'cover'],
     ['titleSize', 'Größe (mm)', 'number', { min: 2, step: 0.5 }, 'cover'],
     ['titleAlign', 'Ausrichtung', 'select', SEL({ left: 'Links', center: 'Mitte', right: 'Rechts' }), 'cover'],
-    ['titleX', 'Position horizontal (%)', 'number', { step: 1 }, 'cover'],
-    ['titleY', 'Position vertikal (%)', 'number', { step: 1 }, 'cover'],
+    ['title', 'Pos. (%)', 'xy', { step: 1 }, 'cover'],
     ['rule', 'Akzentlinie unter dem Titel', 'checkbox', {}, 'cover'],
   ]],
   ['Untertitel', [
     ['sub', 'Untertitel', 'text', {}, 'cover'],
     ['subFont', 'Schrift', 'select', SEL(FONTS), 'cover'],
     ['subSize', 'Größe (mm)', 'number', { min: 2, step: 0.5 }, 'cover'],
-    ['subX', 'Position horizontal (%)', 'number', { step: 1 }, 'cover'],
-    ['subY', 'Position vertikal (%)', 'number', { step: 1 }, 'cover'],
+    ['sub', 'Pos. (%)', 'xy', { step: 1 }, 'cover'],
   ]],
   ['Freitext Vorderseite', [
     ['freeText', 'Text', 'textarea', {}, 'cover'],
     ['freeFont', 'Schrift', 'select', SEL(FONTS), 'cover'],
     ['freeSize', 'Größe (mm)', 'number', { min: 2, step: 0.5 }, 'cover'],
     ['freeAlign', 'Ausrichtung', 'select', SEL({ left: 'Links', center: 'Mitte', right: 'Rechts' }), 'cover'],
-    ['freeX', 'Position horizontal (%)', 'number', { step: 1 }, 'cover'],
-    ['freeY', 'Position vertikal (%)', 'number', { step: 1 }, 'cover'],
+    ['free', 'Pos. (%)', 'xy', { step: 1 }, 'cover'],
   ]],
   ['Freitext Rückseite', [
     ['backText', 'Text', 'textarea', {}, 'cover'],
     ['backFont', 'Schrift', 'select', SEL(FONTS), 'cover'],
     ['backSize', 'Größe (mm)', 'number', { min: 2, step: 0.5 }, 'cover'],
     ['backAlign', 'Ausrichtung', 'select', SEL({ left: 'Links', center: 'Mitte', right: 'Rechts' }), 'cover'],
-    ['backX', 'Position horizontal (%)', 'number', { step: 1 }, 'cover'],
-    ['backY', 'Position vertikal (%)', 'number', { step: 1 }, 'cover'],
+    ['back', 'Pos. (%)', 'xy', { step: 1 }, 'cover'],
   ]],
   ['Signatur', [
     ['credit', 'Text', 'text', {}, 'cover'],
     ['creditFont', 'Schrift', 'select', SEL(FONTS), 'cover'],
     ['creditSide', 'Signatur auf', 'select', SEL({ front: 'Vorderseite', back: 'Rückseite', none: 'Nirgends' }), 'cover'],
     ['creditSize', 'Größe (mm)', 'number', { min: 1.5, step: 0.5 }, 'cover'],
-    ['creditX', 'Position horizontal (%)', 'number', { step: 1 }, 'cover'],
-    ['creditY', 'Position vertikal (%)', 'number', { step: 1 }, 'cover'],
+    ['credit', 'Pos. (%)', 'xy', { step: 1 }, 'cover'],
   ]],
   ['Innenseite', [
     ['inOn', 'Innenseite drucken (2. Seite)', 'checkbox', {}, 'cover'],
@@ -151,63 +144,66 @@ const FIELDS = [
   ]],
   ['Übersicht: Darstellung', [
     ['mvWeekendBg', 'Wochenende einfärben', 'checkbox', {}, (s) => s.mvOn && layout.id === 'a5'],
-    ['mvWeekendTone', 'Wochenende: Farbquelle', 'select', SEL({ soft: 'Monatsfarbe hell', accent: 'Monatsfarbe Akzent', custom: 'Eigene Farbe' }), (s) => s.mvOn && s.mvWeekendBg && layout.id === 'a5'],
-    ['mvWeekend', 'Wochenende: eigene Farbe', 'color', {}, (s) => s.mvOn && s.mvWeekendBg && s.mvWeekendTone === 'custom' && layout.id === 'a5'],
-    ['mvTitleTone', 'Titel: Farbquelle', 'select', SEL({ default: 'Grau (Standard)', main: 'Monatsfarbe Haupt', dark: 'Monatsfarbe dunkel', custom: 'Eigene Farbe' }), (s) => s.mvOn && layout.id === 'a5'],
-    ['mvTitleColor', 'Titel: eigene Farbe', 'color', {}, (s) => s.mvOn && s.mvTitleTone === 'custom' && layout.id === 'a5'],
-    ['mvTextTone', 'Texte: Farbquelle', 'select', SEL({ default: 'Grau (Standard)', main: 'Monatsfarbe Haupt', dark: 'Monatsfarbe dunkel', custom: 'Eigene Farbe' }), (s) => s.mvOn && layout.id === 'a5'],
-    ['mvTextColor', 'Texte: eigene Farbe', 'color', {}, (s) => s.mvOn && s.mvTextTone === 'custom' && layout.id === 'a5'],
+    ['mvWeekendTone', 'Wochenende: Farbe von', 'select', SEL({ soft: 'Monatsfarbe hell', accent: 'Monatsfarbe Akzent', custom: 'Eigene Farbe' }), (s) => s.mvOn && s.mvWeekendBg && layout.id === 'a5'],
+    ['mvWeekend', 'Wochenende: Eigenfarbe', 'color', {}, (s) => s.mvOn && s.mvWeekendBg && s.mvWeekendTone === 'custom' && layout.id === 'a5'],
+    ['mvTitleTone', 'Titel: Farbe von', 'select', SEL({ default: 'Grau (Standard)', main: 'Monatsfarbe Haupt', dark: 'Monatsfarbe dunkel', custom: 'Eigene Farbe' }), (s) => s.mvOn && layout.id === 'a5'],
+    ['mvTitleColor', 'Titel: Eigenfarbe', 'color', {}, (s) => s.mvOn && s.mvTitleTone === 'custom' && layout.id === 'a5'],
+    ['mvTextTone', 'Texte: Farbe von', 'select', SEL({ default: 'Grau (Standard)', main: 'Monatsfarbe Haupt', dark: 'Monatsfarbe dunkel', custom: 'Eigene Farbe' }), (s) => s.mvOn && layout.id === 'a5'],
+    ['mvTextColor', 'Texte: Eigenfarbe', 'color', {}, (s) => s.mvOn && s.mvTextTone === 'custom' && layout.id === 'a5'],
     ['mvRule', 'Linie über und unter den Tagen', 'checkbox', {}, (s) => s.mvOn && layout.id === 'a5'],
-    ['mvRuleTone', 'Linie: Farbquelle', 'select', SEL({ main: 'Monatsfarbe Haupt', dark: 'Monatsfarbe dunkel', accent: 'Monatsfarbe Akzent', custom: 'Eigene Farbe' }), (s) => s.mvOn && s.mvRule && layout.id === 'a5'],
-    ['mvRuleColor', 'Linie: eigene Farbe', 'color', {}, (s) => s.mvOn && s.mvRule && s.mvRuleTone === 'custom' && layout.id === 'a5'],
-    ['mvRuleW', 'Linie: Strichstärke (mm)', 'number', { min: 0.05, step: 0.05 }, (s) => s.mvOn && s.mvRule && layout.id === 'a5'],
+    ['mvRuleTone', 'Linie: Farbe von', 'select', SEL({ main: 'Monatsfarbe Haupt', dark: 'Monatsfarbe dunkel', accent: 'Monatsfarbe Akzent', custom: 'Eigene Farbe' }), (s) => s.mvOn && s.mvRule && layout.id === 'a5'],
+    ['mvRuleColor', 'Linie: Eigenfarbe', 'color', {}, (s) => s.mvOn && s.mvRule && s.mvRuleTone === 'custom' && layout.id === 'a5'],
+    ['mvRuleW', 'Linie: Stärke (mm)', 'number', { min: 0.05, step: 0.05 }, (s) => s.mvOn && s.mvRule && layout.id === 'a5'],
     ['mvCal', 'Kalender (oben rechts)', 'checkbox', {}, (s) => s.mvOn && layout.id === 'a5'],
     ['mvCalPage', 'Kalender: Seite', 'select', SEL({ 2: 'Seite 2', 3: 'Seite 3' }), (s) => s.mvOn && s.mvCal && layout.id === 'a5'],
-    ['mvCalSize', 'Kalender: Schriftgröße (mm, 0 = auto)', 'number', { min: 0, step: 0.5 }, (s) => s.mvOn && s.mvCal && layout.id === 'a5'],
+    ['mvCalSize', 'Kalender: Schriftgröße (mm, 0=auto)', 'number', { min: 0, step: 0.5 }, (s) => s.mvOn && s.mvCal && layout.id === 'a5'],
     ['mvHabits', 'Habit-Tracker: Spalten (Seite 3, rechts)', 'number', { min: 0, max: 12, step: 1 }, (s) => s.mvOn && layout.id === 'a5'],
   ]],
   ['Übersicht: Seite 2', [
     ['mvMonthFont', 'Monatsname: Schrift', 'select', SEL(FONTS), (s) => s.mvOn && layout.id === 'a5'],
-    ['mvMonthSize', 'Monatsname: Größe (mm, 0 = auto)', 'number', { min: 0, step: 0.5 }, (s) => s.mvOn && layout.id === 'a5'],
+    ['mvMonthSize', 'Monatsname: Größe (mm, 0=auto)', 'number', { min: 0, step: 0.5 }, (s) => s.mvOn && layout.id === 'a5'],
     ['mvNumFont', 'Tageszahlen und Kalender: Schrift', 'select', SEL(FONTS), (s) => s.mvOn && layout.id === 'a5'],
-    ['mvNumSize', 'Tageszahlen: Größe (mm, 0 = auto)', 'number', { min: 0, step: 0.5 }, (s) => s.mvOn && layout.id === 'a5'],
+    ['mvNumSize', 'Tageszahlen: Größe (mm, 0=auto)', 'number', { min: 0, step: 0.5 }, (s) => s.mvOn && layout.id === 'a5'],
     ['mvDayFont', 'Wochentage: Schrift', 'select', SEL(FONTS), (s) => s.mvOn && layout.id === 'a5'],
     ['mvDayLetter', 'Wochentage: nur ein Buchstabe', 'checkbox', {}, (s) => s.mvOn && layout.id === 'a5'],
-    ['mvDaySize', 'Wochentage: Größe (mm, 0 = auto)', 'number', { min: 0, step: 0.5 }, (s) => s.mvOn && layout.id === 'a5'],
+    ['mvDaySize', 'Wochentage: Größe (mm, 0=auto)', 'number', { min: 0, step: 0.5 }, (s) => s.mvOn && layout.id === 'a5'],
     ['mvText2', 'Text über den Tagen', 'text', {}, (s) => s.mvOn && layout.id === 'a5'],
     ['mvText2Font', 'Text über den Tagen: Schrift', 'select', SEL(FONTS), (s) => s.mvOn && layout.id === 'a5'],
-    ['mvText2Size', 'Text über den Tagen: Größe (mm, 0 = auto)', 'number', { min: 0, step: 0.5 }, (s) => s.mvOn && layout.id === 'a5'],
+    ['mvText2Size', 'Text über den Tagen: Größe (mm, 0=auto)', 'number', { min: 0, step: 0.5 }, (s) => s.mvOn && layout.id === 'a5'],
     ['mvPos2', 'Positionen anpassen', 'checkbox', {}, (s) => s.mvOn && layout.id === 'a5'],
-    ['mvMonthX', 'Monatsname: horizontal (mm)', 'number', { step: 0.5 }, (s) => s.mvOn && s.mvPos2 && layout.id === 'a5'],
-    ['mvMonthY', 'Monatsname: vertikal (mm)', 'number', { step: 0.5 }, (s) => s.mvOn && s.mvPos2 && layout.id === 'a5'],
-    ['mvNumX', 'Tageszahlen: horizontal (mm)', 'number', { step: 0.5 }, (s) => s.mvOn && s.mvPos2 && layout.id === 'a5'],
-    ['mvText2X', 'Text über den Tagen: horizontal (mm)', 'number', { step: 0.5 }, (s) => s.mvOn && s.mvPos2 && layout.id === 'a5'],
-    ['mvText2Y', 'Text über den Tagen: vertikal (mm)', 'number', { step: 0.5 }, (s) => s.mvOn && s.mvPos2 && layout.id === 'a5'],
+    ['mvMonth', 'Monatsname: Pos. (mm)', 'xy', { step: 0.5 }, (s) => s.mvOn && s.mvPos2 && layout.id === 'a5'],
+    ['mvNumX', 'Tageszahlen: Versatz x (mm)', 'number', { step: 0.5 }, (s) => s.mvOn && s.mvPos2 && layout.id === 'a5'],
+    ['mvText2', 'Text über den Tagen: Pos. (mm)', 'xy', { step: 0.5 }, (s) => s.mvOn && s.mvPos2 && layout.id === 'a5'],
   ]],
   ['Übersicht: Seite 3', [
     ['mvHead3', 'Überschrift', 'text', {}, (s) => s.mvOn && layout.id === 'a5'],
     ['mvHead3Font', 'Überschrift: Schrift', 'select', SEL(FONTS), (s) => s.mvOn && layout.id === 'a5'],
-    ['mvHead3Size', 'Überschrift: Größe (mm, 0 = auto)', 'number', { min: 0, step: 0.5 }, (s) => s.mvOn && layout.id === 'a5'],
+    ['mvHead3Size', 'Überschrift: Größe (mm, 0=auto)', 'number', { min: 0, step: 0.5 }, (s) => s.mvOn && layout.id === 'a5'],
     ['mvText3', 'Freitext', 'textarea', {}, (s) => s.mvOn && layout.id === 'a5'],
     ['mvText3Font', 'Freitext: Schrift', 'select', SEL(FONTS), (s) => s.mvOn && layout.id === 'a5'],
-    ['mvText3Size', 'Freitext: Größe (mm, 0 = auto)', 'number', { min: 0, step: 0.5 }, (s) => s.mvOn && layout.id === 'a5'],
+    ['mvText3Size', 'Freitext: Größe (mm, 0=auto)', 'number', { min: 0, step: 0.5 }, (s) => s.mvOn && layout.id === 'a5'],
     ['mvPos3', 'Positionen anpassen', 'checkbox', {}, (s) => s.mvOn && layout.id === 'a5'],
-    ['mvHead3X', 'Überschrift: horizontal (mm)', 'number', { step: 0.5 }, (s) => s.mvOn && s.mvPos3 && layout.id === 'a5'],
-    ['mvHead3Y', 'Überschrift: vertikal (mm)', 'number', { step: 0.5 }, (s) => s.mvOn && s.mvPos3 && layout.id === 'a5'],
-    ['mvText3X', 'Freitext: horizontal (mm)', 'number', { step: 0.5 }, (s) => s.mvOn && s.mvPos3 && layout.id === 'a5'],
-    ['mvText3Y', 'Freitext: vertikal (mm)', 'number', { step: 0.5 }, (s) => s.mvOn && s.mvPos3 && layout.id === 'a5'],
+    ['mvHead3', 'Überschrift: Pos. (mm)', 'xy', { step: 0.5 }, (s) => s.mvOn && s.mvPos3 && layout.id === 'a5'],
+    ['mvText3', 'Freitext: Pos. (mm)', 'xy', { step: 0.5 }, (s) => s.mvOn && s.mvPos3 && layout.id === 'a5'],
   ]],
   ['Check-in und Brain Dump', [
     ['ciOn', 'Monthly Check-in (Seite 4) und Brain Dump (Seite 5)', 'checkbox', {}, 'a5'],
     ['ciTitle', 'Seite 4: Titel', 'text', {}, (s) => s.ciOn && layout.id === 'a5'],
+    ['ciTitle', 'Pos. (mm)', 'xy', { step: 0.5 }, (s) => s.ciOn && layout.id === 'a5'],
     ['ciH1', 'Seite 4: Feld 1', 'text', {}, (s) => s.ciOn && layout.id === 'a5'],
+    ['ciH1', 'Pos. (mm)', 'xy', { step: 0.5 }, (s) => s.ciOn && layout.id === 'a5'],
     ['ciH2', 'Seite 4: Feld 2', 'text', {}, (s) => s.ciOn && layout.id === 'a5'],
+    ['ciH2', 'Pos. (mm)', 'xy', { step: 0.5 }, (s) => s.ciOn && layout.id === 'a5'],
     ['ciH3', 'Seite 4: Feld 3', 'text', {}, (s) => s.ciOn && layout.id === 'a5'],
+    ['ciH3', 'Pos. (mm)', 'xy', { step: 0.5 }, (s) => s.ciOn && layout.id === 'a5'],
     ['bdTitle', 'Seite 5: Titel', 'text', {}, (s) => s.ciOn && layout.id === 'a5'],
+    ['bdTitle', 'Pos. (mm)', 'xy', { step: 0.5 }, (s) => s.ciOn && layout.id === 'a5'],
     ['bdH1', 'Seite 5: Feld 1', 'text', {}, (s) => s.ciOn && layout.id === 'a5'],
+    ['bdH1', 'Pos. (mm)', 'xy', { step: 0.5 }, (s) => s.ciOn && layout.id === 'a5'],
     ['bdH2', 'Seite 5: Feld 2', 'text', {}, (s) => s.ciOn && layout.id === 'a5'],
+    ['bdH2', 'Pos. (mm)', 'xy', { step: 0.5 }, (s) => s.ciOn && layout.id === 'a5'],
     ['ciFont', 'Überschriften: Schrift', 'select', SEL(FONTS), (s) => s.ciOn && layout.id === 'a5'],
-    ['ciSize', 'Überschriften: Größe (mm, 0 = auto)', 'number', { min: 0, step: 0.5 }, (s) => s.ciOn && layout.id === 'a5'],
+    ['ciSize', 'Überschriften: Größe (mm, 0=auto)', 'number', { min: 0, step: 0.5 }, (s) => s.ciOn && layout.id === 'a5'],
     ['ciRuleW', 'Linie unter Überschrift: Stärke (mm)', 'number', { min: 0.05, step: 0.05 }, (s) => s.ciOn && layout.id === 'a5'],
   ]],
   ['Muster', [
@@ -215,7 +211,7 @@ const FIELDS = [
     ['gap', 'Abstand (mm)', 'number', { min: 2, step: 0.5 }],
     ['cellFrac', 'U-Form: Strichhöhe (%)', 'number', { min: 30, max: 100, step: 5 }, (s) => s.type === 'cells'],
     ['color', 'Farbe', 'color'],
-    ['width', 'Strichstärke (mm)', 'number', { min: 0.05, step: 0.05 }],
+    ['width', 'Stärke (mm)', 'number', { min: 0.05, step: 0.05 }],
     ['frame', 'Rahmen an den Ecken', 'checkbox'],
     ['frameLen', 'Rahmen: Armlänge (Zellen)', 'number', { min: 0.5, step: 0.5 }, (s) => s.frame],
   ]],
@@ -231,8 +227,7 @@ const FIELDS = [
     ['numH', 'Horizontal', 'select', SEL({ outer: 'Außen', inner: 'Innen', center: 'Mitte', left: 'Links', right: 'Rechts', none: 'Keine' })],
     ['numV', 'Vertikal', 'select', SEL({ top: 'Oben', bottom: 'Unten' })],
     ['numRot', 'Drehung', 'select', SEL({ 0: '0°', 90: '90°', 270: '270°' })],
-    ['numX', 'Versatz horizontal (mm)', 'number', { step: 0.5 }],
-    ['numY', 'Versatz vertikal (mm)', 'number', { step: 0.5 }],
+    ['num', 'Versatz (mm)', 'xy', { step: 0.5 }],
     ['numBoxW', 'Feldbreite (Rasterzellen)', 'number', { min: 0.5, step: 0.5 }],
     ['numBoxH', 'Feldhöhe (Rasterzellen)', 'number', { min: 0.5, step: 0.5 }, (s) => s.numPlace !== 'margin'],
     ['numSize', 'Größe (mm)', 'number', { min: 1, step: 0.5 }],
@@ -328,6 +323,20 @@ function field([key, label, type, o = {}, only], cover) {
       wrap.append(label, el);
     } else {
       wrap.append(btn(label, () => { o.fn(); syncFields(); draw(); }));
+    }
+    onlyFor.push([wrap, only, cover]);
+    return wrap;
+  }
+  if (type === 'xy') {
+    // zwei kurze Zahlenfelder (x, y) in einer Zeile: key + 'X' und key + 'Y'
+    const wrap = document.createElement('label');
+    wrap.className = 'xy';
+    wrap.append(label);
+    for (const ax of ['X', 'Y']) {
+      const el = Object.assign(document.createElement('input'), { type: 'number', name: key + ax, step: o.step, title: ax === 'X' ? 'horizontal' : 'vertikal' });
+      el.value = set[key + ax];
+      el.addEventListener('input', () => { if (el.valueAsNumber === el.valueAsNumber) { set[key + ax] = el.valueAsNumber; draw(); } });
+      wrap.append(ax.toLowerCase(), el);
     }
     onlyFor.push([wrap, only, cover]);
     return wrap;

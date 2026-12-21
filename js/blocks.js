@@ -8,6 +8,7 @@ const esc = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;');
 
 // label 4: Titel + 3 Felder übereinander, label 5: 2 Spalten links | rechts. skip/cut: Rasterzeilen oben/unten ohne Muster (Seitenzahlband)
 export function blocks(label, { nx, ny, gx, gy }, set, skip, cut) {
+  const pos = (k) => [+set[k + 'X'] || 0, +set[k + 'Y'] || 0]; // Versatz in mm
   const gap = set.gap, m = +set.mvMonth, color = { main: MONTHS[m][2], dark: MONTHS[m][6] }[set.mvTitleTone] || (set.mvTitleTone === 'custom' ? set.mvTitleColor : '#444444');
   const heads = (label === 4 ? [set.ciH1, set.ciH2, set.ciH3] : [set.bdH1, set.bdH2]).map((t) => t || '');
   const [, fam, it] = FONT[set.ciFont] || FONT.jost;
@@ -19,9 +20,8 @@ export function blocks(label, { nx, ny, gx, gy }, set, skip, cut) {
   // Seitentitel: erste 3 Zeilen (2 Zeilen Titelzone, 1 Zeile Abstand)
   const title = label === 4 ? set.ciTitle : set.bdTitle;
   if (title) {
-    const y = gy + (row + 2) * gap;
-    if (label === 4) bg += `<rect x="${f(x0)}" y="${f(gy + row * gap)}" width="${f(x1 - x0)}" height="${f(2 * gap)}" fill="#fff"/>`; // Brain Dump: Titel direkt auf die Linien
-    text += `<text x="${f(x0 + 1)}" y="${f(y - gap * 0.35)}" ${font} font-size="${f(fs * 1.5)}" fill="${color}">${esc(title)}</text>`;
+    const y = gy + (row + 2) * gap, [dx, dy] = pos(label === 4 ? 'ciTitle' : 'bdTitle');
+    text += `<text x="${f(x0 + 1 + dx)}" y="${f(y - gap * 0.35 + dy)}" ${font} font-size="${f(fs * 1.5)}" fill="${color}">${esc(title)}</text>`;
     row += 3;
   }
   if (label === 5) {
@@ -29,19 +29,20 @@ export function blocks(label, { nx, ny, gx, gy }, set, skip, cut) {
     const c = Math.floor((nx - 1) / 2), top = gy + row * gap, bot = top + 2 * gap;
     if (c < 2 || ny - cut - row < 3) return { bg: '', text: '' };
     bg += `<rect x="${f(x0 + c * gap)}" y="${f(top)}" width="${f((nx - 2 * c) * gap)}" height="${f((ny - cut - row) * gap)}" fill="#fff"/>`;
-    [[x0, heads[0]], [x1 - c * gap, heads[1]]].forEach(([x, t]) => {
+    [[x0, heads[0], 'bdH1'], [x1 - c * gap, heads[1], 'bdH2']].forEach(([x, t, k]) => {
+      const [dx, dy] = pos(k);
       rules += `M${f(x)} ${f(bot)}H${f(x + c * gap)}`;
-      if (t.trim()) text += `<text x="${f(x + 1)}" y="${f(bot - gap * 0.4)}" ${font} font-size="${f(fs)}" fill="${color}">${esc(t)}</text>`;
+      if (t.trim()) text += `<text x="${f(x + 1 + dx)}" y="${f(bot - gap * 0.4 + dy)}" ${font} font-size="${f(fs)}" fill="${color}">${esc(t)}</text>`;
     });
     return { bg: '', text: bg + text + `<path d="${rules}" stroke="${color}" stroke-width="${w}" fill="none"/>` };
   }
   const n = heads.length, each = Math.floor((ny - cut - row) / n);
   if (free < 3 * n || each < 3) return { bg: '', text: bg + text };
   heads.forEach((t, i) => {
+    const [dx, dy] = pos('ciH' + (i + 1));
     const top = gy + (row + i * each) * gap, bot = top + 2 * gap;
-    bg += `<rect x="${f(x0)}" y="${f(top)}" width="${f(x1 - x0)}" height="${f(2 * gap)}" fill="#fff"/>`;
     rules += `M${f(x0)} ${f(bot)}H${f(x1)}`;
-    if (t.trim()) text += `<text x="${f(x0 + 1)}" y="${f(bot - gap * 0.4)}" ${font} font-size="${f(fs)}" fill="${color}">${esc(t)}</text>`;
+    if (t.trim()) text += `<text x="${f(x0 + 1 + dx)}" y="${f(bot - gap * 0.4 + dy)}" ${font} font-size="${f(fs)}" fill="${color}">${esc(t)}</text>`;
   });
   return { bg: '', text: bg + text + `<path d="${rules}" stroke="${color}" stroke-width="${w}" fill="none"/>` };
 }
