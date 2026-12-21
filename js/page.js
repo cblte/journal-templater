@@ -110,7 +110,9 @@ function monthView(label, { nx, ny, gx, gy }, set, skip) {
   const gap = set.gap, y = +set.mvYear, m = +set.mvMonth, days = new Date(y, m + 1, 0).getDate();
   const top = gy + skip * gap, bottom = gy + ny * gap;
   const pitch = Math.min(gap, (bottom - top - 3 * gap) / 31); // 31 Zeilen + Platz für die Überschrift; passt es nicht auf die Rasterzeilen, rücken sie enger
-  const fs = Math.min(pitch * 0.58, 3.5), xr = gx + nx * gap - 1.2;
+  const fs = Math.min(pitch * 0.58, 3.5);
+  // Tageszahlen links; liegt dort unten die Seitenzahl (Außen/Links, unten), rücken sie um deren Feldbreite ein
+  const xl = gx + 1.2 + (set.numV === 'bottom' && (set.numH === 'outer' || set.numH === 'left') ? set.numBoxW * gap : 0);
   const y0 = bottom - 31 * pitch; // Tag 1 liegt immer in derselben Zeile (31 Zeilen enden an der untersten Rasterzeile); kürzere Monate lassen unten Zeilen frei
   let bg = '', text = '', title = '';
   const cw = pitch, trackW = label === 3 ? Math.max(0, +set.mvHabits || 0) * cw : 0, tx = gx + nx * gap - trackW; // Habit-Tracker ganz rechts auf Seite 3
@@ -123,8 +125,8 @@ function monthView(label, { nx, ny, gx, gy }, set, skip) {
     }
     if (label === 2) {
       const by = f(ry + pitch / 2 + fs * 0.35), w = weekend ? ' font-weight="700"' : '';
-      text += `<text x="${f(xr - fs * 2.2)}" y="${by}" text-anchor="end" font-size="${f(fs)}" fill="#444"${w}>${i + 1}</text>` +
-        `<text x="${f(xr)}" y="${by}" text-anchor="end" font-size="${f(fs)}" fill="#8a8a8a"${w}>${WEEKDAYS[dow]}</text>`;
+      text += `<text x="${f(xl)}" y="${by}" font-size="${f(fs)}" fill="#444"${w}>${i + 1}</text>` +
+        `<text x="${f(xl + fs * 1.9)}" y="${by}" font-size="${f(fs)}" fill="#8a8a8a"${w}>${WEEKDAYS[dow]}</text>`;
     }
   }
   if (trackW) {
@@ -139,6 +141,17 @@ function monthView(label, { nx, ny, gx, gy }, set, skip) {
     const ts = Math.min(gap * 2.4, 9);
     title = `<text x="${f(gx)}" y="${f(top + Math.ceil((ts * 1.05) / gap) * gap - 0.8)}" font-family="Georgia, 'Times New Roman', serif" font-style="italic" font-size="${f(ts)}" fill="#444">${MONTHS_DE[m]}` +
       `<tspan font-size="${f(ts * 0.5)}" fill="#8a8a8a"> ${y}</tspan></text>`;
+  }
+  if (label === 3 && set.mvCal) { // Mini-Kalender oben rechts auf Seite 3, Woche beginnt am Montag
+    const room = y0 - top - 0.5 * gap, cell = Math.min(gap, room / 7), kx = gx + nx * gap - 7 * cell, kfs = cell * 0.55, first = (new Date(y, m, 1).getDay() + 6) % 7;
+    let k = '';
+    ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'].forEach((n, c) => { k += `<text x="${f(kx + (c + 0.5) * cell)}" y="${f(top + 0.5 * cell + kfs * 0.35)}" text-anchor="middle" font-size="${f(kfs * 0.85)}" fill="#8a8a8a">${n}</text>`; });
+    for (let d = 1; d <= days; d++) {
+      const c = (first + d - 1) % 7, r = 1 + Math.floor((first + d - 1) / 7), cx = kx + c * cell, cy = top + r * cell;
+      if (c > 4 && set.mvWeekendBg) k = `<rect x="${f(cx)}" y="${f(cy)}" width="${f(cell)}" height="${f(cell)}" fill="${set.mvWeekend}"/>` + k;
+      k += `<text x="${f(cx + cell / 2)}" y="${f(cy + cell / 2 + kfs * 0.35)}" text-anchor="middle" font-size="${f(kfs)}" fill="#444">${d}</text>`;
+    }
+    track += `<rect x="${f(kx)}" y="${f(top)}" width="${f(7 * cell)}" height="${f(7 * cell)}" fill="#fff"/><g font-family="Futura, 'Century Gothic', 'Trebuchet MS', sans-serif">${k}</g>`;
   }
   text = title + (text ? `<g font-family="Futura, 'Century Gothic', 'Trebuchet MS', sans-serif">${text}</g>` : '') + track;
   return { bg, text };
