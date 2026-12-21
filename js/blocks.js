@@ -37,16 +37,11 @@ export function blocks(label, { nx, ny, gx, gy }, set, skip, cut) {
   }
   const n = heads.length, each = Math.floor((ny - cut - row) / n);
   if (free < 3 * n || each < 3) return { bg: '', text: bg + text };
-  const texts = [set.ciT1, set.ciT2, set.ciT3], [, tfam, tit] = FONT[set.ciTFont] || FONT.jost, tsize = +set.ciTSize > 0 ? +set.ciTSize : Math.min(gap * 0.62, 3.4);
   heads.forEach((t, i) => {
     const top = gy + (row + i * each) * gap, bot = top + 2 * gap;
     bg += `<rect x="${f(x0)}" y="${f(top)}" width="${f(x1 - x0)}" height="${f(2 * gap)}" fill="#fff"/>`;
     rules += `M${f(x0)} ${f(bot)}H${f(x1)}`;
     if (t.trim()) text += `<text x="${f(x0 + 1)}" y="${f(bot - gap * 0.4)}" ${font} font-size="${f(fs)}" fill="${color}">${esc(t)}</text>`;
-    // Leitsätze: eine Zeile je Rasterzeile unter der Überschrift, Schrift sitzt über der Musterlinie
-    String(texts[i] || '').split('\n').slice(0, each - 3).forEach((l, j) => {
-      if (l.trim()) text += `<text x="${f(x0 + 1)}" y="${f(bot + (j + 1) * gap - gap * 0.28)}" font-family="${tfam}"${tit ? ' font-style="italic"' : ''} font-size="${f(tsize)}" fill="#666">${esc(l)}</text>`;
-    });
   });
   return { bg: '', text: bg + text + `<path d="${rules}" stroke="${color}" stroke-width="${w}" fill="none"/>` };
 }
