@@ -39,7 +39,7 @@ export function pattern(id, { type, gap, color, width: lw, cellFrac }, { nx, ny,
 // Horizontal außen/innen/Mitte (relativ zum Falz) oder absolut links/rechts; vertikal oben/unten.
 // Das Feld ist auf Zellmitten gerastert: 2 × 2 Zellen überdecken genau 4 Punkte.
 // Mit Kopfzone (header > 0) liegt eine obere Zahl mittig in der Zone.
-function number(label, side, set, { nx, ny, gx, gy }, header) {
+function number(label, side, set, { nx, ny, gx, gy }, header, page) {
   if (set.numH === 'none') return '';
   const left = side === 'L', gap = set.gap;
   const edge = { outer: left ? 'l' : 'r', inner: left ? 'r' : 'l', center: 'c', left: 'l', right: 'r' }[set.numH];
@@ -50,14 +50,16 @@ function number(label, side, set, { nx, ny, gx, gy }, header) {
   const dx = (edge === 'l' || (edge === 'c' && left)) ? -set.numX : set.numX;
   const top = set.numV === 'top';
   const cx = f(gx + c0 * gap + bw / 2 + dx);
-  const cy = f((top ? (header ? gy + header / 2 : gy + bh / 2) : gy + ny * gap - bh / 2) + (top ? -set.numY : set.numY));
+  const margin = set.numPlace === 'margin'; // Lage im Rand: Zahl fest im oberen/unteren Papierrand, Abstand vom Papierrand numDist (Mitte der Zahl)
+  const cy = f(margin ? (top ? page.y0 + set.numDist : page.y1 - set.numDist) + (top ? -set.numY : set.numY)
+    : (top ? (header ? gy + header / 2 : gy + bh / 2) : gy + ny * gap - bh / 2) + (top ? -set.numY : set.numY));
   // Linien/Punkte liegen auf den Zellkanten: zur Seitenkante hin um halbe Strichstärke (Punkt: Radius) (+ Reserve) vergrößern, damit die Randlinien ganz verschwinden;
   // zu den Nachbarzellen hin um halbe Strichstärke verkleinern, damit deren Linien unversehrt bleiben
   const lined = set.type !== 'blank', h = set.type === 'dots' ? set.width : set.width / 2; // Punkte: Radius = Strichstärke
   const grow = (outer) => !lined ? 0 : outer ? h + 0.05 : -h;
   const eL = grow(edge === 'l'), eR = grow(edge === 'r'), eT = grow(top), eB = grow(!top);
   const box = (extra) => `<rect${extra} x="${f(cx - bw / 2 - eL)}" y="${f(cy - bh / 2 - eT)}" width="${f(bw + eL + eR)}" height="${f(bh + eT + eB)}"`;
-  const bg = set.numBg ? `${box('')} fill="#fff"/>` : '';
+  const bg = set.numBg && !margin ? `${box('')} fill="#fff"/>` : ''; // im Rand liegt nichts unter der Zahl
   // Hilfsfarben: Feld warm eingefärbt (class "guides" = nie im Druck)
   const tint = set.tints ? `<rect class="guides" x="${f(cx - bw / 2)}" y="${f(cy - bh / 2)}" width="${f(bw)}" height="${f(bh)}" fill="#ff8a00" fill-opacity="0.3"/>` : '';
   // Grundlinie statt "central": Ziffern (Höhe ≈ 0,7 em) sitzen so in jedem Browser mittig im Feld
@@ -211,7 +213,7 @@ export function page({ id, label, side, ox = 0, oy = 0, w, h }, set) {
   const o = set.type === 'dots' ? set.width : set.width / 2;
   // Wo die Seitenzahl steht, bleibt das Muster frei: unten die Feldhöhe als Band ohne Zeilen, oben beginnt das Muster entsprechend später
   // (bei Kopfzone liegt die Zahl dort und das Muster beginnt ohnehin darunter)
-  const numRows = set.numH !== 'none' ? Math.ceil(set.numBoxH) : 0, top = set.numV === 'top';
+  const numRows = set.numH !== 'none' && set.numPlace !== 'margin' ? Math.ceil(set.numBoxH) : 0, top = set.numV === 'top';
   // Hilfslinien (class "guides") erscheinen nur in der Vorschau, nie im Druck; ohne Seitenrahmen, der würde sich
   // an Falz/Schnitt mit deren gestrichelter Linie überlagern und sie durchgezogen aussehen lassen
   const guides = set.guides
@@ -223,5 +225,5 @@ export function page({ id, label, side, ox = 0, oy = 0, w, h }, set) {
     ? `<rect x="${f(g.gx - o)}" y="${f(g.gy - o)}" width="${f(g.nx * set.gap + 2 * o)}" height="${f(header + 2 * o)}" fill="${set.headColor}"/>`
     : '';
   const mv = set.monthView && (label === 2 || label === 3) ? monthView(label, g, set, rows) : null;
-  return (mv?.bg || '') + head + pattern(id, set, g, rows + (top && !header ? numRows : 0), top ? 0 : numRows) + (set.frame ? corners(g, set.gap, set.frameLen, set.color, f(set.width * 1.5)) : '') + (set.note && set.noteLabels?.includes(label) ? note(set.note, g, set.gap, rows, set.noteLabels.indexOf(label), set.noteLabels.length) : '') + (mv?.text || '') + number(label, side, set, g, header) + guides;
+  return (mv?.bg || '') + head + pattern(id, set, g, rows + (top && !header ? numRows : 0), top ? 0 : numRows) + (set.frame ? corners(g, set.gap, set.frameLen, set.color, f(set.width * 1.5)) : '') + (set.note && set.noteLabels?.includes(label) ? note(set.note, g, set.gap, rows, set.noteLabels.indexOf(label), set.noteLabels.length) : '') + (mv?.text || '') + number(label, side, set, g, header, { y0: oy, y1: oy + h }) + guides;
 }

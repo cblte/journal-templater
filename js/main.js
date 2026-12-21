@@ -31,7 +31,7 @@ const DEFAULTS = {
   inOn: false, inFont: 'futura', inFlip: 'short', inKeyNames: KEY_NAMES.join('\n'), inLKey: false, inLKeySize: 3.2, inRKey: false, inRKeySize: 3.2,
   inLHead: 'Notizen', inLHeadSize: 6, inLPattern: 'lines', inLGap: 7, inLRuler: 'outer', inLRulerInset: 0, inLRulerShift: 0, inLText: '', inLSize: 3.5, inLAlign: 'left', inLX: 12, inLY: 40,
   inRHead: '', inRHeadSize: 6, inRPattern: 'dots', inRGap: 5, inRRuler: 'none', inRRulerInset: 0, inRRulerShift: 0, inRText: '', inRSize: 3.5, inRAlign: 'left', inRX: 12, inRY: 40,
-  flip: 'short', numBg: true, numColor: '#c8c8c8', foldMarks: true, frame: false, frameLen: 1, guides: false, tints: false, snap: true, testPrint: false,
+  flip: 'short', numBg: true, numPlace: 'grid', numDist: 6, numColor: '#c8c8c8', foldMarks: true, frame: false, frameLen: 1, guides: false, tints: false, snap: true, testPrint: false,
 };
 
 // Innenseite: gleiche Felder für beide Hälften (k = inL Vorderdeckel innen, inR Rückdeckel innen)
@@ -206,16 +206,18 @@ const FIELDS = [
   ['Seitenzahl', [
     ['headRows', 'Kopfzone (Zeilen)', 'number', { min: 0, step: 1 }],
     ['headColor', 'Kopfzone Farbe', 'color'],
+    ['numPlace', 'Lage', 'select', SEL({ grid: 'Im Raster', margin: 'Im Rand (außerhalb des Rasters)' })],
+    ['numDist', 'Abstand vom Papierrand (mm)', 'number', { min: 1, step: 0.5 }, (s) => s.numPlace === 'margin'],
     ['numH', 'Horizontal', 'select', SEL({ outer: 'Außen', inner: 'Innen', center: 'Mitte', left: 'Links', right: 'Rechts', none: 'Keine' })],
     ['numV', 'Vertikal', 'select', SEL({ top: 'Oben', bottom: 'Unten' })],
     ['numRot', 'Drehung', 'select', SEL({ 0: '0°', 90: '90°', 270: '270°' })],
     ['numX', 'Versatz horizontal (mm)', 'number', { step: 0.5 }],
     ['numY', 'Versatz vertikal (mm)', 'number', { step: 0.5 }],
     ['numBoxW', 'Feldbreite (Rasterzellen)', 'number', { min: 0.5, step: 0.5 }],
-    ['numBoxH', 'Feldhöhe (Rasterzellen)', 'number', { min: 0.5, step: 0.5 }],
+    ['numBoxH', 'Feldhöhe (Rasterzellen)', 'number', { min: 0.5, step: 0.5 }, (s) => s.numPlace !== 'margin'],
     ['numSize', 'Größe (mm)', 'number', { min: 1, step: 0.5 }],
     ['numColor', 'Farbe', 'color'],
-    ['numBg', 'Feld weiß hinterlegen', 'checkbox'],
+    ['numBg', 'Feld weiß hinterlegen', 'checkbox', {}, (s) => s.numPlace !== 'margin'],
   ]],
   ['Marken', [
     ['foldMarks', 'Falz-/Schnittmarken drucken', 'checkbox'],
