@@ -133,7 +133,7 @@ function monthView(label, { nx, ny, gx, gy }, set, skip) {
   const y0 = bottom - 32 * pitch; // Tag 1 liegt immer in derselben Zeile (31 Zeilen enden eine Zeile über der untersten Rasterzeile); kürzere Monate lassen unten Zeilen frei
   let bg = '', text = '', title = '';
   const cw = pitch, trackW = label === 3 ? Math.max(0, +set.mvHabits || 0) * cw : 0, tx = gx + nx * gap - trackW; // Habit-Tracker ganz rechts auf Seite 3
-  let track = '', cal = '';
+  let track = '', cal = '', calBg = '';
   for (let i = 0; i < days; i++) {
     const dow = new Date(y, m, i + 1).getDay(), weekend = dow === 0 || dow === 6, ry = y0 + i * pitch;
     if (weekend && set.mvWeekendBg) {
@@ -170,7 +170,7 @@ function monthView(label, { nx, ny, gx, gy }, set, skip) {
     (set.mvDayLetter ? ['M', 'D', 'M', 'D', 'F', 'S', 'S'] : ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So']).forEach((n, c) => { k += `<text x="${f(kx + (c + 0.5) * cell)}" y="${f(ky + 0.5 * cell + kfs * 0.35)}" text-anchor="middle" ${ff(set.mvDayFont)} font-size="${f(kfs * 0.85)}" fill="${tc2}">${n}</text>`; });
     for (let d = 1; d <= days; d++) {
       const c = (first + d - 1) % 7, r = 1 + Math.floor((first + d - 1) / 7), cx = kx + c * cell, cy = ky + r * cell;
-      if (c > 4 && set.mvWeekendBg) k = `<rect x="${f(cx)}" y="${f(cy)}" width="${f(cell)}" height="${f(cell)}" fill="${wk}"/>` + k;
+      if (c > 4 && set.mvWeekendBg) calBg += `<rect x="${f(cx)}" y="${f(cy)}" width="${f(cell)}" height="${f(cell)}" fill="${wk}"/>`;
       k += `<text x="${f(cx + cell / 2)}" y="${f(cy + cell / 2 + kfs * 0.35)}" text-anchor="middle" ${ff(set.mvNumFont)} font-size="${f(kfs)}" fill="${tc}">${d}</text>`;
     }
     cal += k; // ohne Hintergrund: das Raster scheint durch, die Zahlen stehen in den Rasterzellen
@@ -191,8 +191,8 @@ function monthView(label, { nx, ny, gx, gy }, set, skip) {
   const rules = set.mvRule && set.mvRuleW > 0
     ? `<path d="M${f(rx0)} ${f(y0)}H${f(rx1)}M${f(rx0)} ${f(y0 + days * pitch)}H${f(rx1)}" stroke="${{ main: MONTHS[m][2], dark: MONTHS[m][6], accent: MONTHS[m][4] }[set.mvRuleTone] || set.mvRuleColor}" stroke-width="${set.mvRuleW}" fill="none"/>`
     : '';
-  // Reihenfolge: Tracker-Fläche, Linien (über dem Tracker), dann alle Texte und der Kalender obenauf
-  text = track + rules + title + text + cal;
+  // Reihenfolge: Tracker-Fläche und Kalenderfelder, Linien (über dem Tracker), dann alle Texte und die Kalenderzahlen obenauf
+  text = track + calBg + rules + title + text + cal;
   return { bg, text };
 }
 
