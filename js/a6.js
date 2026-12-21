@@ -13,6 +13,8 @@ export const perSheet = 8; // A6-Seiten je A4-Bogen (beidseitig)
 export const mirrored = (set) => set.a6 === 'portrait';
 
 export function render(set) {
+  // Testdruck-Text verteilt sich auf die 8 Seiten des ersten A4-Bogens (Vorder- und Rückseite), aufsteigend
+  if (set.note) { const m = set.sheets; set = { ...set, noteLabels: [1, 2, 2 * m + 1, 2 * m + 2, 6 * m - 1, 6 * m, 8 * m - 1, 8 * m] }; }
   const portrait = set.a6 === 'portrait';
   const M = set.sheets, N = 2 * M; // N A5-Blätter, im Heft ineinandergelegt
   const pw = portrait ? FOLD : CUT, ph = portrait ? CUT : FOLD;

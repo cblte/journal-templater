@@ -15,6 +15,8 @@ export function sheetPages(n, k, back) {
 
 // Liefert eine Liste { title, svg } – Vorder- und Rückseite je Blatt.
 export function render(set) {
+  // Testdruck-Text verteilt sich auf die Seiten des ersten Blatts (Vorder- und Rückseite), aufsteigend
+  if (set.note) set = { ...set, noteLabels: [1, 2, 4 * set.sheets - 1, 4 * set.sheets] };
   const portrait = set.orient === 'portrait';
   const { w: W, h: H } = size(set);
   const pw = portrait ? W : W / 2, ph = portrait ? H / 2 : H;
