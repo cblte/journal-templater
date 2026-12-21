@@ -3,6 +3,7 @@
 
 import { FONT } from './fonts.js';
 import { MONTHS } from './months.js';
+import { blocks } from './blocks.js';
 
 const f = (n) => +n.toFixed(3);
 // font-Attribute für eine Schriftwahl (Schlüssel aus fonts.js)
@@ -234,6 +235,7 @@ export function page({ id, label, side, ox = 0, oy = 0, w, h }, set) {
     // um o erweitert, damit Punkte/Linien auf den Rasterkanten nicht über die Fläche hinausragen
     ? `<rect x="${f(g.gx - o)}" y="${f(g.gy - o)}" width="${f(g.nx * set.gap + 2 * o)}" height="${f(header + 2 * o)}" fill="${set.headColor}"/>`
     : '';
-  const mv = set.monthView && (label === 2 || label === 3) ? monthView(label, g, set, rows) : null;
+  const mv = set.monthView && (label === 2 || label === 3) ? monthView(label, g, set, rows)
+    : set.checkin && (label === 4 || label === 5) ? blocks(label, g, set, rows + (top && !header ? numRows : 0), top ? 0 : numRows) : null;
   return (mv?.bg || '') + head + pattern(id, set, g, rows + (top && !header ? numRows : 0), top ? 0 : numRows) + (set.frame ? corners(g, set.gap, set.frameLen, set.color, f(set.width * 1.5)) : '') + (set.note && set.noteLabels?.includes(label) ? note(set.note, g, set.gap, rows, set.noteLabels.indexOf(label), set.noteLabels.length) : '') + (mv?.text || '') + number(label, side, set, g, header, { y0: oy, y1: oy + h }) + guides;
 }
