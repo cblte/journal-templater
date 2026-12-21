@@ -27,7 +27,7 @@ const DEFAULTS = {
   backText: '', backSize: 3.5, backAlign: 'center', backX: 50, backY: 92,
   imgMode: 'none', imgZoom: 100, imgX: 0, imgY: 0, imgDim: 0, textAuto: false, textOutline: 'none', outlineW: 0.5,
   cMarks: true, staples: true, stapleInset: 30, stapleLen: 10,
-  ciOn: false, ciTitleX: 0, ciTitleY: 0, ciH1X: 0, ciH1Y: 0, ciH2X: 0, ciH2Y: 0, ciH3X: 0, ciH3Y: 0, bdTitleX: 0, bdTitleY: 0, bdH1X: 0, bdH1Y: 0, bdH2X: 0, bdH2Y: 0, ciTitle: 'Monthly Check-in', ciH1: 'Mind · Kopf & Gefühle', ciH2: 'Body · Körper', ciH3: 'Spirit · Sinn & Verbindung', bdTitle: 'Brain Dump', bdH1: 'Arbeit', bdH2: 'Privat / Admin', ciFont: 'serif', ciSize: 0, ciRuleW: 0.3,
+  ciOn: false, ciTitleA: 'l', ciH1A: 'l', ciH2A: 'l', ciH3A: 'l', bdTitleA: 'l', bdH1A: 'l', bdH2A: 'l', ciTitleX: 0, ciTitleY: 0, ciH1X: 0, ciH1Y: 0, ciH2X: 0, ciH2Y: 0, ciH3X: 0, ciH3Y: 0, bdTitleX: 0, bdTitleY: 0, bdH1X: 0, bdH1Y: 0, bdH2X: 0, bdH2Y: 0, ciTitle: 'Monthly Check-in', ciH1: 'Mind · Kopf & Gefühle', ciH2: 'Body · Körper', ciH3: 'Spirit · Sinn & Verbindung', bdTitle: 'Brain Dump', bdH1: 'Arbeit', bdH2: 'Privat / Admin', ciFont: 'serif', ciSize: 0, ciRuleW: 0.3,
   mvOn: false, mvMonth: new Date().getMonth(), mvYear: new Date().getFullYear(), mvWeekendBg: true, mvWeekend: '#f0f0f0', mvWeekendTone: 'soft', mvHabits: 5, mvCal: false, mvRule: false, mvRuleTone: 'main', mvRuleColor: '#8c8c8c', mvRuleW: 0.3, mvCalPage: '2', mvText2: 'Highlights', mvDayLetter: true, mvTitleTone: 'main', mvTitleColor: '#3E5669', mvTextTone: 'default', mvTextColor: '#444444', mvMonthSize: 9, mvNumSize: 2.9, mvDaySize: 2.9, mvText2Size: 4.5, mvHead3Size: 9, mvText3Size: 3, mvCalSize: 2.75, mvPos2: false, mvPos3: false, mvText2Font: 'serif', mvHead3Font: 'serif', mvText3Font: 'jost', mvText2X: 0, mvText2Y: 0, mvHead3: '', mvText3: '', mvMonthX: 5, mvMonthY: 5, mvNumX: 0, mvHead3X: 0, mvHead3Y: 0, mvText3X: 0, mvText3Y: 0, mvMonthFont: 'serif', mvDayFont: 'jost', mvNumFont: 'jost',
   inOn: false, inFont: 'jost', inFlip: 'short', inKeyNames: KEY_NAMES.join('\n'), inLKey: false, inLKeySize: 3.2, inRKey: false, inRKeySize: 3.2,
   inLHead: 'Notizen', inLHeadSize: 6, inLPattern: 'lines', inLGap: 7, inLRuler: 'outer', inLRulerInset: 0, inLRulerShift: 0, inLText: '', inLSize: 3.5, inLAlign: 'left', inLX: 12, inLY: 40,
@@ -189,19 +189,19 @@ const FIELDS = [
   ['Check-in und Brain Dump', [
     ['ciOn', 'Monthly Check-in (Seite 4) und Brain Dump (Seite 5)', 'checkbox', {}, 'a5'],
     ['ciTitle', 'Seite 4: Titel', 'text', {}, (s) => s.ciOn && layout.id === 'a5'],
-    ['ciTitle', 'Pos. (mm)', 'xy', { step: 0.5 }, (s) => s.ciOn && layout.id === 'a5'],
+    ['ciTitle', 'Pos. (mm)', 'xy', { step: 0.5, align: true }, (s) => s.ciOn && layout.id === 'a5'],
     ['ciH1', 'Seite 4: Feld 1', 'text', {}, (s) => s.ciOn && layout.id === 'a5'],
-    ['ciH1', 'Pos. (mm)', 'xy', { step: 0.5 }, (s) => s.ciOn && layout.id === 'a5'],
+    ['ciH1', 'Pos. (mm)', 'xy', { step: 0.5, align: true }, (s) => s.ciOn && layout.id === 'a5'],
     ['ciH2', 'Seite 4: Feld 2', 'text', {}, (s) => s.ciOn && layout.id === 'a5'],
-    ['ciH2', 'Pos. (mm)', 'xy', { step: 0.5 }, (s) => s.ciOn && layout.id === 'a5'],
+    ['ciH2', 'Pos. (mm)', 'xy', { step: 0.5, align: true }, (s) => s.ciOn && layout.id === 'a5'],
     ['ciH3', 'Seite 4: Feld 3', 'text', {}, (s) => s.ciOn && layout.id === 'a5'],
-    ['ciH3', 'Pos. (mm)', 'xy', { step: 0.5 }, (s) => s.ciOn && layout.id === 'a5'],
+    ['ciH3', 'Pos. (mm)', 'xy', { step: 0.5, align: true }, (s) => s.ciOn && layout.id === 'a5'],
     ['bdTitle', 'Seite 5: Titel', 'text', {}, (s) => s.ciOn && layout.id === 'a5'],
-    ['bdTitle', 'Pos. (mm)', 'xy', { step: 0.5 }, (s) => s.ciOn && layout.id === 'a5'],
+    ['bdTitle', 'Pos. (mm)', 'xy', { step: 0.5, align: true }, (s) => s.ciOn && layout.id === 'a5'],
     ['bdH1', 'Seite 5: Feld 1', 'text', {}, (s) => s.ciOn && layout.id === 'a5'],
-    ['bdH1', 'Pos. (mm)', 'xy', { step: 0.5 }, (s) => s.ciOn && layout.id === 'a5'],
+    ['bdH1', 'Pos. (mm)', 'xy', { step: 0.5, align: true }, (s) => s.ciOn && layout.id === 'a5'],
     ['bdH2', 'Seite 5: Feld 2', 'text', {}, (s) => s.ciOn && layout.id === 'a5'],
-    ['bdH2', 'Pos. (mm)', 'xy', { step: 0.5 }, (s) => s.ciOn && layout.id === 'a5'],
+    ['bdH2', 'Pos. (mm)', 'xy', { step: 0.5, align: true }, (s) => s.ciOn && layout.id === 'a5'],
     ['ciFont', 'Überschriften: Schrift', 'select', SEL(FONTS), (s) => s.ciOn && layout.id === 'a5'],
     ['ciSize', 'Überschriften: Größe (mm, 0=auto)', 'number', { min: 0, step: 0.5 }, (s) => s.ciOn && layout.id === 'a5'],
     ['ciRuleW', 'Linie unter Überschrift: Stärke (mm)', 'number', { min: 0.05, step: 0.05 }, (s) => s.ciOn && layout.id === 'a5'],
@@ -332,6 +332,14 @@ function field([key, label, type, o = {}, only], cover) {
     const wrap = document.createElement('label');
     wrap.className = 'xy';
     wrap.append(label);
+    if (o.align) {
+      // Ausrichtung des Textes: key + 'A' = l | c | r
+      const sel = Object.assign(document.createElement('select'), { name: key + 'A', title: 'Ausrichtung' });
+      sel.innerHTML = '<option value="l">links</option><option value="c">mitte</option><option value="r">rechts</option>';
+      sel.value = set[key + 'A'];
+      sel.addEventListener('input', () => { set[key + 'A'] = sel.value; draw(); });
+      wrap.append(sel);
+    }
     for (const ax of ['X', 'Y']) {
       const el = Object.assign(document.createElement('input'), { type: 'number', name: key + ax, step: o.step, title: ax === 'X' ? 'horizontal' : 'vertikal' });
       el.value = set[key + ax];
