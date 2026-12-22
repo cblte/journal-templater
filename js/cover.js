@@ -329,13 +329,13 @@ export function render(s) {
         ay += n * pitch + 3; ah -= n * pitch + 3;
       }
       const g = s[k + 'Gap'], pat = s[k + 'Pattern'], pat0 = out.length;
-      // Freitext: Muster dort aussparen, wo der Text steht (Klappentext ohne Linien/Kästchen dahinter)
+      // Freitext: Muster endet oberhalb des Textes (Klappentext ohne Linien/Kästchen darunter und daneben)
       let hole = '';
       if (s.inClear && String(s[k + 'Text'] || '').trim()) {
         const tx = x0 + (s[k + 'X'] / 100) * PANEL, ty = oy + (s[k + 'Y'] / 100) * H, sz = s[k + 'Size'], fnt = s[k + 'Font'] && s[k + 'Font'] !== 'auto' ? s[k + 'Font'] : s.inFont;
-        const ls = String(s[k + 'Text']).split(/\||\n/), wd = Math.max(...ls.map((l) => measure(l, sz, fnt))), lh = sz * 1.45, pad = 2.5;
-        const bx0 = { left: tx, center: tx - wd / 2, right: tx - wd }[s[k + 'Align']] - pad, by0 = ty - sz * 0.45 - pad;
-        hole = `M${f(bx0)} ${f(by0)}h${f(wd + 2 * pad)}v${f((ls.length - 1) * lh + sz * 0.6 + 2 * pad)}h${f(-(wd + 2 * pad))}Z`;
+        // ab der Oberkante des Textes (mit Rand) bis zum unteren Seitenrand und über die ganze Breite: kein Muster mehr
+        const by0 = ty - sz * 0.45 - 2.5;
+        hole = `M${f(x0 - 5)} ${f(by0)}h${f(PANEL + 10)}v${f(oy + H + 5 - by0)}h${f(-(PANEL + 10))}Z`;
       }
       if (pat !== 'none' && g >= 2) {
         const rows = Array.from({ length: Math.floor(ah / g) + 1 }, (_, r) => ay + r * g), cols = Math.floor(aw / g);

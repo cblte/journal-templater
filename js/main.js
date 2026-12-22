@@ -144,7 +144,7 @@ const FIELDS = [
   ['Innenseite', [
     ['inOn', 'Innenseite drucken (2. Seite)', 'checkbox', {}, 'cover'],
     ['inFont', 'Schrift', 'select', SEL(FONTS), (s) => s.inOn],
-    ['inClear', 'Freitext: Muster dahinter aussparen', 'checkbox', {}, (s) => s.inOn],
+    ['inClear', 'Freitext: Muster endet über dem Text', 'checkbox', {}, (s) => s.inOn],
     ['inKeySet', 'Legende: Symbole', 'select', SEL({ bujo: 'Bullet Journal', box: 'Kästchen', simple: 'Einfach' }), (s) => s.inOn && (s.inLKey || s.inRKey)],
     ['inKeyNames', 'Legende: Namen (eine Zeile je Zeichen)', 'textarea', {}, (s) => s.inOn && (s.inLKey || s.inRKey)],
     ['inFlip', 'Wenden über', 'select', SEL({ short: 'Kurze Kante', long: 'Lange Kante' }), (s) => s.inOn],
