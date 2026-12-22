@@ -21,6 +21,7 @@ const DEFAULTS = {
   mt: 10, mb: 10, mi: 10, mo: 10,
   numH: 'outer', numV: 'bottom', headRows: 0, headColor: '#f2f2f2', numRot: 0, numX: 0, numY: 0, numSize: 3.5, numBoxW: 2, numBoxH: 2,
   paper: 'a4', paperW: 160, paperH: 220, month: new Date().getMonth(), fill: 'none', tone: 'primary', bg: '#3E5669', fg: MONTHS[new Date().getMonth()][2], carton: 'month',
+  statsOn: false, statFormat: true, statPages: true, statSheets: false, statPattern: true, statGap: true, statWidth: false, statMargins: false, statsSide: 'back', statsX: 50, statsY: 78, statsSize: 2.8, statsAlign: 'center', statsFont: 'jost',
   title: 'Journal', titleFrame: 'none', titleFramePad: 6, titleFrameW: 0.4, titleFrameSub: true, titleFont: 'jost', subFont: 'jost', freeFont: 'jost', backFont: 'jost', creditFont: 'jost', titleSize: 11, titleAlign: 'center', titleX: 50, titleY: 38, rule: true,
   sub: String(new Date().getFullYear()), subSize: 4.5, subX: 50, subY: 49, freeText: '', freeSize: 3.5, freeAlign: 'left', freeX: 15, freeY: 68,
   credit: 'Made by Carsten', creditSide: 'front', creditSize: 2.8, creditX: 50, creditY: 94,
@@ -117,6 +118,21 @@ const FIELDS = [
     ['backSize', 'Größe (mm)', 'number', { min: 2, step: 0.5 }, 'cover'],
     ['backAlign', 'Ausrichtung', 'select', SEL({ left: 'Links', center: 'Mitte', right: 'Rechts' }), 'cover'],
     ['back', 'Pos. (%)', 'xy', { step: 1 }, 'cover'],
+  ]],
+  ['Buchdaten', [
+    ['statsOn', 'Buchdaten auf dem Cover anzeigen', 'checkbox', {}, 'cover'],
+    ['statFormat', 'Format (A5 / A6, hoch / quer)', 'checkbox', {}, (s) => s.statsOn],
+    ['statPages', 'Seitenanzahl', 'checkbox', {}, (s) => s.statsOn],
+    ['statSheets', 'A4-Blätter', 'checkbox', {}, (s) => s.statsOn],
+    ['statPattern', 'Muster', 'checkbox', {}, (s) => s.statsOn],
+    ['statGap', 'Abstand', 'checkbox', {}, (s) => s.statsOn],
+    ['statWidth', 'Strichstärke', 'checkbox', {}, (s) => s.statsOn],
+    ['statMargins', 'Ränder', 'checkbox', {}, (s) => s.statsOn],
+    ['statsSide', 'Auf', 'select', SEL({ back: 'Rückseite', front: 'Vorderseite' }), (s) => s.statsOn],
+    ['statsFont', 'Schrift', 'select', SEL(FONTS), (s) => s.statsOn],
+    ['statsSize', 'Größe (mm)', 'number', { min: 1.5, step: 0.1 }, (s) => s.statsOn],
+    ['statsAlign', 'Ausrichtung', 'select', SEL({ left: 'Links', center: 'Mitte', right: 'Rechts' }), (s) => s.statsOn],
+    ['stats', 'Pos. (%)', 'xy', { step: 1 }, (s) => s.statsOn],
   ]],
   ['Signatur', [
     ['credit', 'Text', 'text', {}, 'cover'],
@@ -327,7 +343,7 @@ function draw() {
 // Felder mit zwei Beschriftungen: [Textknoten, Innen/Außen-Variante, Links/Rechts-Variante]
 const dynLabels = [];
 const onlyFor = []; // alle Felder: [Element, Layout-ID oder Funktion(set) oder undefined, Cover-Feld?]
-const COVER = new Set(['Papier & Farbe', 'Bild', 'Lesbarkeit', 'Titel', 'Untertitel', 'Freitext Vorderseite', 'Freitext Rückseite', 'Signatur', 'Innenseite', 'Innen links (Vorderdeckel)', 'Innen rechts (Rückdeckel)', 'Cover-Marken']); // Blöcke nur für den Cover-Reiter
+const COVER = new Set(['Papier & Farbe', 'Bild', 'Lesbarkeit', 'Titel', 'Untertitel', 'Freitext Vorderseite', 'Freitext Rückseite', 'Buchdaten', 'Signatur', 'Innenseite', 'Innen links (Vorderdeckel)', 'Innen rechts (Rückdeckel)', 'Cover-Marken']); // Blöcke nur für den Cover-Reiter
 
 function field([key, label, type, o = {}, only], cover) {
   if (type === 'file' || type === 'action') {

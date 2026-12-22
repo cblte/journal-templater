@@ -80,7 +80,7 @@ function geometry(s) {
 export function dragInfo(s, k) {
   const { ox, oy } = geometry(s), front = [ox + PANEL, oy, PANEL, SPREAD.h], back = [ox, oy, PANEL, SPREAD.h];
   const [xk, yk, panel] = {
-    title: ['titleX', 'titleY', front], sub: ['subX', 'subY', front], free: ['freeX', 'freeY', front], back: ['backX', 'backY', back],
+    title: ['titleX', 'titleY', front], sub: ['subX', 'subY', front], free: ['freeX', 'freeY', front], back: ['backX', 'backY', back], stats: ['statsX', 'statsY', s.statsSide === 'front' ? front : back],
     credit: ['creditX', 'creditY', s.creditSide === 'back' ? back : front], inL: ['inLX', 'inLY', back], inR: ['inRX', 'inRY', front],
   }[k] || [];
   return xk ? { xk, yk, panel, inside: k.startsWith('in') } : null;
@@ -161,6 +161,23 @@ function frameArt(kind, box, pad, w, fg) {
   return r(x0 - g, y0 - g, x1 - x0 + 2 * g, y1 - y0 + 2 * g, w * 2) + r(x0, y0, x1 - x0, y1 - y0, w);
 }
 
+// Buchdaten für das Cover: Zeilen „Name: Wert“ aus den gewählten Angaben und den Heft-Einstellungen
+const PATTERNS = { lines: 'Linien', grid: 'Kariert', cells: 'Kariert (U-Form)', dots: 'Punkte', blank: 'Blanko' };
+export function bookStats(s) {
+  const a5 = s.coverFmt === 'a5', sheets = +s.sheets || 0, nr = (n) => String(+n).replace('.', ',');
+  const edges = [s.mt, s.mb, s.mi, s.mo], margins = edges.every((v) => v === edges[0]) ? `${nr(edges[0])} mm` : `${edges.map(nr).join(' / ')} mm`;
+  const rows = [
+    ['statFormat', 'Format', a5 ? `A5 ${s.orient === 'portrait' ? 'quer' : 'hoch'}` : `A6 ${s.a6 === 'landscape' ? 'quer' : 'hoch'}`],
+    ['statPages', 'Seiten', sheets * (a5 ? 4 : 8)],
+    ['statSheets', 'A4-Blätter', sheets],
+    ['statPattern', 'Muster', PATTERNS[s.type] || s.type],
+    ['statGap', 'Abstand', `${nr(s.gap)} mm`],
+    ['statWidth', 'Strichstärke', `${nr(s.width)} mm`],
+    ['statMargins', 'Ränder', margins],
+  ];
+  return rows.filter(([k]) => s[k]).map(([, name, v]) => `${name}: ${v}`).join('\n');
+}
+
 function text(t, { x, y, size, align, font, fg, spacing = 1.15, top, key }, ctx) {
   const lines = String(t || '').split(/\||\n/), lh = size * spacing, fnt = FONT[font] || FONT.jost;
   if (!lines.some((l) => l.trim())) return { svg: '', fg };
@@ -181,6 +198,7 @@ export function render(s) {
 
   const [tx, ty] = at('front', s.titleX, s.titleY), [sx, sy] = at('front', s.subX, s.subY);
   const [fx, fy] = at('front', s.freeX, s.freeY), [bx, by] = at('back', s.backX, s.backY);
+  const [stx, sty] = at(s.statsSide === 'front' ? 'front' : 'back', s.statsX, s.statsY);
   const [cx0, cy0] = at(s.creditSide === 'back' ? 'back' : 'front', s.creditX, s.creditY);
   const ruleW = 18, anchorX = { left: 0, center: -ruleW / 2, right: -ruleW }[s.titleAlign];
   const lines = String(s.title || '').split(/\||\n/).length, half = ((lines - 1) / 2) * s.titleSize * 1.15;
@@ -247,6 +265,7 @@ export function render(s) {
     (s.rule ? `<path d="M${f(tx + anchorX)} ${f(ry)}h${ruleW}" stroke="${title.fg}" stroke-width="0.6"/>` : '') +
     T(s.sub, { key: 'sub', x: sx, y: sy, size: s.subSize, align: s.titleAlign, font: s.subFont }).svg +
     T(s.freeText, { key: 'free', x: fx, y: fy, size: s.freeSize, align: s.freeAlign, font: s.freeFont, spacing: 1.45, top: 1 }).svg +
+    (s.statsOn ? T(bookStats(s), { key: 'stats', x: stx, y: sty, size: s.statsSize, align: s.statsAlign, font: s.statsFont, spacing: 1.45, top: 1 }).svg : '') +
     T(s.backText, { key: 'back', x: bx, y: by, size: s.backSize, align: s.backAlign, font: s.backFont, spacing: 1.45, top: 1 }).svg +
     (s.creditSide === 'none' ? '' : T(s.credit, { key: 'credit', x: cx0, y: cy0, size: s.creditSize, align: 'center', font: s.creditFont }).svg);
 
