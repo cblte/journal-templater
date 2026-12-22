@@ -17,7 +17,7 @@ const LAYOUTS = [
 const COLOR = (type) => (type === 'dots' ? '#969696' : '#dcdcdc');
 
 const DEFAULTS = {
-  orient: 'landscape', a6: 'portrait', sheets: 6, cellFrac: 80, type: 'cells', gap: 5, color: '#dcdcdc', width: 0.2,
+  coverFmt: 'a6', orient: 'landscape', a6: 'portrait', sheets: 6, cellFrac: 80, type: 'cells', gap: 5, color: '#dcdcdc', width: 0.2,
   mt: 10, mb: 10, mi: 10, mo: 10,
   numH: 'outer', numV: 'bottom', headRows: 0, headColor: '#f2f2f2', numRot: 0, numX: 0, numY: 0, numSize: 3.5, numBoxW: 2, numBoxH: 2,
   paper: 'a4', paperW: 160, paperH: 220, month: new Date().getMonth(), fill: 'none', tone: 'primary', bg: '#3E5669', fg: MONTHS[new Date().getMonth()][2], carton: 'month',
@@ -59,7 +59,8 @@ const inside = (k) => {
 const SEL = (o) => ({ opts: o });
 const FIELDS = [
   ['Papier & Farbe', [
-    ['paper', 'Papier', 'select', SEL({ a4: 'A4 (Beschnitt rundum)', a5: 'A5 (randlos)', custom: 'Eigenes Format' }), 'cover'],
+    ['coverFmt', 'Heft', 'select', SEL({ a6: 'A6-Heft (A5-Blatt gefaltet)', a5: 'A5-Heft (A4-Blatt gefaltet)' }), 'cover'],
+    ['paper', 'Papier', 'select', SEL({ a4: 'A4 (A6: Beschnitt, A5: randlos)', a5: 'A5 (A6: randlos)', custom: 'Eigenes Format' }), 'cover'],
     ['paperW', 'Breite (mm)', 'number', { min: 148.5, step: 1 }, (s) => s.paper === 'custom'],
     ['paperH', 'Höhe (mm)', 'number', { min: 210, step: 1 }, (s) => s.paper === 'custom'],
     ['month', 'Monat', 'select', SEL(Object.fromEntries(MONTHS.map(([mo, name], i) => [i, `${mo} · ${name}`]))), 'cover'],

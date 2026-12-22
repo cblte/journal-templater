@@ -1,9 +1,11 @@
-// Cover für das A6-Heft: ein A5-Blatt (148,5 × 210), mittig gefaltet. Entworfen wird die aufrechte Doppelseite
-// 210 × 148,5 (links Rückseite, rechts Vorderseite, Rücken in der Mitte) auf einem größeren Papier mit Beschnitt;
+// Cover für das A6-Heft (ein A5-Blatt 148,5 × 210, mittig gefaltet) oder das A5-Heft (ein A4-Blatt 210 × 297). Entworfen wird die aufrechte Doppelseite
+// 210 × 148,5 bzw. 297 × 210 (links Rückseite, rechts Vorderseite, Rücken in der Mitte), beim A6-Heft auf einem größeren Papier mit Beschnitt;
 // gedruckt wird sie um 90° gedreht auf das Hochformat-Papier (wie die Innenseiten: Seitenoberkante zeigt nach rechts).
 import { MONTHS } from './months.js';
 
-const SPREAD = { w: 210, h: 148.5 }, PANEL = SPREAD.w / 2;
+// Doppelseite je Heftformat; SPREAD/PANEL folgen der Einstellung (gesetzt in paper(), das jede Geometrie zuerst aufruft)
+const SPREADS = { a6: { w: 210, h: 148.5 }, a5: { w: 297, h: 210 } };
+let SPREAD = SPREADS.a6, PANEL = SPREAD.w / 2;
 const PAPER = { a4: [210, 297], a5: [148.5, 210] };
 // Schriften (lokal installiert, Standard Futura): Schlüssel → [Name im Menü, CSS-Familie, kursiv]
 import { FONT, FONTS } from './fonts.js';
@@ -58,10 +60,12 @@ export async function loadImage() {
   grid(el);
 }
 
-// Papier im Hochformat [Breite, Höhe]; Mindestmaß = A5-Blatt
+// Papier im Hochformat [Breite, Höhe]; Mindestmaß = gefaltetes Blatt des Hefts (A5-Heft: A4, randlos)
 const paper = (s) => {
+  SPREAD = SPREADS[s.coverFmt] || SPREADS.a6;
+  PANEL = SPREAD.w / 2;
   const [a, b] = s.paper === 'custom' ? [s.paperW, s.paperH] : PAPER[s.paper];
-  return [Math.max(Math.min(a, b), 148.5), Math.max(Math.max(a, b), 210)];
+  return [Math.max(Math.min(a, b), SPREAD.h), Math.max(Math.max(a, b), SPREAD.w)];
 };
 // Entwurfsansicht liegt quer; pw = Breite einer Cover-Seite für den Zoom „Seitenbreite"
 export const size = (s) => { const [w, h] = paper(s); return { w: h, h: w, pw: PANEL }; };
