@@ -23,7 +23,7 @@ export function blocks(label, { nx, ny, gx, gy }, set, skip, cut) {
   const title = label === 4 ? set.ciTitle : set.bdTitle;
   if (title) {
     const y = gy + (row + 2) * gap, [dx, dy] = pos(label === 4 ? 'ciTitle' : 'bdTitle');
-    text += `<text ${at(label === 4 ? 'ciTitle' : 'bdTitle', x0, x1, dx)} y="${f(y - gap * 0.35 + dy)}" ${font} font-size="${f(fs * 1.5)}" fill="${color}">${esc(title)}</text>`;
+    text += `<text ${at(label === 4 ? 'ciTitle' : 'bdTitle', x0, x1, dx)} y="${f(y - gap * 0.35 + dy)}" ${font} font-size="${f(+set.ciTitleSize > 0 ? +set.ciTitleSize : fs * 1.5)}" fill="${color}">${esc(title)}</text>`;
     row += 3;
   }
   if (label === 5) {
