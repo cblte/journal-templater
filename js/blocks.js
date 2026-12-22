@@ -43,11 +43,11 @@ export function blocks(label, { nx, ny, gx, gy }, set, skip, cut) {
     });
     return { bg: '', text: bg + text + `<path d="${rules}" stroke="${color}" stroke-width="${w}" fill="none"/>` };
   }
-  const n = heads.length, each = Math.floor((ny - cut - row) / n), rem = (ny - cut - row) - each * n; // übrige Zeilen verteilen sich auf die Abstände zwischen den Feldern
+  const n = heads.length, each = Math.floor((ny - cut - row) / n); // alle Felder gleich hoch; übrige Zeilen bleiben unten frei
   if (free < 3 * n || each < 3) return { bg: '', text: bg + text };
   heads.forEach((t, i) => {
     const [dx, dy] = pos('ciH' + (i + 1));
-    const top = gy + (row + i * each + Math.min(i, rem)) * gap, bot = top + 2 * gap;
+    const top = gy + (row + i * each) * gap, bot = top + 2 * gap;
     rules += `M${f(x0)} ${f(bot)}H${f(x1)}`;
     if (t.trim()) text += `<text ${at('ciH' + (i + 1), x0, x1, dx)} y="${f(bot - gap * 0.4 + dy)}" ${font} font-size="${f(fs)}" fill="${color}">${esc(t)}${hint(set['ciHint' + (i + 1)])}</text>`;
   });
