@@ -395,6 +395,8 @@ function field([key, label, type, o = {}, only], cover) {
   return wrap;
 }
 
+// Ein fokussiertes Zahlenfeld schluckt das Mausrad (Chrome ändert dann den Wert, statt die Leiste zu scrollen): beim Scrollen den Fokus lösen
+$('panel').addEventListener('wheel', (e) => { if (e.target.matches?.('input[type=number]')) e.target.blur(); }, { passive: true });
 $('panel').append(Object.assign(document.createElement('p'), { id: 'info' }));
 const tools = Object.assign(document.createElement('div'), { className: 'tools' });
 $('info').after(tools);
