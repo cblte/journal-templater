@@ -34,6 +34,8 @@ export function blocks(label, { nx, ny, gx, gy }, set, skip, cut) {
     const c = Math.floor((nx - 1) / 2), top = gy + row * gap, bot = top + 2 * gap;
     if (c < 2 || ny - cut - row < 3) return { bg: '', text: '' };
     bg += `<rect x="${f(x0 + c * gap)}" y="${f(top)}" width="${f((nx - 2 * c) * gap)}" height="${f((ny - cut - row) * gap)}" fill="#fff"/>`;
+    // optionale Trennlinie mittig im Steg, von der Überschriftzeile bis zum Ende des Musters
+    if (set.bdDivider) rules += `M${f((x0 + x1) / 2)} ${f(top)}V${f(gy + (ny - cut) * gap)}`;
     [[x0, heads[0], 'bdH1'], [x1 - c * gap, heads[1], 'bdH2']].forEach(([x, t, k]) => {
       const [dx, dy] = pos(k);
       rules += `M${f(x)} ${f(bot)}H${f(x + c * gap)}`;
