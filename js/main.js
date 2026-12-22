@@ -414,32 +414,98 @@ const btn = (text, fn) => Object.assign(document.createElement('button'), { type
 let favs = {};
 try { favs = JSON.parse(localStorage.getItem('jt-favs')) || {}; } catch {}
 const favSel = document.createElement('select');
+let favCur = ''; // zuletzt geladener oder gespeicherter Favorit
+const snap = () => JSON.stringify([layout.id, set]);
+let base = snap(); // Stand beim Laden/Speichern: Abweichung = ungespeicherte Änderungen
 const favList = (pick) => {
   favSel.innerHTML = '<option value="">Favoriten …</option>' + Object.keys(favs).map((n) => `<option>${n.replace(/</g, '&lt;')}</option>`).join('');
-  if (pick) favSel.value = pick;
+  favSel.value = pick || '';
 };
 favList();
-favSel.addEventListener('input', () => {
-  const f = favs[favSel.value];
-  if (f) apply(f.set, LAYOUTS.find((l) => l.id === f.layout) || START);
-});
-// Favoriten oben als eigener Block: Auswahl über die ganze Breite, darunter drei gleich breite Tasten
-const delBtn = btn('Löschen', () => {
-  if (!favs[favSel.value]) return;
-  delete favs[favSel.value];
-  store('jt-favs', favs);
-  favList();
-});
-tools.append(favSel, btn('Merken', () => {
-  const name = prompt('Name des Favoriten:', favSel.value)?.trim();
-  if (!name) return;
+
+// Dialog: Titel, Text, optional Namensfeld mit vorhandenen Favoriten zum Überschreiben, Tasten [Text, Aktion, braucht Namen?]
+const dlg = document.createElement('dialog');
+dlg.className = 'fav';
+document.body.append(dlg);
+function ask({ title, text, name, buttons }) {
+  return new Promise((resolve) => {
+    const done = (v) => { dlg.close ? dlg.close() : dlg.removeAttribute('open'); resolve(v); };
+    dlg.replaceChildren(Object.assign(document.createElement('h3'), { textContent: title }));
+    if (text) dlg.append(Object.assign(document.createElement('p'), { textContent: text }));
+    let input, note;
+    const row = Object.assign(document.createElement('div'), { className: 'row' });
+    const refresh = () => {
+      const n = input?.value.trim() ?? '';
+      if (note) note.textContent = !n ? '' : favs[n] ? 'Überschreibt den vorhandenen Favoriten.' : 'Wird als neuer Favorit gespeichert.';
+      for (const [b, needsName] of bs) b.disabled = needsName && !n;
+    };
+    if (name !== undefined) {
+      input = Object.assign(document.createElement('input'), { type: 'text', value: name, placeholder: 'Name' });
+      input.addEventListener('input', refresh);
+      input.addEventListener('keydown', (e) => { if (e.key === 'Enter') { const b = bs.find(([x]) => x.dataset.primary); if (b && !b[0].disabled) b[0].click(); } });
+      dlg.append(input);
+      const names = Object.keys(favs);
+      if (names.length) {
+        const chips = Object.assign(document.createElement('div'), { className: 'chips' });
+        for (const n of names) chips.append(btn(n, () => { input.value = n; refresh(); input.focus(); }));
+        dlg.append(Object.assign(document.createElement('p'), { textContent: 'Zum Überschreiben anklicken:' }), chips);
+      }
+      note = Object.assign(document.createElement('p'), { className: 'note' });
+      dlg.append(note);
+    }
+    const bs = buttons.map(([text, action, needsName], k) => {
+      const b = btn(text, () => done({ action, name: input?.value.trim() }));
+      if (k === 0) b.dataset.primary = '1';
+      row.append(b);
+      return [b, needsName];
+    });
+    dlg.append(row);
+    dlg.oncancel = (e) => { e.preventDefault(); done({ action: 'cancel' }); };
+    refresh();
+    dlg.showModal ? dlg.showModal() : dlg.setAttribute('open', '');
+    input?.focus();
+  });
+}
+const saveFav = (name) => {
   favs[name] = { layout: layout.render ? layout.id : START.id, set: { ...set } };
   store('jt-favs', favs);
+  favCur = name;
+  base = snap();
   favList(name);
-}), delBtn, btn('Zurücksetzen', () => apply({}, START)));
+  favState();
+};
+// Auswahl: bei ungespeicherten Änderungen erst fragen (speichern & laden / verwerfen & laden / abbrechen)
+favSel.addEventListener('input', async () => {
+  const n = favSel.value, f = favs[n];
+  favState();
+  if (!f) return;
+  if (snap() !== base) {
+    const r = await ask({ title: `„${n}“ laden`, text: 'Die aktuellen Einstellungen sind nicht gespeichert. Erst speichern?', name: favCur, buttons: [['Speichern & laden', 'save', true], ['Ohne Speichern laden', 'load'], ['Abbrechen', 'cancel']] });
+    if (r.action === 'cancel') { favList(favCur); favState(); return; }
+    if (r.action === 'save') { saveFav(r.name); if (r.name === n) return; } // dieselbe Zielwahl: nur überschrieben, nichts zu laden
+  }
+  apply(f.set, LAYOUTS.find((l) => l.id === f.layout) || START);
+  favCur = n;
+  base = snap();
+});
+// Favoriten oben als eigener Block: Auswahl über die ganze Breite, darunter drei gleich breite Tasten
+const delBtn = btn('Löschen', async () => {
+  const n = favSel.value;
+  if (!favs[n]) return;
+  const r = await ask({ title: `„${n}“ löschen?`, text: 'Der Favorit wird aus diesem Browser entfernt.', buttons: [['Löschen', 'del'], ['Abbrechen', 'cancel']] });
+  if (r.action !== 'del') return;
+  delete favs[n];
+  store('jt-favs', favs);
+  if (favCur === n) favCur = '';
+  favList();
+  favState();
+});
+tools.append(favSel, btn('Merken', async () => {
+  const r = await ask({ title: 'Favorit speichern', name: favCur, buttons: [['Speichern', 'save', true], ['Abbrechen', 'cancel']] });
+  if (r.action === 'save') saveFav(r.name);
+}), delBtn, btn('Zurücksetzen', () => { apply({}, START); favCur = ''; favList(); base = snap(); favState(); }));
 tools.querySelector('button:nth-of-type(3)').title = 'Alle Einstellungen auf die Standardwerte setzen';
 const favState = () => { delBtn.disabled = !favs[favSel.value]; };
-favSel.addEventListener('input', favState);
 favState();
 
 // Breite der Seitenleiste: am Griff ziehen, Doppelklick setzt zurück; wird gemerkt
@@ -472,17 +538,32 @@ $('resizer').addEventListener('dblclick', () => {
 const TINTS = ['#e8826f', '#8fb59c', '#e6b85c', '#9db8d2', '#b9a5cf', '#a7aeb8'];
 let openState = {};
 try { openState = JSON.parse(localStorage.getItem('jt-open')) || {}; } catch {}
-FIELDS.forEach(([title, fields], i) => {
+let tintAt = -1;
+FIELDS.forEach(([title, fields]) => {
+  const sub = title.startsWith('Übersicht:'); // gehört zur Monatsübersicht: gleiche Tönung, leicht eingerückt
+  if (!sub) tintAt++;
   const sec = document.createElement('details');
+  if (sub) sec.className = 'sub';
   sec.open = openState[title] !== false;
-  sec.style.setProperty('--tint', TINTS[i % TINTS.length]);
+  sec.style.setProperty('--tint', TINTS[tintAt % TINTS.length]);
   sec.addEventListener('toggle', () => {
     openState[title] = sec.open;
     try { localStorage.setItem('jt-open', JSON.stringify(openState)); } catch {}
   });
   const body = Object.assign(document.createElement('div'), { className: 'fields' });
   body.append(...fields.map((d) => field(d, COVER.has(title))));
-  sec.append(Object.assign(document.createElement('summary'), { textContent: title }), body);
+  // Reset der Karte: setzt nur ihre Felder auf die Standardwerte
+  const keys = fields.flatMap(([k, , type, o]) => type === 'xy' ? [k + 'X', k + 'Y', ...(o?.align ? [k + 'A'] : [])] : type === 'file' || type === 'action' ? [] : [k]);
+  const reset = Object.assign(document.createElement('button'), { type: 'button', className: 'reset', textContent: '↺', title: 'Diese Karte auf die Standardwerte zurücksetzen' });
+  reset.addEventListener('click', (e) => {
+    e.preventDefault(); // nicht auf-/zuklappen
+    for (const k of keys) if (k in DEFAULTS) set[k] = DEFAULTS[k];
+    syncFields();
+    draw();
+  });
+  const head = Object.assign(document.createElement('summary'), { textContent: title });
+  head.append(reset);
+  sec.append(head, body);
   $('panel').append(sec);
 });
 
