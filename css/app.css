@@ -72,13 +72,15 @@ body {
   cursor: pointer;
 }
 
-.body { flex: 1; display: flex; min-height: 0; }
+.body { flex: 1; display: flex; min-height: 0; overflow: hidden; }
 
 .panel {
   width: 320px;
   flex: none;
-  padding: 16px;
+  min-height: 0;
+  padding: 16px 16px 30vh; /* Luft unter der letzten Karte, damit man sie ganz hochscrollen kann */
   overflow-y: auto;
+  overscroll-behavior: contain;
   background: var(--surface);
   border-right: 1px solid var(--line);
 }
