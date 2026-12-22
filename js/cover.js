@@ -80,10 +80,10 @@ function geometry(s) {
 export function dragInfo(s, k) {
   const { ox, oy } = geometry(s), front = [ox + PANEL, oy, PANEL, SPREAD.h], back = [ox, oy, PANEL, SPREAD.h];
   const [xk, yk, panel] = {
-    title: ['titleX', 'titleY', front], sub: ['subX', 'subY', front], free: ['freeX', 'freeY', front], back: ['backX', 'backY', back], stats: ['statsX', 'statsY', s.statsSide === 'front' ? front : back],
+    title: ['titleX', 'titleY', front], sub: ['subX', 'subY', front], free: ['freeX', 'freeY', front], back: ['backX', 'backY', back], stats: ['statsX', 'statsY', { front, inL: back, inR: front }[s.statsSide] || back],
     credit: ['creditX', 'creditY', s.creditSide === 'back' ? back : front], inL: ['inLX', 'inLY', back], inR: ['inRX', 'inRY', front],
   }[k] || [];
-  return xk ? { xk, yk, panel, inside: k.startsWith('in') } : null;
+  return xk ? { xk, yk, panel, inside: k.startsWith('in') || (k === 'stats' && s.statsSide.startsWith('in')) } : null;
 }
 // Fläche des Bildes je Modus [x, y, Breite, Höhe] in Entwurfs-mm (null = kein Bild)
 export function imageBox(s) {
@@ -205,7 +205,7 @@ export function render(s) {
 
   const [tx, ty] = at('front', s.titleX, s.titleY), [sx, sy] = at('front', s.subX, s.subY);
   const [fx, fy] = at('front', s.freeX, s.freeY), [bx, by] = at('back', s.backX, s.backY);
-  const [stx, sty] = at(s.statsSide === 'front' ? 'front' : 'back', s.statsX, s.statsY);
+  const [stx, sty] = at(s.statsSide === 'front' ? 'front' : 'back', s.statsX, s.statsY); // Innenseiten: siehe insideArt
   const [cx0, cy0] = at(s.creditSide === 'back' ? 'back' : 'front', s.creditX, s.creditY);
   const ruleW = 18, anchorX = { left: 0, center: -ruleW / 2, right: -ruleW }[s.titleAlign];
   const lines = String(s.title || '').split(/\||\n/).length, half = ((lines - 1) / 2) * s.titleSize * 1.15;
@@ -272,7 +272,7 @@ export function render(s) {
     (s.rule ? `<path d="M${f(tx + anchorX)} ${f(ry)}h${ruleW}" stroke="${title.fg}" stroke-width="0.6"/>` : '') +
     T(s.sub, { key: 'sub', x: sx, y: sy, size: s.subSize, align: s.titleAlign, font: s.subFont }).svg +
     T(s.freeText, { key: 'free', x: fx, y: fy, size: s.freeSize, align: s.freeAlign, font: s.freeFont, spacing: 1.45, top: 1 }).svg +
-    (s.statsOn ? T(bookStats(s), { key: 'stats', x: stx, y: sty, size: s.statsSize, align: s.statsAlign, font: s.statsFont, spacing: 1.45, top: 1 }).svg : '') +
+    (s.statsOn && !s.statsSide.startsWith('in') ? T(bookStats(s), { key: 'stats', x: stx, y: sty, size: s.statsSize, align: s.statsAlign, font: s.statsFont, spacing: 1.45, top: 1 }).svg : '') +
     T(s.backText, { key: 'back', x: bx, y: by, size: s.backSize, align: s.backAlign, font: s.backFont, spacing: 1.45, top: 1 }).svg +
     (s.creditSide === 'none' ? '' : T(s.credit, { key: 'credit', x: cx0, y: cy0, size: s.creditSize, align: 'center', font: s.creditFont }).svg);
 
@@ -338,7 +338,10 @@ export function render(s) {
       const g = s[k + 'Gap'], pat = s[k + 'Pattern'];
       let pah = ah; // Höhe, über die das Muster gezeichnet wird (endet oberhalb eines Freitextes; kein clipPath, der im Druck nicht griff)
       // Freitext: Muster endet oberhalb des Textes (Klappentext ohne Linien/Kästchen darunter und daneben)
-      if (s.inClear && String(s[k + 'Text'] || '').trim()) pah = Math.max(0, Math.min(ah, oy + (s[k + 'Y'] / 100) * H - s[k + 'Size'] * 0.45 - 2.5 - ay));
+      const onStats = s.statsOn && s.statsSide === k, tops = [];
+      if (s.inClear && String(s[k + 'Text'] || '').trim()) tops.push(oy + (s[k + 'Y'] / 100) * H - s[k + 'Size'] * 0.45);
+      if (s.inClear && onStats && bookStats(s)) tops.push(oy + (s.statsY / 100) * H - s.statsSize * 0.45);
+      if (tops.length) pah = Math.max(0, Math.min(ah, Math.min(...tops) - 2.5 - ay));
       if (pat !== 'none' && g >= 2 && pah > 0) {
         const rows = Array.from({ length: Math.floor(pah / g) + 1 }, (_, r) => ay + r * g), cols = Math.floor(aw / g);
         if (pat === 'lines' || pat === 'grid') out += `<path d="${rows.map((y) => `M${f(ax)} ${f(y)}h${f(cols * g)}`).join('')}" stroke="${G}" stroke-width="0.2" fill="none"/>`;
@@ -363,6 +366,7 @@ export function render(s) {
         }
         out += `<path d="${d}" stroke="${fg}" stroke-width="0.25" fill="none"/>${nums}`;
       }
+      if (onStats && bookStats(s)) out += T(bookStats(s), { key: 'stats', x: x0 + (s.statsX / 100) * PANEL, y: oy + (s.statsY / 100) * H, size: s.statsSize, align: s.statsAlign, font: s.statsFont, spacing: 1.45, top: 1 }, ctxIn).svg;
       if (s[k + 'Text']) out += T(s[k + 'Text'], { key: k, x: x0 + (s[k + 'X'] / 100) * PANEL, y: oy + (s[k + 'Y'] / 100) * H, size: s[k + 'Size'], align: s[k + 'Align'], font: s[k + 'Font'] && s[k + 'Font'] !== 'auto' ? s[k + 'Font'] : s.inFont, spacing: 1.45, top: 1 }, ctxIn).svg;
     }
     return out;
