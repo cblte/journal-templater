@@ -152,8 +152,10 @@ function monthView(label, { nx, ny, gx, gy }, set, skip) {
   if (trackW) {
     // Kästchen je Tag und Gewohnheit: weiße Fläche über dem Muster, Wochenendton, Gitter; die Zeilen sind dieselben wie die Tage links
     let d = '';
-    for (let i = 0; i <= days; i++) d += `M${f(tx)} ${f(y0 + i * pitch)}H${f(tx + trackW)}`;
-    for (let c = 0; c <= set.mvHabits; c++) d += `M${f(tx + c * cw)} ${f(y0)}V${f(y0 + days * pitch)}`;
+    if (set.mvHabitGrid !== false) {
+      for (let i = 0; i <= days; i++) d += `M${f(tx)} ${f(y0 + i * pitch)}H${f(tx + trackW)}`;
+      for (let c = 0; c <= set.mvHabits; c++) d += `M${f(tx + c * cw)} ${f(y0)}V${f(y0 + days * pitch)}`;
+    }
     // darüber je Spalte eine senkrechte Schreiblinie für den Namen der Gewohnheit (Text von unten nach oben schreiben)
     for (let c = 0; c <= set.mvHabits; c++) d += `M${f(tx + c * cw)} ${f(top)}V${f(y0)}`;
     // Kästchen und Schreiblinien in Musterfarbe/-stärke, nur die Trennlinie zwischen Tagen und Tracker in der Linienfarbe
