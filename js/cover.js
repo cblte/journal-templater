@@ -242,7 +242,7 @@ export function render(s) {
       let ay = oy + M + (rul === 'top' ? R : 0), ah = H - 2 * M - (rul === 'top' || rul === 'bottom' ? R : 0);
       if (s[k + 'Head']) {
         const size = s[k + 'HeadSize'];
-        out += T(s[k + 'Head'], { x: ax, y: ay + size * 0.5, size, align: 'left', font: s.inFont }, ctxIn).svg;
+        out += T(s[k + 'Head'], { x: ax, y: ay + size * 0.5, size, align: 'left', font: s[k + 'Font'] && s[k + 'Font'] !== 'auto' ? s[k + 'Font'] : s.inFont }, ctxIn).svg;
         ay += size * 1.7; ah -= size * 1.7;
       }
       if (s[k + 'Key']) {
@@ -253,7 +253,7 @@ export function render(s) {
         names.slice(0, KEY_NAMES.length).forEach((name, i) => {
           if (!name.trim()) return;
           const cy = ay + pitch / 2 + n++ * pitch;
-          out += glyph(i, ax + sz * 0.5, cy, sz * 0.5, fg) + T(name, { x: ax + sz * 1.6, y: cy, size: sz, align: 'left', font: s.inFont }, ctxIn).svg;
+          out += glyph(i, ax + sz * 0.5, cy, sz * 0.5, fg) + T(name, { x: ax + sz * 1.6, y: cy, size: sz, align: 'left', font: s[k + 'Font'] && s[k + 'Font'] !== 'auto' ? s[k + 'Font'] : s.inFont }, ctxIn).svg;
         });
         out += '</g>';
         ay += n * pitch + 3; ah -= n * pitch + 3;
@@ -283,7 +283,7 @@ export function render(s) {
         }
         out += `<path d="${d}" stroke="${fg}" stroke-width="0.25" fill="none"/>${nums}`;
       }
-      if (s[k + 'Text']) out += T(s[k + 'Text'], { key: k, x: x0 + (s[k + 'X'] / 100) * PANEL, y: oy + (s[k + 'Y'] / 100) * H, size: s[k + 'Size'], align: s[k + 'Align'], font: s.inFont, spacing: 1.45, top: 1 }, ctxIn).svg;
+      if (s[k + 'Text']) out += T(s[k + 'Text'], { key: k, x: x0 + (s[k + 'X'] / 100) * PANEL, y: oy + (s[k + 'Y'] / 100) * H, size: s[k + 'Size'], align: s[k + 'Align'], font: s[k + 'Font'] && s[k + 'Font'] !== 'auto' ? s[k + 'Font'] : s.inFont, spacing: 1.45, top: 1 }, ctxIn).svg;
     }
     return out;
   };
