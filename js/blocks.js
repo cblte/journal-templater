@@ -22,12 +22,12 @@ export function blocks(label, { nx, ny, gx, gy }, set, skip, cut) {
   const fs = +set.ciSize > 0 ? +set.ciSize : Math.min(gap * 1.1, 6);
   let bg = '', text = '', rules = '', row = skip;
   const free = ny - skip - cut;
-  // Seitentitel: erste 3 Zeilen (2 Zeilen Titelzone, 1 Zeile Abstand)
+  // Seitentitel: 2 Zeilen Titelzone (Brain Dump: dazu 1 Zeile Abstand)
   const title = label === 4 ? set.ciTitle : set.bdTitle;
   if (title) {
     const y = gy + (row + 2) * gap, [dx, dy] = pos(label === 4 ? 'ciTitle' : 'bdTitle');
     text += `<text ${at(label === 4 ? 'ciTitle' : 'bdTitle', x0, x1, dx)} y="${f(y - gap * 0.35 + dy)}" ${font} font-size="${f(+set.ciTitleSize > 0 ? +set.ciTitleSize : fs * 1.5)}" fill="${color}">${esc(title)}${label === 4 ? hint(set.ciTitleHint) : ''}</text>`;
-    row += 3;
+    row += label === 4 ? 2 : 3; // Check-in: Felder beginnen direkt unter dem Titel
   }
   if (label === 5) {
     // links | rechts: je Spalte ganze Zellen, dazwischen mindestens eine Zelle Steg ohne Muster
@@ -43,11 +43,11 @@ export function blocks(label, { nx, ny, gx, gy }, set, skip, cut) {
     });
     return { bg: '', text: bg + text + `<path d="${rules}" stroke="${color}" stroke-width="${w}" fill="none"/>` };
   }
-  const n = heads.length, each = Math.floor((ny - cut - row) / n);
+  const n = heads.length, each = Math.floor((ny - cut - row) / n), rem = (ny - cut - row) - each * n; // übrige Zeilen verteilen sich auf die Abstände zwischen den Feldern
   if (free < 3 * n || each < 3) return { bg: '', text: bg + text };
   heads.forEach((t, i) => {
     const [dx, dy] = pos('ciH' + (i + 1));
-    const top = gy + (row + i * each) * gap, bot = top + 2 * gap;
+    const top = gy + (row + i * each + Math.min(i, rem)) * gap, bot = top + 2 * gap;
     rules += `M${f(x0)} ${f(bot)}H${f(x1)}`;
     if (t.trim()) text += `<text ${at('ciH' + (i + 1), x0, x1, dx)} y="${f(bot - gap * 0.4 + dy)}" ${font} font-size="${f(fs)}" fill="${color}">${esc(t)}${hint(set['ciHint' + (i + 1)])}</text>`;
   });
