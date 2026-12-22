@@ -508,6 +508,49 @@ tools.querySelector('button:nth-of-type(3)').title = 'Alle Einstellungen auf die
 const favState = () => { delBtn.disabled = !favs[favSel.value]; };
 favState();
 
+// Export/Import als JSON: aktuelle Einstellungen samt Layout und alle Favoriten (ohne Cover-Bild)
+const FILE_TYPE = 'journal-templater';
+const clean = (o) => Object.fromEntries(Object.entries(o && typeof o === 'object' ? o : {}).filter(([k, v]) => k in DEFAULTS && typeof v === typeof DEFAULTS[k])); // nur bekannte Felder gleichen Typs
+const layoutOf = (id) => LAYOUTS.find((l) => l.id === id) || START;
+function exportJson() {
+  const data = { type: FILE_TYPE, version: 1, layout: layout.render ? layout.id : START.id, set, favs };
+  const a = Object.assign(document.createElement('a'), {
+    href: URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' })),
+    download: `journal-templater-${new Date().toISOString().slice(0, 10)}.json`,
+  });
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+async function importJson(file) {
+  let data;
+  try { data = JSON.parse(await file.text()); } catch {}
+  if (!data || data.type !== FILE_TYPE) { await ask({ title: 'Import nicht möglich', text: 'Die Datei ist keine Export-Datei dieser App.', buttons: [['OK', 'cancel']] }); return; }
+  const incoming = Object.fromEntries(Object.entries(data.favs && typeof data.favs === 'object' ? data.favs : {}).map(([n, f]) => [n, { layout: layoutOf(f?.layout).id, set: clean(f?.set) }]));
+  const names = Object.keys(incoming), over = names.filter((n) => favs[n]).length, hasSet = data.set && typeof data.set === 'object';
+  const parts = [hasSet ? 'aktuelle Einstellungen' : '', names.length ? `${names.length} Favorit${names.length === 1 ? '' : 'en'}${over ? ` (${over} überschreiben vorhandene)` : ''}` : ''].filter(Boolean);
+  if (!parts.length) { await ask({ title: 'Import nicht möglich', text: 'Die Datei enthält nichts zum Importieren.', buttons: [['OK', 'cancel']] }); return; }
+  const buttons = [['Importieren', 'all'], ...(hasSet && names.length ? [['Nur Einstellungen', 'set'], ['Nur Favoriten', 'favs']] : []), ['Abbrechen', 'cancel']];
+  const r = await ask({ title: 'Import', text: `Die Datei enthält: ${parts.join(' und ')}. Aktuelle Einstellungen werden bei „Importieren“ ersetzt.`, buttons });
+  if (r.action === 'cancel') return;
+  if (r.action !== 'set' && names.length) {
+    Object.assign(favs, incoming);
+    store('jt-favs', favs);
+    favList(favSel.value);
+    favState();
+  }
+  if (r.action !== 'favs' && hasSet) {
+    apply(clean(data.set), layoutOf(data.layout));
+    favCur = '';
+    favList();
+    base = snap();
+  }
+}
+const picker = Object.assign(document.createElement('input'), { type: 'file', accept: 'application/json,.json', hidden: true });
+picker.addEventListener('change', () => { if (picker.files[0]) importJson(picker.files[0]); picker.value = ''; });
+const io = Object.assign(document.createElement('div'), { className: 'tools two' });
+io.append(btn('Export (JSON)', exportJson), btn('Import (JSON)', () => picker.click()), picker);
+tools.after(io);
+
 // Breite der Seitenleiste: am Griff ziehen, Doppelklick setzt zurück; wird gemerkt
 const PANEL_W = [240, 640, 320]; // min, max, Standard in px
 const setPanelW = (w) => {
