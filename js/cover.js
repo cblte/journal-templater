@@ -143,6 +143,24 @@ function glyph(i, x, y, u, fg, set = 'bujo') {
   ][i];
 }
 
+// Breite einer Textzeile in mm: gemessen (Canvas, wenn verfügbar), sonst geschätzt
+let cv;
+function measure(str, size, font) {
+  const fnt = FONT[font] || FONT.jost;
+  try {
+    cv ||= document.createElement('canvas').getContext('2d');
+    if (cv) { cv.font = `${fnt[2] ? 'italic ' : ''}100px ${fnt[1]}`; const w = cv.measureText(str).width; if (w > 0) return (w / 100) * size; }
+  } catch {}
+  return str.length * size * 0.56;
+}
+// Rahmen um Titel (und Untertitel): einfach oder doppelt (außen doppelt so dick wie innen); ox/oy/ow/oh = Rahmen um den Text mit Abstand pad
+function frameArt(kind, box, pad, w, fg) {
+  const [x0, y0, x1, y1] = [box[0] - pad, box[1] - pad, box[2] + pad, box[3] + pad], r = (x, y, ww, hh, sw) => `<rect x="${f(x)}" y="${f(y)}" width="${f(ww)}" height="${f(hh)}" fill="none" stroke="${fg}" stroke-width="${f(sw)}"/>`;
+  if (kind === 'simple') return r(x0, y0, x1 - x0, y1 - y0, w);
+  const g = Math.max(1, w * 3); // Abstand zwischen den Linien
+  return r(x0 - g, y0 - g, x1 - x0 + 2 * g, y1 - y0 + 2 * g, w * 2) + r(x0, y0, x1 - x0, y1 - y0, w);
+}
+
 function text(t, { x, y, size, align, font, fg, spacing = 1.15, top, key }, ctx) {
   const lines = String(t || '').split(/\||\n/), lh = size * spacing, fnt = FONT[font] || FONT.jost;
   if (!lines.some((l) => l.trim())) return { svg: '', fg };
@@ -208,7 +226,23 @@ export function render(s) {
   const ctx = mkCtx(lumAt), ctxIn = mkCtx(() => base); // Innenseite: kein Bild
   const T = (str, o) => text(str, { fg, ...o }, ctx);
   const title = T(s.title, { key: 'title', x: tx, y: ty, size: s.titleSize, align: s.titleAlign, font: s.titleFont });
+  // Rahmen um Titel (+ Untertitel): Textfläche aus Zeilenbreiten und -höhen
+  let frame = '';
+  if (s.titleFrame && s.titleFrame !== 'none' && String(s.title || '').trim()) {
+    const box = (str, x, y, size, align, font, centered) => {
+      const ls = String(str || '').split(/\||\n/), lh = size * (centered ? 1.15 : 1.45), wd = Math.max(...ls.map((l) => measure(l, size, font)));
+      const half = ((ls.length - 1) / 2) * lh, x0 = { left: x, center: x - wd / 2, right: x - wd }[align];
+      return [x0, y - half + size * 0.35 - size * 0.75, x0 + wd, y + half + size * 0.35 + size * 0.22];
+    };
+    let b = box(s.title, tx, ty, s.titleSize, s.titleAlign, s.titleFont, true);
+    if (s.titleFrameSub && String(s.sub || '').trim()) {
+      const c = box(s.sub, sx, sy, s.subSize, s.titleAlign, s.subFont, true);
+      b = [Math.min(b[0], c[0]), Math.min(b[1], c[1]), Math.max(b[2], c[2]), Math.max(b[3], c[3])];
+    }
+    frame = frameArt(s.titleFrame, b, s.titleFramePad, s.titleFrameW, title.fg);
+  }
   const art =
+    frame +
     title.svg +
     (s.rule ? `<path d="M${f(tx + anchorX)} ${f(ry)}h${ruleW}" stroke="${title.fg}" stroke-width="0.6"/>` : '') +
     T(s.sub, { key: 'sub', x: sx, y: sy, size: s.subSize, align: s.titleAlign, font: s.subFont }).svg +
