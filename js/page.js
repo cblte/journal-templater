@@ -215,6 +215,8 @@ function counts({ nx, ny, gx, gy }, skip, gap, cut = 0) {
 
 // Eine Seite an Position (ox, oy). side: 'L' (Falz rechts) oder 'R' (Falz links).
 export function page({ id, label, side, ox = 0, oy = 0, w, h }, set) {
+  // Seiten mit Vordruck (Monatsübersicht 2|3, Check-in/Brain Dump 4|5) bekommen ein eigenes Raster, damit alles draufpasst (0 = wie das Muster)
+  if (+set.vdGap > 0 && ((set.monthView && (label === 2 || label === 3)) || (set.checkin && (label === 4 || label === 5)))) set = { ...set, gap: +set.vdGap };
   const left = side === 'L';
   // Außenrand liegt bei linken Seiten links, bei rechten Seiten rechts
   const ml = left ? set.mo : set.mi, mr = left ? set.mi : set.mo;
