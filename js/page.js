@@ -213,10 +213,22 @@ function counts({ nx, ny, gx, gy }, skip, gap, cut = 0) {
   return out;
 }
 
+// Raster je Doppelseite: Zeilen "N=Abstand [Muster]", N = Doppelseite (1 = Seite 2|3, 2 = Seite 4|5 …; 0 = Seite 1, letzte Seite = 2 × Blätter)
+const TYPES = ['lines', 'grid', 'cells', 'dots', 'blank'];
+function spreadOverride(text, label) {
+  for (const l of String(text || '').split(/[;\n]/)) {
+    const m = l.match(/^\s*(\d+)\s*[=:]\s*(\d+(?:\.\d+)?)?\s*(\w+)?\s*$/);
+    if (m && +m[1] === Math.floor(label / 2)) return { gap: +m[2] || 0, type: TYPES.includes(m[3]) ? m[3] : '' };
+  }
+  return null;
+}
+
 // Eine Seite an Position (ox, oy). side: 'L' (Falz rechts) oder 'R' (Falz links).
 export function page({ id, label, side, ox = 0, oy = 0, w, h }, set) {
   // Seiten mit Vordruck (Monatsübersicht 2|3, Check-in/Brain Dump 4|5) bekommen ein eigenes Raster, damit alles draufpasst (0 = wie das Muster)
   if (+set.vdGap > 0 && ((set.monthView && (label === 2 || label === 3)) || (set.checkin && (label === 4 || label === 5)))) set = { ...set, gap: +set.vdGap };
+  const ov = spreadOverride(set.spreads, label);
+  if (ov) set = { ...set, gap: ov.gap || set.gap, type: ov.type || set.type };
   const left = side === 'L';
   // Außenrand liegt bei linken Seiten links, bei rechten Seiten rechts
   const ml = left ? set.mo : set.mi, mr = left ? set.mi : set.mo;
