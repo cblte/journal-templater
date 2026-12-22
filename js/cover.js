@@ -165,7 +165,10 @@ export function render(s) {
   const [fx, fy] = at('front', s.freeX, s.freeY), [bx, by] = at('back', s.backX, s.backY);
   const [cx0, cy0] = at(s.creditSide === 'back' ? 'back' : 'front', s.creditX, s.creditY);
   const ruleW = 18, anchorX = { left: 0, center: -ruleW / 2, right: -ruleW }[s.titleAlign];
-  const lines = String(s.title || '').split(/\||\n/).length, ry = ty + ((lines - 1) / 2) * s.titleSize * 1.15 + s.titleSize * 0.75;
+  const lines = String(s.title || '').split(/\||\n/).length, half = ((lines - 1) / 2) * s.titleSize * 1.15;
+  // Strich mittig in der Lücke zwischen Titel und Untertitel (Grundlinie unten, Oberkante etwa 0,7 × Größe darüber); ohne Untertitel knapp unter dem Titel
+  const tBot = ty + half + s.titleSize * 0.35, tTop = ty - half - s.titleSize * 0.35, sBot = sy + s.subSize * 0.35, sTop = sy - s.subSize * 0.35;
+  const ry = !String(s.sub || '').trim() ? ty + half + s.titleSize * 0.75 : sy >= ty ? (tBot + sTop) / 2 : (sBot + tTop) / 2;
   // Bildfläche je nach Modus und Platzierung (Zoom, Verschiebung in % der Fläche)
   const box = imageBox(s);
   let place = null;
