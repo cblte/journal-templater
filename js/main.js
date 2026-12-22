@@ -29,7 +29,7 @@ const DEFAULTS = {
   cMarks: true, staples: true, stapleInset: 30, stapleLen: 10,
   ciOn: false, mvGap: 5, mvType: 'auto', ciGap: 5, ciType: 'auto', bdDivider: false, ciHint1: 'Was hat mich beschäftigt? Wie war mein Stresslevel?', ciHint2: 'Schlaf, Bewegung, Zipperlein – was fällt auf?', ciHint3: 'Wie liefen meine Routinen und Beziehungen? Was war mir wichtig?', ciTitleHint: 'Was lief nicht gut? Was ändere ich?', ciHintSize: 2.6, ciHintFont: 'jost', ciTitleA: 'l', ciH1A: 'l', ciH2A: 'l', ciH3A: 'l', bdTitleA: 'l', bdH1A: 'l', bdH2A: 'l', ciTitleX: 0, ciTitleY: 1, ciH1X: 0, ciH1Y: 1, ciH2X: 0, ciH2Y: 1, ciH3X: 0, ciH3Y: 1, bdTitleX: 0, bdTitleY: 1, bdH1X: 0, bdH1Y: 1, bdH2X: 0, bdH2Y: 1, ciTitle: 'Monats-Fazit', ciH1: 'Kopf & Stimmung', ciH2: 'Körper & Energie', ciH3: 'Umfeld & Alltag', bdTitle: 'Brain Dump', bdH1: 'Arbeit', bdH2: 'Privat / Admin', ciFont: 'serif', ciSize: 5.5, ciTitleSize: 8, ciRuleW: 0.3,
   mvOn: false, mvMonth: new Date().getMonth(), mvYear: new Date().getFullYear(), mvWeekendBg: true, mvWeekend: '#f0f0f0', mvWeekendTone: 'soft', mvHabits: 5, mvHabitGrid: true, mvCal: false, mvRule: false, mvRuleTone: 'main', mvRuleColor: '#8c8c8c', mvRuleW: 0.3, mvCalPage: '2', mvText2: 'Highlights', mvDayLetter: true, mvTitleTone: 'main', mvTitleColor: '#3E5669', mvTextTone: 'default', mvTextColor: '#444444', mvMonthSize: 9, mvNumSize: 2.9, mvDaySize: 2.9, mvText2Size: 4.5, mvHead3Size: 9, mvText3Size: 3, mvCalSize: 2.75, mvPos2: false, mvPos3: false, mvText2Font: 'serif', mvHead3Font: 'serif', mvText3Font: 'jost', mvText2X: 0, mvText2Y: 0, mvHead3: '', mvText3: '', mvMonthX: 5, mvMonthY: 5, mvNumX: 0, mvHead3X: 0, mvHead3Y: 0, mvText3X: 0, mvText3Y: 0, mvMonthFont: 'serif', mvDayFont: 'jost', mvNumFont: 'jost',
-  inOn: false, inLFont: 'auto', inRFont: 'auto', inFont: 'jost', inFlip: 'short', inKeyNames: KEY_NAMES.join('\n'), inLKey: false, inLKeySize: 3.2, inRKey: false, inRKeySize: 3.2,
+  inOn: false, inLFont: 'auto', inRFont: 'auto', inFont: 'jost', inKeySet: 'bujo', inFlip: 'short', inKeyNames: KEY_NAMES.join('\n'), inLKey: false, inLKeySize: 3.2, inRKey: false, inRKeySize: 3.2,
   inLHead: 'Notizen', inLHeadSize: 6, inLPattern: 'lines', inLGap: 7, inLRuler: 'outer', inLRulerInset: 0, inLRulerShift: 0, inLText: '', inLSize: 3.5, inLAlign: 'left', inLX: 12, inLY: 40,
   inRHead: '', inRHeadSize: 6, inRPattern: 'dots', inRGap: 5, inRRuler: 'none', inRRulerInset: 0, inRRulerShift: 0, inRText: '', inRSize: 3.5, inRAlign: 'left', inRX: 12, inRY: 40,
   flip: 'short', numBg: true, numPlace: 'grid', numDist: 6, numColor: '#c8c8c8', foldMarks: true, frame: false, frameLen: 1, guides: false, tints: false, snap: true, testPrint: false,
@@ -124,6 +124,7 @@ const FIELDS = [
   ['Innenseite', [
     ['inOn', 'Innenseite drucken (2. Seite)', 'checkbox', {}, 'cover'],
     ['inFont', 'Schrift', 'select', SEL(FONTS), (s) => s.inOn],
+    ['inKeySet', 'Legende: Symbole', 'select', SEL({ bujo: 'Bullet Journal', box: 'Kästchen', simple: 'Einfach' }), (s) => s.inOn && (s.inLKey || s.inRKey)],
     ['inKeyNames', 'Legende: Namen (eine Zeile je Zeichen)', 'textarea', {}, (s) => s.inOn && (s.inLKey || s.inRKey)],
     ['inFlip', 'Wenden über', 'select', SEL({ short: 'Kurze Kante', long: 'Lange Kante' }), (s) => s.inOn],
   ]],
@@ -260,6 +261,8 @@ try {
   const saved = JSON.parse(localStorage.getItem('jt-settings'));
   // Alte Einstellungen (vor dem Raster-Feld) hatten numOff/numX = −2: verwerfen, sonst sitzt die Zahl versetzt
   if (saved && 'numOff' in saved) { delete saved.numOff; delete saved.numX; }
+  // Legendennamen waren früher englisch: unveränderte alte Standardliste durch die deutsche ersetzen
+  if (saved?.inKeyNames === 'Task\nEvent\nAppointment\nIn progress\nCompleted\nCancelled\nMigrated\nNote\nIdea\nExplore\nUrgent') delete saved.inKeyNames;
   Object.assign(set, saved);
 } catch {}
 const START = LAYOUTS[1]; // Standard-Layout: A6 auf A4

@@ -112,10 +112,24 @@ function colors(s) {
 // Text mit Zeilenumbruch (Enter oder „|"), Block um (x, y) vertikal zentriert (top: erste Zeile bei y); x% / y% beziehen sich auf die Cover-Seite.
 // ctx.fgFor(Rahmen, Wunschfarbe) wählt die lesbare Farbe, ctx.outline(Farbe) liefert die Kontur-Attribute.
 // Bullet-Journal-Key: Zeichen (u = halbe Zeichengröße) und vorkonfigurierte Namen in derselben Reihenfolge
-export const KEY_NAMES = ['Task', 'Event', 'Appointment', 'In progress', 'Completed', 'Cancelled', 'Migrated', 'Note', 'Idea', 'Explore', 'Urgent'];
-function glyph(i, x, y, u, fg) {
+export const KEY_NAMES = ['Aufgabe', 'Ereignis', 'Termin', 'In Arbeit', 'Erledigt', 'Abgesagt', 'Verschoben', 'Notiz', 'Idee', 'Recherche', 'Dringend'];
+function glyph(i, x, y, u, fg, set = 'bujo') {
   const p = (a, b) => `${f(x + a * u)} ${f(y + b * u)}`, ring = (r, fill) => `<circle cx="${f(x)}" cy="${f(y)}" r="${f(r * u)}"${fill ? ` fill="${fg}"` : ''}/>`;
   const line = (d) => `<path d="${d}"/>`;
+  const box = `<rect x="${f(x - 0.65 * u)}" y="${f(y - 0.65 * u)}" width="${f(1.3 * u)}" height="${f(1.3 * u)}"/>`;
+  const diamond = (fill) => `<path d="M${p(0, -0.85)}L${p(0.85, 0)}L${p(0, 0.85)}L${p(-0.85, 0)}Z"${fill ? ` fill="${fg}"` : ''}/>`;
+  const star = (fill) => `<path d="M${Array.from({ length: 10 }, (_, k) => { const a = (-90 + 36 * k) * Math.PI / 180, r = k % 2 ? 0.4 : 0.95; return p(r * Math.cos(a), r * Math.sin(a)); }).join('L')}Z"${fill ? ` fill="${fg}"` : ''}/>`;
+  const check = line(`M${p(-0.45, 0.05)}L${p(-0.1, 0.45)}L${p(0.5, -0.45)}`), cross = line(`M${p(-0.45, -0.45)}L${p(0.45, 0.45)}M${p(0.45, -0.45)}L${p(-0.45, 0.45)}`);
+  const arrow = line(`M${p(-0.55, 0)}H${f(x + 0.55 * u)}M${p(0.1, -0.45)}L${p(0.55, 0)}L${p(0.1, 0.45)}`);
+  const magnifier = `<circle cx="${f(x - 0.15 * u)}" cy="${f(y - 0.15 * u)}" r="${f(0.5 * u)}"/>${line(`M${p(0.22, 0.22)}L${p(0.8, 0.8)}`)}`;
+  const urgent = `${line(`M${p(0, -0.9)}V${f(y + 0.3 * u)}`)}<circle cx="${f(x)}" cy="${f(y + 0.8 * u)}" r="${f(0.2 * u)}" fill="${fg}" stroke="none"/>`;
+  const note = line(`M${p(-0.7, -0.25)}H${f(x + 0.7 * u)}M${p(-0.7, 0.25)}H${f(x + 0.7 * u)}`);
+  // Kästchen: Aufgaben als Checkbox-Familie; Einfach: klare Formen ohne Spielerei
+  if (set === 'box') {
+    return [box, ring(0.7), diamond(), `${box}<path d="M${p(-0.65, -0.65)}L${p(0, -0.65)}L${p(0, 0.65)}L${p(-0.65, 0.65)}Z" fill="${fg}"/>`, box + check, box + cross, box + arrow, note, star(), magnifier,
+      `<path d="M${p(0, -0.85)}L${p(0.85, 0.7)}L${p(-0.85, 0.7)}Z"/>${line(`M${p(0, -0.2)}V${f(y + 0.2 * u)}`)}<circle cx="${f(x)}" cy="${f(y + 0.45 * u)}" r="${f(0.1 * u)}" fill="${fg}" stroke="none"/>`][i];
+  }
+  if (set === 'simple') return [ring(0.55, 1), ring(0.7), diamond(1), `${ring(0.7)}<path d="M${p(0, -0.7)}A${f(0.7 * u)} ${f(0.7 * u)} 0 0 1 ${p(0, 0.7)}Z" fill="${fg}"/>`, check, cross, arrow, note, star(1), magnifier, urgent][i];
   return [
     ring(0.45, 1), ring(0.7), `<rect x="${f(x - 0.65 * u)}" y="${f(y - 0.65 * u)}" width="${f(1.3 * u)}" height="${f(1.3 * u)}"/>`,
     `${ring(0.7)}<path d="M${p(0, -0.7)}A${f(0.7 * u)} ${f(0.7 * u)} 0 0 0 ${p(0, 0.7)}Z" fill="${fg}"/>`,
@@ -253,7 +267,7 @@ export function render(s) {
         names.slice(0, KEY_NAMES.length).forEach((name, i) => {
           if (!name.trim()) return;
           const cy = ay + pitch / 2 + n++ * pitch;
-          out += glyph(i, ax + sz * 0.5, cy, sz * 0.5, fg) + T(name, { x: ax + sz * 1.6, y: cy, size: sz, align: 'left', font: s[k + 'Font'] && s[k + 'Font'] !== 'auto' ? s[k + 'Font'] : s.inFont }, ctxIn).svg;
+          out += glyph(i, ax + sz * 0.5, cy, sz * 0.5, fg, s.inKeySet) + T(name, { x: ax + sz * 1.6, y: cy, size: sz, align: 'left', font: s[k + 'Font'] && s[k + 'Font'] !== 'auto' ? s[k + 'Font'] : s.inFont }, ctxIn).svg;
         });
         out += '</g>';
         ay += n * pitch + 3; ah -= n * pitch + 3;
