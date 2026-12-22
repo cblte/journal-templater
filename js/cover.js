@@ -182,7 +182,16 @@ export function bookStats(s) {
     ['statWidth', 'Strichstärke', `${nr(s.width)} mm`],
     ['statMargins', 'Ränder', margins],
   ];
-  return rows.filter(([k]) => s[k]).map(([, name, v]) => `${name}: ${v}`).join('\n');
+  const items = rows.filter(([k]) => s[k]).map(([, name, v]) => `${name}: ${v}`);
+  if (s.statsFlow !== 'inline') return items.join('\n');
+  // Fließtext: Angaben hintereinander mit „·“, automatisch nach Wörtern umbrochen bei ca. 85 % der Seitenbreite (eine Zeile beginnt nie mit „·“)
+  const max = PANEL * 0.85, lines = [''];
+  for (const w of items.join(' · ').split(' ')) {
+    const cur = lines[lines.length - 1];
+    if (cur && measure(`${cur} ${w}`, s.statsSize, s.statsFont) > max) lines.push(w === '·' ? '' : w);
+    else lines[lines.length - 1] = cur ? `${cur} ${w}` : w;
+  }
+  return lines.filter(Boolean).map((l) => l.replace(/ ·$/, '')).join('\n');
 }
 
 function text(t, { x, y, size, align, font, fg, spacing = 1.15, top, key }, ctx) {
