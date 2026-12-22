@@ -328,12 +328,24 @@ export function render(s) {
         out += '</g>';
         ay += n * pitch + 3; ah -= n * pitch + 3;
       }
-      const g = s[k + 'Gap'], pat = s[k + 'Pattern'];
+      const g = s[k + 'Gap'], pat = s[k + 'Pattern'], pat0 = out.length;
+      // Freitext: Muster dort aussparen, wo der Text steht (Klappentext ohne Linien/Kästchen dahinter)
+      let hole = '';
+      if (s.inClear && String(s[k + 'Text'] || '').trim()) {
+        const tx = x0 + (s[k + 'X'] / 100) * PANEL, ty = oy + (s[k + 'Y'] / 100) * H, sz = s[k + 'Size'], fnt = s[k + 'Font'] && s[k + 'Font'] !== 'auto' ? s[k + 'Font'] : s.inFont;
+        const ls = String(s[k + 'Text']).split(/\||\n/), wd = Math.max(...ls.map((l) => measure(l, sz, fnt))), lh = sz * 1.45, pad = 2.5;
+        const bx0 = { left: tx, center: tx - wd / 2, right: tx - wd }[s[k + 'Align']] - pad, by0 = ty - sz * 0.45 - pad;
+        hole = `M${f(bx0)} ${f(by0)}h${f(wd + 2 * pad)}v${f((ls.length - 1) * lh + sz * 0.6 + 2 * pad)}h${f(-(wd + 2 * pad))}Z`;
+      }
       if (pat !== 'none' && g >= 2) {
         const rows = Array.from({ length: Math.floor(ah / g) + 1 }, (_, r) => ay + r * g), cols = Math.floor(aw / g);
         if (pat === 'lines' || pat === 'grid') out += `<path d="${rows.map((y) => `M${f(ax)} ${f(y)}h${f(cols * g)}`).join('')}" stroke="${G}" stroke-width="0.2" fill="none"/>`;
         if (pat === 'grid') out += `<path d="${Array.from({ length: cols + 1 }, (_, c) => `M${f(ax + c * g)} ${f(ay)}v${f((rows.length - 1) * g)}`).join('')}" stroke="${G}" stroke-width="0.2" fill="none"/>`;
         if (pat === 'dots') out += `<path d="${rows.map((y) => `M${f(ax)} ${f(y)}h${f(cols * g + 0.01)}`).join('')}" stroke="${G}" stroke-width="0.5" stroke-linecap="round" stroke-dasharray="0 ${g}" fill="none"/>`;
+      }
+      if (hole && out.length > pat0) {
+        const id = `hole${k}`;
+        out = out.slice(0, pat0) + `<clipPath id="${id}"><path clip-rule="evenodd" d="M${f(x0 - 5)} ${f(oy - 5)}h${f(PANEL + 10)}v${f(H + 10)}h${f(-(PANEL + 10))}Z${hole}"/></clipPath><g clip-path="url(#${id})">${out.slice(pat0)}</g>`;
       }
       if (rul && rul !== 'none') {
         // Lineal in mm: Teilstriche am Rand nach innen, Zahlen je cm; Länge auf volle cm gekürzt
