@@ -11,6 +11,9 @@ export function blocks(label, { nx, ny, gx, gy }, set, skip, cut) {
   const pos = (k) => [+set[k + 'X'] || 0, +set[k + 'Y'] || 0]; // Versatz in mm
   // Ausrichtung je Text (links/Mitte/rechts) innerhalb der Spalte [xl, xr]; Versatz dx kommt dazu
   const at = (k, xl, xr, dx) => { const a = set[k + 'A']; return a === 'c' ? `x="${f((xl + xr) / 2 + dx)}" text-anchor="middle"` : a === 'r' ? `x="${f(xr - 1 + dx)}" text-anchor="end"` : `x="${f(xl + 1 + dx)}"`; };
+  // Hinweis klein hinter der Überschrift (gleiche Zeile, läuft mit dem Text mit)
+  const [, hfam, hit] = FONT[set.ciHintFont] || FONT.jost;
+  const hint = (h) => String(h || '').trim() ? `<tspan font-family="${hfam}"${hit ? ' font-style="italic"' : ' font-style="normal"'} font-size="${f(+set.ciHintSize > 0 ? +set.ciHintSize : 3)}" fill="#777" dx="2.5">${esc(h)}</tspan>` : '';
   const gap = set.gap, m = +set.mvMonth, color = { main: MONTHS[m][2], dark: MONTHS[m][6] }[set.mvTitleTone] || (set.mvTitleTone === 'custom' ? set.mvTitleColor : '#444444');
   const heads = (label === 4 ? [set.ciH1, set.ciH2, set.ciH3] : [set.bdH1, set.bdH2]).map((t) => t || '');
   const [, fam, it] = FONT[set.ciFont] || FONT.jost;
@@ -23,7 +26,7 @@ export function blocks(label, { nx, ny, gx, gy }, set, skip, cut) {
   const title = label === 4 ? set.ciTitle : set.bdTitle;
   if (title) {
     const y = gy + (row + 2) * gap, [dx, dy] = pos(label === 4 ? 'ciTitle' : 'bdTitle');
-    text += `<text ${at(label === 4 ? 'ciTitle' : 'bdTitle', x0, x1, dx)} y="${f(y - gap * 0.35 + dy)}" ${font} font-size="${f(+set.ciTitleSize > 0 ? +set.ciTitleSize : fs * 1.5)}" fill="${color}">${esc(title)}</text>`;
+    text += `<text ${at(label === 4 ? 'ciTitle' : 'bdTitle', x0, x1, dx)} y="${f(y - gap * 0.35 + dy)}" ${font} font-size="${f(+set.ciTitleSize > 0 ? +set.ciTitleSize : fs * 1.5)}" fill="${color}">${esc(title)}${label === 4 ? hint(set.ciTitleHint) : ''}</text>`;
     row += 3;
   }
   if (label === 5) {
@@ -44,7 +47,7 @@ export function blocks(label, { nx, ny, gx, gy }, set, skip, cut) {
     const [dx, dy] = pos('ciH' + (i + 1));
     const top = gy + (row + i * each) * gap, bot = top + 2 * gap;
     rules += `M${f(x0)} ${f(bot)}H${f(x1)}`;
-    if (t.trim()) text += `<text ${at('ciH' + (i + 1), x0, x1, dx)} y="${f(bot - gap * 0.4 + dy)}" ${font} font-size="${f(fs)}" fill="${color}">${esc(t)}</text>`;
+    if (t.trim()) text += `<text ${at('ciH' + (i + 1), x0, x1, dx)} y="${f(bot - gap * 0.4 + dy)}" ${font} font-size="${f(fs)}" fill="${color}">${esc(t)}${hint(set['ciHint' + (i + 1)])}</text>`;
   });
   return { bg: '', text: bg + text + `<path d="${rules}" stroke="${color}" stroke-width="${w}" fill="none"/>` };
 }
