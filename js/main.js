@@ -1,6 +1,6 @@
 import { render as renderA5, size as sizeA5 } from './a5.js';
 import { render as renderA6, size as sizeA6, perSheet as psA6, mirrored as mirA6 } from './a6.js';
-import { FONTS, KEY_NAMES, dragInfo, hasImage, setImage, clearImage, loadImage, fitZoom, imageBox, view, render as renderCover, size as sizeCover, pageCss as cssCover } from './cover.js';
+import { FONTS, KEY_NAMES, dragInfo, hasImage, setImage, clearImage, loadImage, fitZoom, imageBox, imageRect, view, render as renderCover, size as sizeCover, pageCss as cssCover } from './cover.js';
 import { MONTHS } from './months.js';
 import { INFO } from './info.js';
 import { initZoom } from './zoom.js';
@@ -717,7 +717,7 @@ $('stage').addEventListener('pointerdown', (e) => {
   const movable = svg?.classList.contains('movable') && imageBox(set);
   if (!movable) return;
   e.preventDefault();
-  drag = { x: e.clientX, y: e.clientY, ix: set.imgX, iy: set.imgY, box: movable, mm: svg.viewBox.baseVal.width / svg.clientWidth };
+  drag = { x: e.clientX, y: e.clientY, ix: set.imgX, iy: set.imgY, box: movable, rect: imageRect(set), mm: svg.viewBox.baseVal.width / svg.clientWidth };
   view.dragging = true;
 });
 // Verschiebung dx in mm so korrigieren, dass Mitte oder Kanten des Textes auf Mitte bzw. Seitenkanten der Seite einrasten
@@ -727,6 +727,15 @@ function snapAxis(start, size, d, p0, ps) {
   for (const [from, to] of targets) {
     const off = to - (from + d);
     if (Math.abs(off) <= SNAP_DIST && (!best || Math.abs(off) < Math.abs(best.off))) best = { off, line: to };
+  }
+  return best;
+}
+// Bild: wie snapAxis, aber auf die Kanten und die Mitte der Bildfläche selbst (ohne Randabstand)
+function snapImage(start, size, d, p0, ps) {
+  let best = null;
+  for (const [from, to] of [[start, p0], [start + size, p0 + ps], [start + size / 2, p0 + ps / 2]]) {
+    const off = to - (from + d);
+    if (Math.abs(off) <= SNAP_DIST * 2 && (!best || Math.abs(off) < Math.abs(best.off))) best = { off, line: to };
   }
   return best;
 }
@@ -745,8 +754,18 @@ window.addEventListener('pointermove', (e) => {
     set[xk] = +(drag.ix + (dx / pw) * 100).toFixed(1);
     set[yk] = +(drag.iy + (dy / ph) * 100).toFixed(1);
   } else {
-    set.imgX = +(drag.ix + (((e.clientX - drag.x) * drag.mm) / drag.box[2]) * 100).toFixed(1);
-    set.imgY = +(drag.iy + (((e.clientY - drag.y) * drag.mm) / drag.box[3]) * 100).toFixed(1);
+    // Bild: Mitte und Kanten rasten auf Mitte und Kanten der Bildfläche ein (Seite, Blatt oder Papier)
+    let dx = (e.clientX - drag.x) * drag.mm, dy = (e.clientY - drag.y) * drag.mm;
+    view.snap = null;
+    if (set.snap && drag.rect) {
+      const [bx, by, bw, bh] = drag.box, [rx, ry, rw, rh] = drag.rect;
+      const sx = snapImage(rx, rw, dx, bx, bw), sy = snapImage(ry, rh, dy, by, bh);
+      if (sx) dx += sx.off;
+      if (sy) dy += sy.off;
+      if (sx || sy) view.snap = { x: sx?.line ?? null, y: sy?.line ?? null, inside: false };
+    }
+    set.imgX = +(drag.ix + (dx / drag.box[2]) * 100).toFixed(1);
+    set.imgY = +(drag.iy + (dy / drag.box[3]) * 100).toFixed(1);
   }
   cancelAnimationFrame(frame);
   frame = requestAnimationFrame(() => { syncFields(); draw(); });

@@ -91,6 +91,13 @@ export function imageBox(s) {
   const { DW, DH, ox, oy } = geometry(s);
   return { paper: [0, 0, DW, DH], sheet: [ox, oy, SPREAD.w, SPREAD.h], front: [ox + PANEL, oy, PANEL, SPREAD.h], back: [ox, oy, PANEL, SPREAD.h] }[s.imgMode];
 }
+// Lage des Bildes [x, y, Breite, Höhe] in Entwurfs-mm (null = kein Bild), für das Einrasten beim Ziehen
+export function imageRect(s) {
+  const box = imageBox(s);
+  if (!box || !img.w) return null;
+  const [bx0, by0, bw, bh] = box, sc = Math.max(bw / img.w, bh / img.h) * (s.imgZoom / 100), iw = img.w * sc, ih = img.h * sc;
+  return [bx0 + (bw - iw) / 2 + (s.imgX / 100) * bw, by0 + (bh - ih) / 2 + (s.imgY / 100) * bh, iw, ih];
+}
 // Zoom (%), bei dem das ganze Bild in die Fläche passt (100 % = Fläche gefüllt, Rand wird beschnitten)
 export function fitZoom(s) {
   const b = imageBox(s);
