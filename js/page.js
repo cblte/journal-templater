@@ -4,6 +4,7 @@
 import { FONT } from './fonts.js';
 import { MONTHS } from './months.js';
 import { blocks } from './blocks.js';
+import { week } from './week.js';
 
 const f = (n) => +n.toFixed(3);
 // font-Attribute für eine Schriftwahl (Schlüssel aus fonts.js)
@@ -216,7 +217,11 @@ function counts({ nx, ny, gx, gy }, skip, gap, cut = 0) {
 // Eine Seite an Position (ox, oy). side: 'L' (Falz rechts) oder 'R' (Falz links).
 export function page({ id, label, side, ox = 0, oy = 0, w, h }, set) {
   // Seiten mit Vordruck haben ein eigenes Raster und Muster (Monatsübersicht 2|3, Check-in/Brain Dump 4|5), damit alles draufpasst; 0 bzw. leer = wie das Heft
-  const pre = set.monthView && (label === 2 || label === 3) ? 'mv' : set.checkin && (label === 4 || label === 5) ? 'ci' : '';
+  // Wochenkalender (A5): ab Seite wkFirst je zwei Seiten eine Woche; Monatsübersicht und Check-in gehen vor.
+  // Bei „Woche + Notizen“ ist die rechte Seite eine Notizseite ohne Vordruck, aber mit eigenem Muster (wkN…)
+  const rel = label - (+set.wkFirst || 2), isWeek = set.week && rel >= 0 && label + (rel % 2 ? 0 : 1) <= 4 * set.sheets && !(set.monthView && label <= 3) && !(set.checkin && label >= 4 && label <= 5);
+  const notesPage = isWeek && rel % 2 === 1 && set.wkMode !== 'equal';
+  const pre = set.monthView && (label === 2 || label === 3) ? 'mv' : set.checkin && (label === 4 || label === 5) ? 'ci' : isWeek ? (notesPage ? 'wkN' : 'wk') : '';
   if (pre && (+set[pre + 'Gap'] > 0 || set[pre + 'Type'] > '')) set = { ...set, gap: +set[pre + 'Gap'] || set.gap, type: set[pre + 'Type'] && set[pre + 'Type'] !== 'auto' ? set[pre + 'Type'] : set.type };
   const left = side === 'L';
   // Außenrand liegt bei linken Seiten links, bei rechten Seiten rechts
@@ -241,6 +246,7 @@ export function page({ id, label, side, ox = 0, oy = 0, w, h }, set) {
     ? `<rect x="${f(g.gx - o)}" y="${f(g.gy - o)}" width="${f(g.nx * set.gap + 2 * o)}" height="${f(header + 2 * o)}" fill="${set.headColor}"/>`
     : '';
   const mv = set.monthView && (label === 2 || label === 3) ? monthView(label, g, set, rows)
-    : set.checkin && (label === 4 || label === 5) ? blocks(label, g, set, rows + (top && !header ? numRows : 0), top ? 0 : numRows) : null;
+    : set.checkin && (label === 4 || label === 5) ? blocks(label, g, set, rows + (top && !header ? numRows : 0), top ? 0 : numRows)
+    : isWeek && !notesPage ? week(label, g, set, rows + (top && !header ? numRows : 0), top ? 0 : numRows, Math.floor(rel / 2), rel % 2 === 0) : null;
   return (mv?.bg || '') + head + pattern(id, set, g, rows + (top && !header ? numRows : 0), top ? 0 : numRows) + (set.frame ? corners(g, set.gap, set.frameLen, set.color, f(set.width * 1.5)) : '') + (set.note && set.noteLabels?.includes(label) ? note(set.note, g, set.gap, rows, set.noteLabels.indexOf(label), set.noteLabels.length) : '') + (mv?.text || '') + number(label, side, set, g, header, { y0: oy, y1: oy + h }) + guides;
 }
