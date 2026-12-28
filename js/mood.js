@@ -20,14 +20,14 @@ const pick = (pal, i, n) => pal[n < 2 ? 0 : Math.round((i * (pal.length - 1)) / 
 
 export const size = () => ({ w: 297, h: 210, pw: 148.5 });
 
-// Eine Karte an (ox, oy); second: zweite Monatshälfte (Tage ab mdFrom + Spaltenzahl); notes: Rückseite nur mit Muster und Titel
+// Eine Karte an (ox, oy); second: zweite Monatshälfte (Tage 16 bis Monatsende); notes: Rückseite nur mit Muster und Titel
 function card(set, ox, oy, id, second, notes, mOff = null) { // mOff: Monatsversatz (null = ein Monat für alle Karten)
   const W = 148.5, H = 105, gap = +set.mdGap > 0 ? +set.mdGap : 5, m = Math.max(0, +set.mdMargin || 0);
   const full = grid({ x: 0, y: 0, w: W - 2 * m, h: H - 2 * m }, gap); // größtmögliches Raster auf der A6-Fläche
   const moods = lines(set.mdMoods), habits = lines(set.mdHabits), n = moods.length;
   const pal = PALETTES[set.mdPalette] || [];
   const dt = new Date(+set.mdYear, +set.mdMonth + (mOff || 0), 1), y = dt.getFullYear(), mo = dt.getMonth(), len = new Date(y, mo + 1, 0).getDate();
-  const nd = Math.max(1, Math.min(+set.mdDays || 16, full.nx - 4)); // Tagesspalten
+  const nd = Math.min(16, full.nx - 4); // Tagesspalten: erste Karte 1–15 (Spalte 16 bleibt leer), zweite 16–31, beide gleich breit
   const sw = set.mdHand ? Math.max(1, Math.round(+set.mdHandCols || 2)) : 0; // Streifen links zum Handschreiben von Monat und Jahr
   const L = Math.min(+set.mdLabelCols > 0 ? +set.mdLabelCols : 10, full.nx - nd - sw); // Beschriftungsspalten
   // Die Karte ist nur so groß wie ihr Inhalt (Kopf 2 + Stimmungen + Einflüsse-Band + Gewohnheiten + Zusatzzeilen) und sitzt mittig auf dem A6-Feld
@@ -54,10 +54,10 @@ function card(set, ox, oy, id, second, notes, mOff = null) { // mOff: Monatsvers
   }
 
   // Tagesspalten: Wochentagsbuchstabe und Datum
-  const first = (+set.mdFrom || 1) + (second ? nd : 0);
+  const first = second ? 16 : 1;
   for (let c = 0; c < nd; c++) {
     const d = first + c;
-    if (d > len) break;
+    if (d > len || (!second && d > 15)) break;
     const cx = xd + (c + 0.5) * gap;
     text += `<text x="${f(cx)}" y="${f(cy(0))}" text-anchor="middle" ${font} font-size="${f(fs)}" fill="#444">${LETTERS[new Date(y, mo, d).getDay()]}</text>` +
       `<text x="${f(cx)}" y="${f(cy(1))}" text-anchor="middle" ${font} font-size="${f(fs * 0.85)}" fill="#777">${d}</text>`;
