@@ -1,6 +1,6 @@
 // Wochenkalender (A5): eine Woche je Doppelseite, Seiten (links, rechts) ab Seite wkFirst.
 // notes: links die Woche (Mo–Fr untereinander, Sa | So nebeneinander), rechts eine Notizseite mit eigenem Muster (ohne Vordruck).
-// equal: Woche auf zwei Seiten, jedes Feld gleich hoch (links Mo–Do, rechts Fr–So und Notizen).
+// equal: Woche auf zwei Seiten, jedes Feld gleich hoch (links Mo–Mi, rechts Do, Fr und Sa | So nebeneinander).
 // Kopfzeile: Monat und KW; je Tag eine Überschriftzeile (Wochentag, Tageszahl) unter einer Linie in der Wochenfarbe; darunter schreibt man auf dem Muster.
 import { FONT } from './fonts.js';
 import { MONTHS } from './months.js';
@@ -40,8 +40,8 @@ export function week(label, { nx, ny, gx, gy }, set, skip, cut, i, left) {
     `<tspan font-size="${f(fs * 0.7)}" fill="#777" dx="2.5">KW ${String(isoWeek(thu)).padStart(2, '0')}</tspan></text>`;
   row += 1;
 
-  // Felder: Zeilen aus Tagen (zwei Tage = Spalten nebeneinander); null = Notizfeld
-  const rowsOf = !equal ? [[0], [1], [2], [3], [4], [5, 6]] : left ? [[0], [1], [2], [3]] : [[4], [5], [6], [null]];
+  // Felder: Zeilen aus Tagen (zwei Tage = Spalten nebeneinander)
+  const rowsOf = !equal ? [[0], [1], [2], [3], [4], [5, 6]] : left ? [[0], [1], [2]] : [[3], [4], [5, 6]];
   const each = Math.floor((ny - cut - row) / rowsOf.length); // alle Felder gleich hoch; übrige Zeilen bleiben unten frei
   if (each < 3) return { bg: '', text };
   const c = Math.floor((nx - 1) / 2); // Spaltenbreite bei Sa | So, dazwischen mindestens eine Zelle Steg
@@ -52,8 +52,8 @@ export function week(label, { nx, ny, gx, gy }, set, skip, cut, i, left) {
       const xa = cols.length > 1 ? (k ? x1 - c * gap : x0) : x0, xb = cols.length > 1 ? xa + c * gap : x1;
       rules += `M${f(xa)} ${f(top)}H${f(xb)}`; // Linie über dem Tag, darunter Wochentag und Zahl
       // Wochentag (zwei Buchstaben, fett) und zweistellige Tageszahl ohne Punkt
-      const label = d === null ? esc(set.wkNotes || '') : `<tspan font-weight="700">${DAYS[d].slice(0, 2)}</tspan><tspan dx="1.5">${String(day(d).getDate()).padStart(2, '0')}</tspan>`;
-      if (label) text += `<text x="${f(xa + 1 + dx)}" y="${f(bot - 0.8 + dy)}" ${font} font-size="${f(fs)}" fill="${color}">${label}</text>`;
+      const label = `<tspan font-weight="700">${DAYS[d].slice(0, 2)}</tspan><tspan dx="1.5">${String(day(d).getDate()).padStart(2, '0')}</tspan>`;
+      text += `<text x="${f(xa + 1 + dx)}" y="${f(bot - 0.8 + dy)}" ${font} font-size="${f(fs)}" fill="${color}">${label}</text>`;
     });
   });
   return { bg: '', text: text + `<path d="${rules}" stroke="${color}" stroke-width="${w}" fill="none"/>` };
