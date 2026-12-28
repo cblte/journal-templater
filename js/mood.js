@@ -82,9 +82,9 @@ function card(set, ox, oy, id, second, notes, mOff = null) { // mOff: Monatsvers
   // kräftigere Linien: unter Kopf, unter den Stimmungsreihen, unter dem Einflüsse-Band; senkrecht zwischen Text und Tagen
   const x1 = gx + nx * gap;
   let d = `M${f(xd)} ${f(gy)}V${f(yb)}`;
-  if (sw) { // Streifen: farbige Fläche mit kleinem Hinweis (von unten nach oben gelesen), Trennlinie rechts davon
+  if (sw) { // Streifen: farbige Fläche mit kleinem Hinweis (von oben nach unten gelesen, linksbündig = Anfang oben), Trennlinie rechts davon
     out += `<rect x="${f(gx)}" y="${f(gy)}" width="${f(sw * gap)}" height="${f(ny * gap)}" fill="${set.mdBand}"/>`;
-    if (set.mdHandHint) text += `<text transform="translate(${f(gx + (sw * gap) / 2 + fs * 0.3)} ${f(gy + (ny * gap) / 2)}) rotate(-90)" text-anchor="middle" ${font} font-size="${f(fs * 0.85)}" fill="#8a8a8a">${esc(set.mdHandHint)}</text>`;
+    if (set.mdHandHint) text += `<text transform="translate(${f(gx + (sw * gap) / 2 - fs * 0.3)} ${f(gy + pad)}) rotate(90)" ${font} font-size="${f(fs * 0.85)}" fill="#8a8a8a">${esc(set.mdHandHint)}</text>`;
     d += `M${f(bx)} ${f(gy)}V${f(yb)}`;
   }
   for (const r of [2, rb, rb + 1]) if (r <= ny) d += `M${f(bx)} ${f(rowY(r))}H${f(x1)}`;
