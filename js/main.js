@@ -221,7 +221,7 @@ const FIELDS = [
   ]],
   ['Moodtracker', [
     ['mdCards', 'Karten je A4-Blatt', 'select', SEL({ 4: '4', 2: '2', 1: '1' })],
-    ['mdSplit', 'Karten', 'select', SEL({ same: 'alle gleich', halves: 'links 1. Hälfte, rechts 2. Hälfte' }), (s) => s.mdCards > 1],
+    ['mdSplit', 'Karten', 'select', SEL({ same: 'alle gleich', halves: 'links 1. Hälfte, rechts 2. Hälfte', months: 'jede Karte ein anderer Monat' }), (s) => s.mdCards > 1],
     ['mdBack', 'Rückseite', 'select', SEL({ second: 'zweite Monatshälfte', same: 'gleich wie vorn', notes: 'Notizen (nur Raster)', none: 'keine (einseitig)' })],
     ['mdFlip', 'Wenden über', 'select', SEL({ short: 'Kurze Kante', long: 'Lange Kante' }), (s) => s.mdBack !== 'none'],
     ['mdNotesTitle', 'Notizen: Titel', 'text', {}, (s) => s.mdBack === 'notes'],

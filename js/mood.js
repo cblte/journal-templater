@@ -3,6 +3,7 @@
 // Alles liegt auf einem Raster aus ganzen Zellen (Karo), Linien und Bänder darüber.
 import { FONT } from './fonts.js';
 import { grid, pattern } from './page.js';
+import { MONTHS } from './months.js';
 
 const f = (n) => +n.toFixed(3);
 const esc = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;');
@@ -20,12 +21,12 @@ const pick = (pal, i, n) => pal[n < 2 ? 0 : Math.round((i * (pal.length - 1)) / 
 export const size = () => ({ w: 297, h: 210, pw: 148.5 });
 
 // Eine Karte an (ox, oy); second: zweite Monatshälfte (Tage ab mdFrom + Spaltenzahl); notes: Rückseite nur mit Muster und Titel
-function card(set, ox, oy, id, second, notes) {
+function card(set, ox, oy, id, second, notes, mOff = null) { // mOff: Monatsversatz (null = ein Monat für alle Karten)
   const W = 148.5, H = 105, gap = +set.mdGap > 0 ? +set.mdGap : 5, m = Math.max(0, +set.mdMargin || 0);
   const full = grid({ x: 0, y: 0, w: W - 2 * m, h: H - 2 * m }, gap); // größtmögliches Raster auf der A6-Fläche
   const moods = lines(set.mdMoods), habits = lines(set.mdHabits), n = moods.length;
   const pal = PALETTES[set.mdPalette] || [];
-  const y = +set.mdYear, mo = +set.mdMonth, len = new Date(y, mo + 1, 0).getDate();
+  const dt = new Date(+set.mdYear, +set.mdMonth + (mOff || 0), 1), y = dt.getFullYear(), mo = dt.getMonth(), len = new Date(y, mo + 1, 0).getDate();
   const nd = Math.max(1, Math.min(+set.mdDays || 16, full.nx - 4)); // Tagesspalten
   const L = Math.min(+set.mdLabelCols > 0 ? +set.mdLabelCols : 10, full.nx - nd); // Beschriftungsspalten
   // Die Karte ist nur so groß wie ihr Inhalt (Kopf 2 + Stimmungen + Einflüsse-Band + Gewohnheiten + Zusatzzeilen) und sitzt mittig auf dem A6-Feld
@@ -44,7 +45,7 @@ function card(set, ox, oy, id, second, notes) {
   // Bänder: Titel über den zwei Kopfzeilen, „Einflüsse“ unter den Stimmungsreihen
   const band = (r, rows, label) => `<rect x="${f(gx)}" y="${f(rowY(r))}" width="${f(L * gap)}" height="${f(rows * gap)}" fill="${set.mdBand}"/>` +
     (label ? `<text x="${f(gx + (L * gap) / 2)}" y="${f(rowY(r) + (rows * gap) / 2 + fs * 0.4)}" text-anchor="middle" ${font} font-size="${f(fs * 1.25)}" fill="#444">${esc(label)}</text>` : '');
-  if (!notes) out += band(0, 2, set.mdTitle);
+  if (!notes) out += band(0, 2, mOff !== null ? `${set.mdTitle} ${MONTHS[mo][0]}` : set.mdTitle); // bei mehreren Monaten steht der Monat im Titel
 
   if (notes) { // Notizseite: gleiches Raster, nur Titelband
     const cut = set.mdCut ? `<rect x="${f(cx0)}" y="${f(cy0)}" width="${f(cw)}" height="${f(ch)}" fill="none" stroke="#b0b0b0" stroke-width="0.15" stroke-dasharray="1 1"/>` : '';
@@ -89,13 +90,13 @@ function card(set, ox, oy, id, second, notes) {
 // bei Wenden über die lange Kante steht das Blatt zusätzlich auf dem Kopf
 export function render(set) {
   const cells = [[0, 0], [1, 0], [0, 1], [1, 1]].slice(0, { 1: 1, 2: 2, 4: 4 }[+set.mdCards] || 4);
-  const halves = set.mdSplit === 'halves', svg = (body) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 297 210" width="297mm" height="210mm">${body}</svg>`;
-  const out = [{ title: 'Moodtracker · Vorderseite (A4 quer, A6-Karten)', svg: svg(cells.map(([cx, cy], i) => card(set, cx * 148.5, cy * 105, `md${i}`, halves && cx === 1)).join('')) }];
+  const halves = set.mdSplit === 'halves', months = set.mdSplit === 'months', svg = (body) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 297 210" width="297mm" height="210mm">${body}</svg>`;
+  const out = [{ title: 'Moodtracker · Vorderseite (A4 quer, A6-Karten)', svg: svg(cells.map(([cx, cy], i) => card(set, cx * 148.5, cy * 105, `md${i}`, halves && cx === 1, false, months ? i : null)).join('')) }];
   if (set.mdBack && set.mdBack !== 'none') {
     const back = cells.map(([cx, cy], i) => {
       const second = halves && cx === 1;
       // Rückseite gehört zur Vorderseite der Karte an der gespiegelten Stelle
-      return card(set, (1 - cx) * 148.5, cy * 105, `mb${i}`, set.mdBack === 'same' ? second : !second, set.mdBack === 'notes');
+      return card(set, (1 - cx) * 148.5, cy * 105, `mb${i}`, set.mdBack === 'same' ? second : !second, set.mdBack === 'notes', months ? i : null);
     }).join('');
     out.push({ title: `Moodtracker · Rückseite (Wenden über die ${set.mdFlip === 'long' ? 'lange' : 'kurze'} Kante)`, svg: svg(set.mdFlip === 'long' ? `<g transform="rotate(180 148.5 105)">${back}</g>` : back) });
   }
