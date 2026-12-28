@@ -30,11 +30,13 @@ export function week(label, { nx, ny, gx, gy }, set, skip, cut, i, left) {
   const font = `font-family="${fam}"${it ? ' font-style="italic"' : ''}`;
   const gap = set.gap, x0 = gx, x1 = gx + nx * gap, w = set.wkRuleW > 0 ? set.wkRuleW : set.width;
   const fs = +set.wkSize > 0 ? +set.wkSize : Math.min(gap * 0.9, 5);
+  const pos = (k) => [+set[k + 'X'] || 0, +set[k + 'Y'] || 0]; // Versatz in mm (Schriften sitzen je nach Form unterschiedlich hoch)
+  const [tx, ty] = pos('wkTitle'), [dx, dy] = pos('wkDay');
   const equal = set.wkMode === 'equal';
   let text = '', rules = '', row = skip;
 
   // Kopfzeile (eine Rasterzeile): Monatsname links, daneben die Kalenderwoche; bei zwei Seiten bleibt sie rechts leer, damit alle Felder gleich hoch sind
-  if (left) text += `<text x="${f(x0 + 1)}" y="${f(gy + (row + 1) * gap - gap * 0.6)}" ${font} font-size="${f(+set.wkTitleSize > 0 ? +set.wkTitleSize : fs)}" fill="${color}">${MONTHS[m][0]}` +
+  if (left) text += `<text x="${f(x0 + 1 + tx)}" y="${f(gy + (row + 1) * gap - gap * 0.6 + ty)}" ${font} font-size="${f(+set.wkTitleSize > 0 ? +set.wkTitleSize : fs)}" fill="${color}">${MONTHS[m][0]}` +
     `<tspan font-size="${f(fs * 0.7)}" fill="#777" dx="2.5">KW ${String(isoWeek(thu)).padStart(2, '0')}</tspan></text>`;
   row += 1;
 
@@ -51,7 +53,7 @@ export function week(label, { nx, ny, gx, gy }, set, skip, cut, i, left) {
       rules += `M${f(xa)} ${f(bot)}H${f(xb)}`;
       // Wochentag (zwei Buchstaben, fett) und zweistellige Tageszahl ohne Punkt
       const label = d === null ? esc(set.wkNotes || '') : `<tspan font-weight="700">${DAYS[d].slice(0, 2)}</tspan><tspan dx="1.5">${String(day(d).getDate()).padStart(2, '0')}</tspan>`;
-      if (label) text += `<text x="${f(xa + 1)}" y="${f(bot - gap * 0.4)}" ${font} font-size="${f(fs)}" fill="${color}">${label}</text>`;
+      if (label) text += `<text x="${f(xa + 1 + dx)}" y="${f(bot - gap * 0.4 + dy)}" ${font} font-size="${f(fs)}" fill="${color}">${label}</text>`;
     });
   });
   return { bg: '', text: text + `<path d="${rules}" stroke="${color}" stroke-width="${w}" fill="none"/>` };
