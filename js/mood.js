@@ -22,12 +22,16 @@ export const size = () => ({ w: 297, h: 210, pw: 148.5 });
 // Eine Karte an (ox, oy); second: zweite Monatshälfte (Tage ab mdFrom + Spaltenzahl)
 function card(set, ox, oy, id, second) {
   const W = 148.5, H = 105, gap = +set.mdGap > 0 ? +set.mdGap : 5, m = Math.max(0, +set.mdMargin || 0);
-  const g = grid({ x: ox + m, y: oy + m, w: W - 2 * m, h: H - 2 * m }, gap), { nx, ny, gx, gy } = g;
+  const full = grid({ x: 0, y: 0, w: W - 2 * m, h: H - 2 * m }, gap); // größtmögliches Raster auf der A6-Fläche
   const moods = lines(set.mdMoods), habits = lines(set.mdHabits), n = moods.length;
   const pal = PALETTES[set.mdPalette] || [];
   const y = +set.mdYear, mo = +set.mdMonth, len = new Date(y, mo + 1, 0).getDate();
-  const nd = Math.max(1, Math.min(+set.mdDays || 15, nx - 4)); // Tagesspalten
-  const L = +set.mdLabelCols > 0 ? Math.min(+set.mdLabelCols, nx - nd) : nx - nd; // Beschriftungsspalten (0 = Rest der Breite)
+  const nd = Math.max(1, Math.min(+set.mdDays || 16, full.nx - 4)); // Tagesspalten
+  const L = Math.min(+set.mdLabelCols > 0 ? +set.mdLabelCols : 10, full.nx - nd); // Beschriftungsspalten
+  // Die Karte ist nur so groß wie ihr Inhalt (Kopf 2 + Stimmungen + Einflüsse-Band + Gewohnheiten + Zusatzzeilen) und sitzt mittig auf dem A6-Feld
+  const nx = L + nd, ny = Math.min(full.ny, 3 + n + habits.length + Math.max(0, +set.mdExtra || 0));
+  const cw = nx * gap + 2 * m, ch = ny * gap + 2 * m, cx0 = ox + (W - cw) / 2, cy0 = oy + (H - ch) / 2;
+  const gx = cx0 + m, gy = cy0 + m, g = { nx, ny, gx, gy };
   const [, fam, it] = FONT[set.mdFont] || FONT.jost;
   const font = `font-family="${fam}"${it ? ' font-style="italic"' : ''}`;
   const pad = +set.mdPad >= 0 ? +set.mdPad : 1.5; // Abstand des Textes zur ersten Spalte
@@ -72,7 +76,7 @@ function card(set, ox, oy, id, second) {
   const x1 = gx + nx * gap;
   let d = `M${f(xd)} ${f(gy)}V${f(yb)}`;
   for (const r of [2, rb, rb + 1]) if (r <= ny) d += `M${f(gx)} ${f(rowY(r))}H${f(x1)}`;
-  const cut = set.mdCut ? `<rect x="${f(ox)}" y="${f(oy)}" width="${W}" height="${H}" fill="none" stroke="#b0b0b0" stroke-width="0.15" stroke-dasharray="1 1"/>` : '';
+  const cut = set.mdCut ? `<rect x="${f(cx0)}" y="${f(cy0)}" width="${f(cw)}" height="${f(ch)}" fill="none" stroke="#b0b0b0" stroke-width="0.15" stroke-dasharray="1 1"/>` : '';
   return out + text + `<path d="${d}" stroke="${set.mdRuleColor}" stroke-width="${set.mdRuleW}" fill="none"/>` + cut;
 }
 
