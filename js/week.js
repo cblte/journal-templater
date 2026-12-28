@@ -36,7 +36,7 @@ export function week(label, { nx, ny, gx, gy }, set, skip, cut, i, left) {
   let text = '', rules = '', row = skip;
 
   // Kopfzeile (eine Rasterzeile): Monatsname links, daneben die Kalenderwoche; bei zwei Seiten bleibt sie rechts leer, damit alle Felder gleich hoch sind
-  if (left) text += `<text x="${f(x0 + 1 + tx)}" y="${f(gy + (row + 1) * gap - gap * 0.6 + ty)}" ${font} font-size="${f(+set.wkTitleSize > 0 ? +set.wkTitleSize : fs)}" fill="${color}">${MONTHS[m][0]}` +
+  if (left) text += `<text x="${f(x0 + 1 + tx)}" y="${f(gy + (row + 1) * gap - 0.8 + ty)}" ${font} font-size="${f(+set.wkTitleSize > 0 ? +set.wkTitleSize : fs)}" fill="${color}">${MONTHS[m][0]}` +
     `<tspan font-size="${f(fs * 0.7)}" fill="#777" dx="2.5">KW ${String(isoWeek(thu)).padStart(2, '0')}</tspan></text>`;
   row += 1;
 
@@ -53,7 +53,7 @@ export function week(label, { nx, ny, gx, gy }, set, skip, cut, i, left) {
       rules += `M${f(xa)} ${f(bot)}H${f(xb)}`;
       // Wochentag (zwei Buchstaben, fett) und zweistellige Tageszahl ohne Punkt
       const label = d === null ? esc(set.wkNotes || '') : `<tspan font-weight="700">${DAYS[d].slice(0, 2)}</tspan><tspan dx="1.5">${String(day(d).getDate()).padStart(2, '0')}</tspan>`;
-      if (label) text += `<text x="${f(xa + 1 + dx)}" y="${f(bot - gap * 0.4 + dy)}" ${font} font-size="${f(fs)}" fill="${color}">${label}</text>`;
+      if (label) text += `<text x="${f(xa + 1 + dx)}" y="${f(bot - 0.8 + dy)}" ${font} font-size="${f(fs)}" fill="${color}">${label}</text>`;
     });
   });
   return { bg: '', text: text + `<path d="${rules}" stroke="${color}" stroke-width="${w}" fill="none"/>` };
