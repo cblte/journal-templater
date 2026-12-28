@@ -19,8 +19,8 @@ const pick = (pal, i, n) => pal[n < 2 ? 0 : Math.round((i * (pal.length - 1)) / 
 
 export const size = () => ({ w: 297, h: 210, pw: 148.5 });
 
-// Eine Karte an (ox, oy); second: zweite Monatshälfte (Tage ab mdFrom + Spaltenzahl)
-function card(set, ox, oy, id, second) {
+// Eine Karte an (ox, oy); second: zweite Monatshälfte (Tage ab mdFrom + Spaltenzahl); notes: Rückseite nur mit Muster und Titel
+function card(set, ox, oy, id, second, notes) {
   const W = 148.5, H = 105, gap = +set.mdGap > 0 ? +set.mdGap : 5, m = Math.max(0, +set.mdMargin || 0);
   const full = grid({ x: 0, y: 0, w: W - 2 * m, h: H - 2 * m }, gap); // größtmögliches Raster auf der A6-Fläche
   const moods = lines(set.mdMoods), habits = lines(set.mdHabits), n = moods.length;
@@ -44,7 +44,12 @@ function card(set, ox, oy, id, second) {
   // Bänder: Titel über den zwei Kopfzeilen, „Einflüsse“ unter den Stimmungsreihen
   const band = (r, rows, label) => `<rect x="${f(gx)}" y="${f(rowY(r))}" width="${f(L * gap)}" height="${f(rows * gap)}" fill="${set.mdBand}"/>` +
     (label ? `<text x="${f(gx + (L * gap) / 2)}" y="${f(rowY(r) + (rows * gap) / 2 + fs * 0.4)}" text-anchor="middle" ${font} font-size="${f(fs * 1.25)}" fill="#444">${esc(label)}</text>` : '');
-  out += band(0, 2, set.mdTitle);
+  if (!notes) out += band(0, 2, set.mdTitle);
+
+  if (notes) { // Notizseite: gleiches Raster, nur Titelband
+    const cut = set.mdCut ? `<rect x="${f(cx0)}" y="${f(cy0)}" width="${f(cw)}" height="${f(ch)}" fill="none" stroke="#b0b0b0" stroke-width="0.15" stroke-dasharray="1 1"/>` : '';
+    return out + band(0, 2, set.mdNotesTitle) + cut;
+  }
 
   // Tagesspalten: Wochentagsbuchstabe und Datum
   const first = (+set.mdFrom || 1) + (second ? nd : 0);
@@ -80,9 +85,19 @@ function card(set, ox, oy, id, second) {
   return out + text + `<path d="${d}" stroke="${set.mdRuleColor}" stroke-width="${set.mdRuleW}" fill="none"/>` + cut;
 }
 
+// Vorder- und Rückseite für Duplexdruck auf dickem Papier: auf der Rückseite sitzen die Karten spiegelbildlich (Spalten getauscht),
+// bei Wenden über die lange Kante steht das Blatt zusätzlich auf dem Kopf
 export function render(set) {
   const cells = [[0, 0], [1, 0], [0, 1], [1, 1]].slice(0, { 1: 1, 2: 2, 4: 4 }[+set.mdCards] || 4);
-  const halves = set.mdSplit === 'halves';
-  const body = cells.map(([cx, cy], i) => card(set, cx * 148.5, cy * 105, `md${i}`, halves && cx === 1)).join('');
-  return [{ title: 'Moodtracker · A4 quer, A6-Karten', svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 297 210" width="297mm" height="210mm">${body}</svg>` }];
+  const halves = set.mdSplit === 'halves', svg = (body) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 297 210" width="297mm" height="210mm">${body}</svg>`;
+  const out = [{ title: 'Moodtracker · Vorderseite (A4 quer, A6-Karten)', svg: svg(cells.map(([cx, cy], i) => card(set, cx * 148.5, cy * 105, `md${i}`, halves && cx === 1)).join('')) }];
+  if (set.mdBack && set.mdBack !== 'none') {
+    const back = cells.map(([cx, cy], i) => {
+      const second = halves && cx === 1;
+      // Rückseite gehört zur Vorderseite der Karte an der gespiegelten Stelle
+      return card(set, (1 - cx) * 148.5, cy * 105, `mb${i}`, set.mdBack === 'same' ? second : !second, set.mdBack === 'notes');
+    }).join('');
+    out.push({ title: `Moodtracker · Rückseite (Wenden über die ${set.mdFlip === 'long' ? 'lange' : 'kurze'} Kante)`, svg: svg(set.mdFlip === 'long' ? `<g transform="rotate(180 148.5 105)">${back}</g>` : back) });
+  }
+  return out;
 }
