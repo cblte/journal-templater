@@ -5,6 +5,7 @@ Kleine Web-App (HTML/CSS/JS, kein Build) zum Drucken von Notizbuch-Vorlagen auf 
 Layouts (Topbar):
 - **DIN A5 Notebook auf A4** – A4 quer (A5 hoch) oder A4 hoch (A5 quer, oben gebunden), mittig gefaltet, Blätter ineinandergelegt. Seitenfolge für Duplex stimmt (kurze oder lange Kante).
 - **DIN A6 Notebook auf A4** – A4 quer, einmal schneiden, A5-Blätter falten (Cut-and-Stack, 8 Seiten je Bogen). A6 quer oder hoch (90° gedreht).
+- **Moodtracker** – A6-Karten (quer) auf A4 quer, bis zu vier je Blatt: Stimmungsstufen zum Ausmalen, Einflüsse (Gewohnheiten) und eine Spalte je Tag. Stufen, Einflüsse, Monat, Tage und Farben einstellbar; auch beide Monatshälften auf einem Blatt.
 - **Info** – Hinweise, Druck- und Bindeanleitung, Farben nach Monat für Cover.
 
 Einstellbar: Falzmarken, Hilfslinien (Zählung der Spalten/Reihen) und Hilfsfarben (Zahlenfeld, A5-Blätter), beide nur in der Vorschau, Blattzahl (Presets 16/32/48 Seiten), Muster (Linien, Kariert, Kariert U-Form, Punkte, Blanko), Abstand, Farbe (Standard #dcdcdc, Grau-Presets), Strichstärke (0,2 mm), Ränder (Presets 0/5/10 mm), Kopfzone (freie Zeilen oben), Seitenzahl (Position, 90°-Drehung), Duplex-Kante.

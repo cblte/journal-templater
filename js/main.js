@@ -2,6 +2,7 @@ import { render as renderA5, size as sizeA5 } from './a5.js';
 import { render as renderA6, size as sizeA6, perSheet as psA6, mirrored as mirA6 } from './a6.js';
 import { FONTS, KEY_NAMES, dragInfo, hasImage, setImage, clearImage, loadImage, fitZoom, imageBox, imageRect, view, render as renderCover, size as sizeCover, pageCss as cssCover } from './cover.js';
 import { MONTHS } from './months.js';
+import { render as renderMood, size as sizeMood } from './mood.js';
 import { INFO } from './info.js';
 import { initZoom } from './zoom.js';
 
@@ -10,6 +11,7 @@ const LAYOUTS = [
   { id: 'a5', booklet: true, label: 'DIN A5 Notebook auf A4', render: renderA5, size: sizeA5, perSheet: 4, mirrored: (s) => s.orient !== 'portrait' },
   { id: 'a6', booklet: true, label: 'DIN A6 Notebook auf A4', render: renderA6, size: sizeA6, perSheet: psA6, mirrored: mirA6 },
   { id: 'cover', label: 'Cover', render: renderCover, size: sizeCover, pageCss: cssCover },
+  { id: 'mood', label: 'Moodtracker', render: renderMood, size: sizeMood },
   { id: 'info', label: 'Info', info: true },
 ];
 
@@ -29,6 +31,7 @@ const DEFAULTS = {
   imgMode: 'none', imgZoom: 100, imgX: 0, imgY: 0, imgDim: 0, textAuto: false, textOutline: 'none', outlineW: 0.5,
   cMarks: true, staples: true, stapleInset: 30, stapleLen: 10,
   wkOn: false, wkMode: 'notes', wkYear: 2027, wkWeek: 1, wkFirst: 2, wkType: 'auto', wkGap: 0, wkNType: 'dots', wkNGap: 0, wkTone: 'main', wkColor: '#444444', wkFont: 'jost', wkHeadRow: true, wkTitleSize: 0, wkTitleX: 0, wkTitleY: 0, wkDayX: 0, wkDayY: 0, wkSize: 0, wkRuleW: 0.3,
+  mdCards: 4, mdSplit: 'same', mdMonth: new Date().getMonth(), mdYear: new Date().getFullYear(), mdFrom: 1, mdDays: 15, mdGap: 5, mdMargin: 5, mdLabelCols: 0, mdType: 'grid', mdColor: '#d0d0d0', mdW: 0.2, mdBand: '#d6dae4', mdPalette: 'rainbow', mdTitle: 'Mood', mdInfl: 'Einflüsse', mdMoods: 'F Flow (fließen)\nG Gut (positiv)\nN Neutral (stabil)\nT Tief (daneben)\nS Schwer (schlecht)', mdHabits: 'Tagebuch\nMeditation\nDraußen\nBewegung\nKreativ\nLesen', mdFont: 'jost', mdSize: 0, mdRuleColor: '#8c8c8c', mdRuleW: 0.3, mdCut: true,
   ciOn: false, mvGap: 5, mvType: 'auto', ciGap: 5, ciType: 'auto', bdDivider: false, ciHint1: 'Was hat mich beschäftigt? Wie war mein Stresslevel?', ciHint2: 'Schlaf, Bewegung, Zipperlein – was fällt auf?', ciHint3: 'Wie liefen meine Routinen und Beziehungen? Was war mir wichtig?', ciTitleHint: 'Was lief nicht gut? Was ändere ich?', ciHintSize: 2.6, ciHintFont: 'jost', ciTitleA: 'l', ciH1A: 'l', ciH2A: 'l', ciH3A: 'l', bdTitleA: 'l', bdH1A: 'l', bdH2A: 'l', ciTitleX: 0, ciTitleY: 1, ciH1X: 0, ciH1Y: 1, ciH2X: 0, ciH2Y: 1, ciH3X: 0, ciH3Y: 1, bdTitleX: 0, bdTitleY: 1, bdH1X: 0, bdH1Y: 1, bdH2X: 0, bdH2Y: 1, ciTitle: 'Monats-Fazit', ciH1: 'Kopf & Stimmung', ciH2: 'Körper & Energie', ciH3: 'Umfeld & Alltag', bdTitle: 'Brain Dump', bdH1: 'Arbeit', bdH2: 'Privat / Admin', ciFont: 'serif', ciSize: 5.5, ciTitleSize: 8, ciRuleW: 0.3,
   mvOn: false, mvMonth: new Date().getMonth(), mvYear: new Date().getFullYear(), mvWeekendBg: true, mvWeekend: '#f0f0f0', mvWeekendTone: 'soft', mvHabits: 5, mvHabitGrid: true, mvCal: false, mvRule: false, mvRuleTone: 'main', mvRuleColor: '#8c8c8c', mvRuleW: 0.3, mvCalPage: '2', mvText2: 'Highlights', mvDayLetter: true, mvTitleTone: 'main', mvTitleColor: '#3E5669', mvTextTone: 'default', mvTextColor: '#444444', mvMonthSize: 9, mvNumSize: 2.9, mvDaySize: 2.9, mvText2Size: 4.5, mvHead3Size: 9, mvText3Size: 3, mvCalSize: 2.75, mvPos2: false, mvPos3: false, mvText2Font: 'serif', mvHead3Font: 'serif', mvText3Font: 'jost', mvText2X: 0, mvText2Y: 0, mvHead3: '', mvText3: '', mvMonthX: 5, mvMonthY: 5, mvNumX: 0, mvHead3X: 0, mvHead3Y: 0, mvText3X: 0, mvText3Y: 0, mvMonthFont: 'serif', mvDayFont: 'jost', mvNumFont: 'jost',
   inOn: false, inLFont: 'auto', inRFont: 'auto', inFont: 'jost', inKeySet: 'bujo', inClear: true, inFlip: 'short', inKeyNames: KEY_NAMES.join('\n'), inLKey: false, inLKeySize: 3.2, inRKey: false, inRKeySize: 3.2,
@@ -216,6 +219,31 @@ const FIELDS = [
     ['mvHead3', 'Überschrift: Pos. (mm)', 'xy', { step: 0.5 }, (s) => s.mvOn && s.mvPos3 && layout.id === 'a5'],
     ['mvText3', 'Freitext: Pos. (mm)', 'xy', { step: 0.5 }, (s) => s.mvOn && s.mvPos3 && layout.id === 'a5'],
   ]],
+  ['Moodtracker', [
+    ['mdCards', 'Karten je A4-Blatt', 'select', SEL({ 4: '4', 2: '2', 1: '1' })],
+    ['mdSplit', 'Karten', 'select', SEL({ same: 'alle gleich', halves: 'links 1. Hälfte, rechts 2. Hälfte' }), (s) => s.mdCards > 1],
+    ['mdMonth', 'Monat', 'select', SEL(Object.fromEntries(['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'].map((n, i) => [i, n])))],
+    ['mdYear', 'Jahr', 'number', { min: 1900, max: 2200, step: 1 }],
+    ['mdFrom', 'Erster Tag', 'number', { min: 1, max: 31, step: 1 }],
+    ['mdDays', 'Tage je Karte', 'number', { min: 1, max: 31, step: 1 }],
+    ['mdTitle', 'Titel', 'text'],
+    ['mdMoods', 'Stimmungen (eine Zeile je Stufe, erster Buchstabe vorweg)', 'textarea'],
+    ['mdPalette', 'Farben der Stufen', 'select', SEL({ rainbow: 'Regenbogen', cool: 'Kühl', warm: 'Warm', gray: 'Grau', none: 'Keine' })],
+    ['mdInfl', 'Titel der Einflüsse', 'text'],
+    ['mdHabits', 'Einflüsse (eine Zeile je Gewohnheit)', 'textarea'],
+    ['mdBand', 'Farbe der Titelbänder', 'color'],
+    ['mdFont', 'Schrift', 'select', SEL(FONTS)],
+    ['mdSize', 'Schriftgröße (mm, 0=auto)', 'number', { min: 0, step: 0.1 }],
+    ['mdType', 'Muster', 'select', SEL({ grid: 'Kariert', lines: 'Linien', dots: 'Punkte', cells: 'Kariert (U-Form)', blank: 'Blanko' })],
+    ['mdGap', 'Abstand (mm)', 'number', { min: 2, step: 0.5 }],
+    ['mdColor', 'Musterfarbe', 'color'],
+    ['mdW', 'Muster: Stärke (mm)', 'number', { min: 0.05, step: 0.05 }],
+    ['mdMargin', 'Rand der Karte (mm)', 'number', { min: 0, step: 0.5 }],
+    ['mdLabelCols', 'Spalten für Beschriftung (0=Rest)', 'number', { min: 0, step: 1 }],
+    ['mdRuleColor', 'Linien: Farbe', 'color'],
+    ['mdRuleW', 'Linien: Stärke (mm)', 'number', { min: 0.05, step: 0.05 }],
+    ['mdCut', 'Schnittlinien um die Karten', 'checkbox'],
+  ]],
   ['Wochenkalender', [
     ['wkOn', 'Wochenkalender (eine Woche je Doppelseite)', 'checkbox', {}, 'a5'],
     ['wkMode', 'Aufbau', 'select', SEL({ notes: 'Woche + Notizseite', equal: 'Woche auf 2 Seiten' }), (s) => s.wkOn && layout.id === 'a5'],
@@ -328,7 +356,7 @@ $('zoom').append(...toggles.map(([, l]) => l));
 // Testdruck: alle sichtbaren Einstellungen als [Überschrift, Text]-Zeilen
 function summary() {
   const shown = (only) => (typeof only === 'function' ? only(set) : !only || only === layout.id);
-  const lines = FIELDS.filter(([title]) => !COVER.has(title)).map(([title, fields]) => [title, fields.filter(([key, , , , only]) => key !== 'testPrint' && shown(only)).map(([key, label, type, o]) => {
+  const lines = FIELDS.filter(([title]) => !COVER.has(title) && !MOOD.has(title)).map(([title, fields]) => [title, fields.filter(([key, , , , only]) => key !== 'testPrint' && shown(only)).map(([key, label, type, o]) => {
     const name = Array.isArray(label) ? label[layout.mirrored?.(set) ? 0 : 1] : label;
     const gray = type === 'color' && /^#([0-9a-f]{2})\1\1$/i.test(set[key]) ? parseInt(set[key].slice(1, 3), 16) : null; // Grautöne wie im Panel als Zahl
     const v = type === 'select' ? o.opts[set[key]] : type === 'checkbox' ? (set[key] ? 'ja' : 'nein') : gray !== null ? `${gray} (${set[key]})` : set[key];
@@ -351,7 +379,7 @@ function draw() {
     : `<p class="placeholder">${layout.label}: noch nicht implementiert</p>`;
   for (const [node, mirrored, plain] of dynLabels) node.data = layout.mirrored?.(set) ? mirrored : plain;
   for (const [el, only, cover] of onlyFor) {
-    el.hidden = (cover ? layout.id !== 'cover' : !layout.booklet) || (typeof only === 'function' ? !only(set) : only !== undefined && only !== layout.id);
+    el.hidden = (cover ? layout.id !== cover : !layout.booklet) || (typeof only === 'function' ? !only(set) : only !== undefined && only !== layout.id);
   }
   for (const sec of $('panel').querySelectorAll('details')) sec.hidden = [...sec.querySelectorAll('.fields > label')].every((l) => l.hidden);
   if (layout.size) {
@@ -367,6 +395,7 @@ function draw() {
 // Felder mit zwei Beschriftungen: [Textknoten, Innen/Außen-Variante, Links/Rechts-Variante]
 const dynLabels = [];
 const onlyFor = []; // alle Felder: [Element, Layout-ID oder Funktion(set) oder undefined, Cover-Feld?]
+const MOOD = new Set(['Moodtracker']); // Block nur für den Moodtracker-Reiter
 const COVER = new Set(['Papier & Farbe', 'Bild', 'Lesbarkeit', 'Titel', 'Untertitel', 'Freitext Vorderseite', 'Freitext Rückseite', 'Buchdaten', 'Signatur', 'Innenseite', 'Innen links (Vorderdeckel)', 'Innen rechts (Rückdeckel)', 'Cover-Marken']); // Blöcke nur für den Cover-Reiter
 
 function field([key, label, type, o = {}, only], cover) {
@@ -645,7 +674,7 @@ FIELDS.forEach(([title, fields]) => {
     try { localStorage.setItem('jt-open', JSON.stringify(openState)); } catch {}
   });
   const body = Object.assign(document.createElement('div'), { className: 'fields' });
-  body.append(...fields.map((d) => field(d, COVER.has(title))));
+  body.append(...fields.map((d) => field(d, COVER.has(title) ? 'cover' : MOOD.has(title) ? 'mood' : '')));
   // Reset der Karte: setzt nur ihre Felder auf die Standardwerte
   const keys = fields.flatMap(([k, , type, o]) => type === 'xy' ? [k + 'X', k + 'Y', ...(o?.align ? [k + 'A'] : [])] : type === 'file' || type === 'action' ? [] : [k]);
   const reset = Object.assign(document.createElement('button'), { type: 'button', className: 'reset', textContent: '↺', title: 'Diese Karte auf die Standardwerte zurücksetzen' });
