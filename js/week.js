@@ -36,9 +36,9 @@ export function week(label, { nx, ny, gx, gy }, set, skip, cut, i, left) {
   let text = '', rules = '', row = skip;
 
   // Kopfzeile (eine Rasterzeile): Monatsname links, daneben die Kalenderwoche; bei zwei Seiten bleibt sie rechts leer, damit alle Felder gleich hoch sind
-  if (left) text += `<text x="${f(x0 + 1 + tx)}" y="${f(gy + (row + 1) * gap - 0.8 + ty)}" ${font} font-size="${f(+set.wkTitleSize > 0 ? +set.wkTitleSize : fs)}" fill="${color}">${MONTHS[m][0]}` +
+  if (left) text += `<text x="${f(x0 + 1 + tx)}" y="${f(gy + (row + (set.wkHeadRow === false ? 0 : 1)) * gap - 0.8 + ty)}" ${font} font-size="${f(+set.wkTitleSize > 0 ? +set.wkTitleSize : fs)}" fill="${color}">${MONTHS[m][0]}` +
     `<tspan font-size="${f(fs * 0.7)}" fill="#777" dx="2.5">KW ${String(isoWeek(thu)).padStart(2, '0')}</tspan></text>`;
-  row += 1;
+  if (set.wkHeadRow !== false) row += 1; // sonst steht die Kopfzeile im oberen Rand über der ersten Linie und braucht keine Rasterzeile
 
   // Felder: Zeilen aus Tagen (zwei Tage = Spalten nebeneinander)
   const rowsOf = !equal ? [[0], [1], [2], [3], [4], [5, 6]] : left ? [[0], [1], [2]] : [[3], [4], [5, 6]];
