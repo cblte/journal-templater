@@ -28,24 +28,25 @@ function card(set, ox, oy, id, second, notes, mOff = null) { // mOff: Monatsvers
   const pal = PALETTES[set.mdPalette] || [];
   const dt = new Date(+set.mdYear, +set.mdMonth + (mOff || 0), 1), y = dt.getFullYear(), mo = dt.getMonth(), len = new Date(y, mo + 1, 0).getDate();
   const nd = Math.max(1, Math.min(+set.mdDays || 16, full.nx - 4)); // Tagesspalten
-  const L = Math.min(+set.mdLabelCols > 0 ? +set.mdLabelCols : 10, full.nx - nd); // Beschriftungsspalten
+  const sw = set.mdHand ? Math.max(1, Math.round(+set.mdHandCols || 2)) : 0; // Streifen links zum Handschreiben von Monat und Jahr
+  const L = Math.min(+set.mdLabelCols > 0 ? +set.mdLabelCols : 10, full.nx - nd - sw); // Beschriftungsspalten
   // Die Karte ist nur so groß wie ihr Inhalt (Kopf 2 + Stimmungen + Einflüsse-Band + Gewohnheiten + Zusatzzeilen) und sitzt mittig auf dem A6-Feld
-  const nx = L + nd, ny = Math.min(full.ny, 3 + n + habits.length + Math.max(0, +set.mdExtra || 0));
+  const nx = sw + L + nd, ny = Math.min(full.ny, 3 + n + habits.length + Math.max(0, +set.mdExtra || 0));
   const cw = nx * gap + 2 * m, ch = ny * gap + 2 * m, cx0 = ox + (W - cw) / 2, cy0 = oy + (H - ch) / 2;
   const gx = cx0 + m, gy = cy0 + m, g = { nx, ny, gx, gy };
   const [, fam, it] = FONT[set.mdFont] || FONT.jost;
   const font = `font-family="${fam}"${it ? ' font-style="italic"' : ''}`;
   const pad = +set.mdPad >= 0 ? +set.mdPad : 1.5; // Abstand des Textes zur ersten Spalte
   const fs = +set.mdSize > 0 ? +set.mdSize : Math.min(gap * 0.6, 3.4);
-  const xd = gx + L * gap, yb = gy + ny * gap, rowY = (r) => gy + r * gap;
+  const bx = gx + sw * gap, xd = bx + L * gap, yb = gy + ny * gap, rowY = (r) => gy + r * gap;
   const cy = (r) => rowY(r) + gap / 2 + fs * 0.35; // Grundlinie für Text mittig in Zeile r
   const fit = (r) => rowY(r + 1) <= yb + 1e-6; // Zeile passt noch auf die Karte
   let out = pattern(id, { type: set.mdType, gap, color: set.mdColor, width: set.mdW, cellFrac: 80 }, g, 0), text = '';
 
   // Bänder: Titel über den zwei Kopfzeilen, „Einflüsse“ unter den Stimmungsreihen
-  const band = (r, rows, label) => `<rect x="${f(gx)}" y="${f(rowY(r))}" width="${f(L * gap)}" height="${f(rows * gap)}" fill="${set.mdBand}"/>` +
-    (label ? `<text x="${f(gx + (L * gap) / 2)}" y="${f(rowY(r) + (rows * gap) / 2 + fs * 0.4)}" text-anchor="middle" ${font} font-size="${f(fs * 1.25)}" fill="#444">${esc(label)}</text>` : '');
-  if (!notes) out += band(0, 2, mOff !== null ? `${set.mdTitle} ${MONTHS[mo][0]}` : set.mdTitle); // bei mehreren Monaten steht der Monat im Titel
+  const band = (r, rows, label) => `<rect x="${f(bx)}" y="${f(rowY(r))}" width="${f(L * gap)}" height="${f(rows * gap)}" fill="${set.mdBand}"/>` +
+    (label ? `<text x="${f(bx + (L * gap) / 2)}" y="${f(rowY(r) + (rows * gap) / 2 + fs * 0.4)}" text-anchor="middle" ${font} font-size="${f(fs * 1.25)}" fill="#444">${esc(label)}</text>` : '');
+  if (!notes) out += band(0, 2, mOff !== null && !sw ? `${set.mdTitle} ${MONTHS[mo][0]}` : set.mdTitle); // bei mehreren Monaten steht der Monat im Titel
 
   if (notes) { // Notizseite: gleiches Raster, nur Titelband
     const cut = set.mdCut ? `<rect x="${f(cx0)}" y="${f(cy0)}" width="${f(cw)}" height="${f(ch)}" fill="none" stroke="#b0b0b0" stroke-width="0.15" stroke-dasharray="1 1"/>` : '';
@@ -67,21 +68,26 @@ function card(set, ox, oy, id, second, notes, mOff = null) { // mOff: Monatsvers
     const r = 2 + i;
     if (!fit(r)) return;
     const col = pick(pal, i, n), m1 = line.match(/^(\S)\s+(.*)$/), letter = m1 ? m1[1] : '', name = m1 ? m1[2] : line;
-    if (col) out += `<rect x="${f(gx)}" y="${f(rowY(r))}" width="${f(gap)}" height="${f(gap)}" fill="${col}"/>` +
+    if (col) out += `<rect x="${f(bx)}" y="${f(rowY(r))}" width="${f(gap)}" height="${f(gap)}" fill="${col}"/>` +
       `<rect x="${f(xd)}" y="${f(rowY(r))}" width="${f(nd * gap)}" height="${f(gap)}" fill="${col}" fill-opacity="0.6"/>`;
-    if (letter) text += `<text x="${f(gx + gap / 2)}" y="${f(cy(r))}" text-anchor="middle" ${font} font-size="${f(fs)}" font-weight="700" fill="#444">${esc(letter)}</text>`;
-    text += `<text x="${f(gx + (letter ? gap : 0) + pad)}" y="${f(cy(r))}" ${font} font-size="${f(fs)}" fill="#444">${esc(name)}</text>`;
+    if (letter) text += `<text x="${f(bx + gap / 2)}" y="${f(cy(r))}" text-anchor="middle" ${font} font-size="${f(fs)}" font-weight="700" fill="#444">${esc(letter)}</text>`;
+    text += `<text x="${f(bx + (letter ? gap : 0) + pad)}" y="${f(cy(r))}" ${font} font-size="${f(fs)}" fill="#444">${esc(name)}</text>`;
   });
 
   // Einflüsse: Band und darunter je Zeile eine Gewohnheit
   const rb = 2 + n;
   if (set.mdInfl && fit(rb)) { out += band(rb, 1, set.mdInfl); }
-  habits.forEach((h, i) => { if (fit(rb + 1 + i)) text += `<text x="${f(gx + pad)}" y="${f(cy(rb + 1 + i))}" ${font} font-size="${f(fs)}" fill="#444">${esc(h)}</text>`; });
+  habits.forEach((h, i) => { if (fit(rb + 1 + i)) text += `<text x="${f(bx + pad)}" y="${f(cy(rb + 1 + i))}" ${font} font-size="${f(fs)}" fill="#444">${esc(h)}</text>`; });
 
   // kräftigere Linien: unter Kopf, unter den Stimmungsreihen, unter dem Einflüsse-Band; senkrecht zwischen Text und Tagen
   const x1 = gx + nx * gap;
   let d = `M${f(xd)} ${f(gy)}V${f(yb)}`;
-  for (const r of [2, rb, rb + 1]) if (r <= ny) d += `M${f(gx)} ${f(rowY(r))}H${f(x1)}`;
+  if (sw) { // Streifen: farbige Fläche mit kleinem Hinweis (von unten nach oben gelesen), Trennlinie rechts davon
+    out += `<rect x="${f(gx)}" y="${f(gy)}" width="${f(sw * gap)}" height="${f(ny * gap)}" fill="${set.mdBand}"/>`;
+    if (set.mdHandHint) text += `<text transform="translate(${f(gx + (sw * gap) / 2 + fs * 0.3)} ${f(gy + (ny * gap) / 2)}) rotate(-90)" text-anchor="middle" ${font} font-size="${f(fs * 0.85)}" fill="#8a8a8a">${esc(set.mdHandHint)}</text>`;
+    d += `M${f(bx)} ${f(gy)}V${f(yb)}`;
+  }
+  for (const r of [2, rb, rb + 1]) if (r <= ny) d += `M${f(bx)} ${f(rowY(r))}H${f(x1)}`;
   const cut = set.mdCut ? `<rect x="${f(cx0)}" y="${f(cy0)}" width="${f(cw)}" height="${f(ch)}" fill="none" stroke="#b0b0b0" stroke-width="0.15" stroke-dasharray="1 1"/>` : '';
   return out + text + `<path d="${d}" stroke="${set.mdRuleColor}" stroke-width="${set.mdRuleW}" fill="none"/>` + cut;
 }
