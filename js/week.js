@@ -1,7 +1,7 @@
 // Wochenkalender (A5): eine Woche je Doppelseite, Seiten (links, rechts) ab Seite wkFirst.
 // notes: links die Woche (Mo–Fr untereinander, Sa | So nebeneinander), rechts eine Notizseite mit eigenem Muster (ohne Vordruck).
 // equal: Woche auf zwei Seiten, jedes Feld gleich hoch (links Mo–Do, rechts Fr–So und Notizen).
-// Kopfzeile: Monat und KW; je Tag eine Überschriftzeile (Wochentag, Tageszahl) mit Linie in der Wochenfarbe; darunter schreibt man auf dem Muster.
+// Kopfzeile: Monat und KW; je Tag eine Überschriftzeile (Wochentag, Tageszahl) unter einer Linie in der Wochenfarbe; darunter schreibt man auf dem Muster.
 import { FONT } from './fonts.js';
 import { MONTHS } from './months.js';
 
@@ -50,7 +50,7 @@ export function week(label, { nx, ny, gx, gy }, set, skip, cut, i, left) {
     if (cols.length > 1) text += `<rect x="${f(x0 + c * gap)}" y="${f(top)}" width="${f((nx - 2 * c) * gap)}" height="${f(each * gap)}" fill="#fff"/>`;
     cols.forEach((d, k) => {
       const xa = cols.length > 1 ? (k ? x1 - c * gap : x0) : x0, xb = cols.length > 1 ? xa + c * gap : x1;
-      rules += `M${f(xa)} ${f(bot)}H${f(xb)}`;
+      rules += `M${f(xa)} ${f(top)}H${f(xb)}`; // Linie über dem Tag, darunter Wochentag und Zahl
       // Wochentag (zwei Buchstaben, fett) und zweistellige Tageszahl ohne Punkt
       const label = d === null ? esc(set.wkNotes || '') : `<tspan font-weight="700">${DAYS[d].slice(0, 2)}</tspan><tspan dx="1.5">${String(day(d).getDate()).padStart(2, '0')}</tspan>`;
       if (label) text += `<text x="${f(xa + 1 + dx)}" y="${f(bot - 0.8 + dy)}" ${font} font-size="${f(fs)}" fill="${color}">${label}</text>`;
