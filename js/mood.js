@@ -30,6 +30,7 @@ function card(set, ox, oy, id, second) {
   const L = +set.mdLabelCols > 0 ? Math.min(+set.mdLabelCols, nx - nd) : nx - nd; // Beschriftungsspalten (0 = Rest der Breite)
   const [, fam, it] = FONT[set.mdFont] || FONT.jost;
   const font = `font-family="${fam}"${it ? ' font-style="italic"' : ''}`;
+  const pad = +set.mdPad >= 0 ? +set.mdPad : 1.5; // Abstand des Textes zur ersten Spalte
   const fs = +set.mdSize > 0 ? +set.mdSize : Math.min(gap * 0.6, 3.4);
   const xd = gx + L * gap, yb = gy + ny * gap, rowY = (r) => gy + r * gap;
   const cy = (r) => rowY(r) + gap / 2 + fs * 0.35; // Grundlinie für Text mittig in Zeile r
@@ -59,13 +60,13 @@ function card(set, ox, oy, id, second) {
     if (col) out += `<rect x="${f(gx)}" y="${f(rowY(r))}" width="${f(gap)}" height="${f(gap)}" fill="${col}"/>` +
       `<rect x="${f(xd)}" y="${f(rowY(r))}" width="${f(nd * gap)}" height="${f(gap)}" fill="${col}" fill-opacity="0.6"/>`;
     if (letter) text += `<text x="${f(gx + gap / 2)}" y="${f(cy(r))}" text-anchor="middle" ${font} font-size="${f(fs)}" font-weight="700" fill="#444">${esc(letter)}</text>`;
-    text += `<text x="${f(gx + (letter ? gap : 0.6))}" y="${f(cy(r))}" ${font} font-size="${f(fs)}" fill="#444">${esc(name)}</text>`;
+    text += `<text x="${f(gx + (letter ? gap : 0) + pad)}" y="${f(cy(r))}" ${font} font-size="${f(fs)}" fill="#444">${esc(name)}</text>`;
   });
 
   // Einflüsse: Band und darunter je Zeile eine Gewohnheit
   const rb = 2 + n;
   if (set.mdInfl && fit(rb)) { out += band(rb, 1, set.mdInfl); }
-  habits.forEach((h, i) => { if (fit(rb + 1 + i)) text += `<text x="${f(gx + 0.6)}" y="${f(cy(rb + 1 + i))}" ${font} font-size="${f(fs)}" fill="#444">${esc(h)}</text>`; });
+  habits.forEach((h, i) => { if (fit(rb + 1 + i)) text += `<text x="${f(gx + pad)}" y="${f(cy(rb + 1 + i))}" ${font} font-size="${f(fs)}" fill="#444">${esc(h)}</text>`; });
 
   // kräftigere Linien: unter Kopf, unter den Stimmungsreihen, unter dem Einflüsse-Band; senkrecht zwischen Text und Tagen
   const x1 = gx + nx * gap;
