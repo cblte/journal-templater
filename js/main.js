@@ -37,7 +37,7 @@ const DEFAULTS = {
   inOn: false, inLFont: 'auto', inRFont: 'auto', inFont: 'jost', inKeySet: 'bujo', inClear: true, inFlip: 'short', inKeyNames: KEY_NAMES.join('\n'), inLKey: false, inLKeySize: 3.2, inRKey: false, inRKeySize: 3.2,
   inLHead: 'Notizen', inLHeadSize: 6, inLPattern: 'lines', inLGap: 7, inLRuler: 'outer', inLRulerInset: 0, inLRulerShift: 0, inLText: '', inLSize: 3.5, inLAlign: 'left', inLX: 12, inLY: 40,
   inRHead: '', inRHeadSize: 6, inRPattern: 'dots', inRGap: 5, inRRuler: 'none', inRRulerInset: 0, inRRulerShift: 0, inRText: '', inRSize: 3.5, inRAlign: 'left', inRX: 12, inRY: 40,
-  flip: 'short', numBg: true, numPlace: 'grid', numDist: 6, numColor: '#c8c8c8', foldMarks: true, frame: false, frameLen: 1, guides: false, tints: false, snap: true, testPrint: false,
+  bind: 'nest', flip: 'short', numBg: true, numPlace: 'grid', numDist: 6, numColor: '#c8c8c8', foldMarks: true, frame: false, frameLen: 1, guides: false, tints: false, snap: true, testPrint: false,
 };
 
 // Innenseite: gleiche Felder für beide Hälften (k = inL Vorderdeckel innen, inR Rückdeckel innen)
@@ -166,6 +166,7 @@ const FIELDS = [
   ['Heft', [
     ['orient', 'Blatt', 'select', SEL({ landscape: 'A4 quer (A5 hoch)', portrait: 'A4 hoch (A5 quer)' }), 'a5'],
     ['a6', 'Seiten', 'select', SEL({ landscape: 'A6 quer', portrait: 'A6 hoch (90° gedreht)' }), 'a6'],
+    ['bind', 'Heften', 'select', SEL({ nest: 'ineinander (Mitte heften)', row: 'in Reihe (Blätter einzeln falten, stapeln)' }), 'a5'],
     ['sheets', 'A4-Blätter', 'number', { min: 1, max: 40, step: 1 }]]],
   ['Monatsübersicht', [
     ['mvOn', 'Monatsübersicht (Seite 2 und 3)', 'checkbox', {}, 'a5'],

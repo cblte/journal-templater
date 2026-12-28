@@ -8,7 +8,8 @@ export const size = (set) => (set.orient === 'portrait' ? { w: 210, h: 297, pw: 
 
 // Seitenzahlen (erste, zweite Position) für Blatt k von n; Kurzkanten-Duplex.
 // Gilt für beide Ausrichtungen: links/oben = erste, rechts/unten = zweite Position.
-export function sheetPages(n, k, back) {
+export function sheetPages(n, k, back, row = false) {
+  if (row) return (back ? [2, 3] : [4, 1]).map((p) => p + 4 * (k - 1)); // jedes Blatt einzeln gefaltet: Seiten 4k-3 bis 4k
   const total = 4 * n;
   return back ? [2 * k, total - 2 * k + 1] : [total - 2 * k + 2, 2 * k - 1];
 }
@@ -34,7 +35,7 @@ export function render(set) {
   for (let k = 1; k <= set.sheets; k++) {
     for (const back of [false, true]) {
       const id = `p${k}${back ? 'b' : 'f'}`;
-      const [a, b] = sheetPages(set.sheets, k, back);
+      const [a, b] = sheetPages(set.sheets, k, back, set.bind === 'row');
       // Querformat-Seiten haben keinen Innen/Außen-Wechsel: Rand links = „Innen“-Feld, rechts = „Außen“-Feld
       const body = marks +
         page({ id: id + 'A', label: a, side: portrait ? 'R' : 'L', w: pw, h: ph }, set) +
