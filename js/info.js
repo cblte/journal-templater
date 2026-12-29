@@ -47,6 +47,9 @@ const DE = `
   <p>„Außen“ und „Innen“ beziehen sich auf den Falz und werden auf linken und rechten Seiten gespiegelt.
   Wer das Heft quer benutzt, dreht die Zahl um 90° oder 270°.</p>
 
+  <h2>Weiterführend</h2>
+  <p><a href="https://pocketmod.com" target="_blank" rel="noopener">PocketMod</a>: ein A4-Blatt, einmal geschnitten und zu einem 8-seitigen Mini-Heft gefaltet. Dort gibt es eigene Vorlagen und eine Anleitung zum Falten.</p>
+
   <h2>Farben nach Monat</h2>
   <p>Als Vorlage für Cover, Umschläge und die Monatsübersicht. Jeder Monat hat fünf Farben, ein Klick auf eine Farbe kopiert ihren Farbwert.</p>
   <div class="swatches">${swatches}</div>
@@ -86,6 +89,9 @@ const EN = `
   <h2>Page numbers</h2>
   <p>“Outside” and “inside” refer to the fold and are mirrored on left and right pages.
   If you use the booklet in landscape, rotate the number by 90° or 270°.</p>
+
+  <h2>See also</h2>
+  <p><a href="https://pocketmod.com" target="_blank" rel="noopener">PocketMod</a>: one sheet of paper, cut once and folded into an 8-page mini booklet. The site has its own templates and folding instructions.</p>
 
   <h2>Colors by month</h2>
   <p>A template for covers, jackets and the month overview. Each month has five colors; click a color to copy its value.</p>
