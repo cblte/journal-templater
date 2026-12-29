@@ -36,8 +36,6 @@ js/main.js     Panel, Presets, Rendering
 js/a6.js       A6-Heft: A4 schneiden, A5 falten (quer oder hoch)
 js/info.js     Inhalt des Info-Reiters
 js/zoom.js     Zoom der Vorschau (Fit-Presets, Strg+Mausrad)
-legacy/        alter Stand, nur als Referenz (v. a. A6-Logik)
-archiv/        zurückgestellt: einzelseiten/ (A5-Vorlagen für 6-Loch-Ringordner, läuft unter /archiv/einzelseiten/)
 ```
 
 Cover-Reiter: Innenseite (Lineal, Linien/Punkte/Kariert mit Überschrift, Freitext), Bild-Upload (bleibt im Browser, verkleinert), Schrift passt sich dem Untergrund an (optional mit Rahmen). Entwurf einer aufrechten Doppelseite (links Rückseite, rechts Vorderseite) mit Monatsfarben, Titel, Untertitel, Schnitt-/Falzmarken und Tackerpunkten. Heft A6 (A5-Blatt gefaltet, Doppelseite 210 × 148,5) oder A5 (A4-Blatt gefaltet, Doppelseite 297 × 210, randlos auf A4 – gut für ein Bild über das ganze Blatt). Papier beim A6-Heft A4 (Beschnitt rundum), A5 oder frei (z. B. 160 × 220); gedruckt wird um 90° gedreht auf Hochformat. Monatsfarben stehen in `js/months.js` (auch im Info-Reiter).
