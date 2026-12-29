@@ -179,3 +179,5 @@ dialog.fav .row { display: flex; flex-wrap: wrap; gap: 6px; justify-content: fle
 dialog.fav button { padding: 4px 10px; font: inherit; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); cursor: pointer; }
 dialog.fav button:disabled { opacity: 0.45; cursor: default; }
 dialog.fav .row button:first-child { background: color-mix(in srgb, var(--tint, #8fb59c) 30%, var(--surface)); }
+
+.topbar #lang { margin-left: 8px; font: inherit; }

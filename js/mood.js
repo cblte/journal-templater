@@ -4,11 +4,11 @@
 import { FONT } from './fonts.js';
 import { grid, pattern } from './page.js';
 import { MONTHS } from './months.js';
+import { WEEKDAY_LETTERS as LETTERS, t } from './i18n.js';
 
 const f = (n) => +n.toFixed(3);
 const esc = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;');
 const lines = (t) => String(t || '').split('\n').map((l) => l.trim()).filter(Boolean);
-const LETTERS = ['S', 'M', 'D', 'M', 'D', 'F', 'S'];
 const PALETTES = {
   rainbow: ['#9fdbe0', '#c9e58f', '#f7ea7a', '#f6bd7e', '#f2998f'],
   cool: ['#bfe3ee', '#9ccbe3', '#7fb2d8', '#7d99cf', '#8a82c4'],
@@ -97,14 +97,14 @@ function card(set, ox, oy, id, second, notes, mOff = null) { // mOff: Monatsvers
 export function render(set) {
   const cells = [[0, 0], [1, 0], [0, 1], [1, 1]].slice(0, { 1: 1, 2: 2, 4: 4 }[+set.mdCards] || 4);
   const halves = set.mdSplit === 'halves', months = set.mdSplit === 'months', svg = (body) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 297 210" width="297mm" height="210mm">${body}</svg>`;
-  const out = [{ title: 'Moodtracker · Vorderseite (A4 quer, A6-Karten)', svg: svg(cells.map(([cx, cy], i) => card(set, cx * 148.5, cy * 105, `md${i}`, halves && cx === 1, false, months ? i : null)).join('')) }];
+  const out = [{ title: t('Moodtracker · Vorderseite (A4 quer, A6-Karten)'), svg: svg(cells.map(([cx, cy], i) => card(set, cx * 148.5, cy * 105, `md${i}`, halves && cx === 1, false, months ? i : null)).join('')) }];
   if (set.mdBack && set.mdBack !== 'none') {
     const back = cells.map(([cx, cy], i) => {
       const second = halves && cx === 1;
       // Rückseite gehört zur Vorderseite der Karte an der gespiegelten Stelle
       return card(set, (1 - cx) * 148.5, cy * 105, `mb${i}`, set.mdBack === 'same' ? second : !second, set.mdBack === 'notes', months ? i : null);
     }).join('');
-    out.push({ title: `Moodtracker · Rückseite (Wenden über die ${set.mdFlip === 'long' ? 'lange' : 'kurze'} Kante)`, svg: svg(set.mdFlip === 'long' ? `<g transform="rotate(180 148.5 105)">${back}</g>` : back) });
+    out.push({ title: t(`Moodtracker · Rückseite (Wenden über die ${set.mdFlip === 'long' ? 'lange' : 'kurze'} Kante)`), svg: svg(set.mdFlip === 'long' ? `<g transform="rotate(180 148.5 105)">${back}</g>` : back) });
   }
   return out;
 }

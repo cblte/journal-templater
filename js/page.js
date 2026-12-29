@@ -5,6 +5,7 @@ import { FONT } from './fonts.js';
 import { MONTHS } from './months.js';
 import { blocks } from './blocks.js';
 import { week } from './week.js';
+import { WEEKDAYS, WEEKDAY_LETTERS } from './i18n.js';
 
 const f = (n) => +n.toFixed(3);
 // font-Attribute für eine Schriftwahl (Schlüssel aus fonts.js)
@@ -109,8 +110,7 @@ function note(lines, { nx, ny, gx, gy }, gap, skip, part, parts) {
       `font-family="Jost, Futura, 'Century Gothic', 'Trebuchet MS', sans-serif" font-size="${f(fs)}" fill="#444"${bold ? ' font-weight="700"' : ''}>${esc(t)}</text>`).join('');
 }
 
-const MONTHS_DE = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
-const WEEKDAYS = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'], WEEKDAY_LETTERS = ['S', 'M', 'D', 'M', 'D', 'F', 'S'];
+const MONTHS_DE = MONTHS.map(([m]) => m);
 
 // Monatsübersicht über die Doppelseite 2 | 3: Zeile je Tag, Tag 31 steht eine Zeile über der untersten Rasterzeile
 // (Tag 1 steht in jedem Monat in derselben Zeile, kürzere Monate lassen unten Zeilen frei).

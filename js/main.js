@@ -5,6 +5,9 @@ import { MONTHS } from './months.js';
 import { render as renderMood, size as sizeMood } from './mood.js';
 import { INFO } from './info.js';
 import { initZoom } from './zoom.js';
+import { LANG, t, tn, setLang, locale } from './i18n.js';
+
+const SK = LANG === 'de' ? '' : '-' + LANG; // Speicherschlüssel je Sprache (Texte der Vorgaben sind sprachabhängig)
 
 // perSheet = Seiten je A4-Blatt, mirrored(set) = wechseln Innen/Außen-Ränder (sonst Links/Rechts)
 const LAYOUTS = [
@@ -172,7 +175,7 @@ const FIELDS = [
     ['mvOn', 'Monatsübersicht (Seite 2 und 3)', 'checkbox', {}, 'a5'],
     ['mvType', 'Muster auf diesen Seiten', 'select', SEL({ auto: 'wie Heft', lines: 'Linien', grid: 'Kariert', cells: 'Kariert (U-Form)', dots: 'Punkte', blank: 'Blanko' }), (s) => s.mvOn && layout.id === 'a5'],
     ['mvGap', 'Abstand auf diesen Seiten (mm, 0=wie Heft)', 'number', { min: 0, step: 0.5 }, (s) => s.mvOn && layout.id === 'a5'],
-    ['mvMonth', 'Monat', 'select', SEL(Object.fromEntries(['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'].map((n, i) => [i, n]))), (s) => s.mvOn && layout.id === 'a5'],
+    ['mvMonth', 'Monat', 'select', SEL(Object.fromEntries(MONTHS.map(([n], i) => [i, n]))), (s) => s.mvOn && layout.id === 'a5'],
     ['mvYear', 'Jahr', 'number', { min: 1900, max: 2200, step: 1 }, (s) => s.mvOn && layout.id === 'a5'],
   ]],
   ['Übersicht: Darstellung', [
@@ -229,7 +232,7 @@ const FIELDS = [
     ['mdHand', 'Monat und Jahr von Hand schreiben (Streifen links)', 'checkbox'],
     ['mdHandCols', 'Streifen: Breite (Spalten)', 'number', { min: 1, max: 4, step: 1 }, (s) => s.mdHand],
     ['mdHandHint', 'Streifen: Hinweistext', 'text', {}, (s) => s.mdHand],
-    ['mdMonth', 'Monat', 'select', SEL(Object.fromEntries(['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'].map((n, i) => [i, n])))],
+    ['mdMonth', 'Monat', 'select', SEL(Object.fromEntries(MONTHS.map(([n], i) => [i, n])))],
     ['mdYear', 'Jahr', 'number', { min: 1900, max: 2200, step: 1 }],
     ['mdTitle', 'Titel', 'text'],
     ['mdMoods', 'Stimmungen (eine Zeile je Stufe, erster Buchstabe vorweg)', 'textarea'],
@@ -335,9 +338,12 @@ const FIELDS = [
   ['Duplex', [['flip', 'Wenden über', 'select', SEL({ short: 'Kurze Kante', long: 'Lange Kante' })]]],
 ];
 
+// Vorgabetexte in der gewählten Sprache
+for (const k of ['mdHandHint', 'mdNotesTitle', 'mdTitle', 'mdInfl', 'mdMoods', 'mdHabits', 'ciHint1', 'ciHint2', 'ciHint3', 'ciTitleHint', 'ciTitle', 'ciH1', 'ciH2', 'ciH3', 'bdTitle', 'bdH1', 'bdH2', 'mvText2', 'inLHead']) DEFAULTS[k] = t(DEFAULTS[k]);
+
 let set = { ...DEFAULTS };
 try {
-  const saved = JSON.parse(localStorage.getItem('jt-settings'));
+  const saved = JSON.parse(localStorage.getItem('jt-settings' + SK));
   // Alte Einstellungen (vor dem Raster-Feld) hatten numOff/numX = −2: verwerfen, sonst sitzt die Zahl versetzt
   if (saved && 'numOff' in saved) { delete saved.numOff; delete saved.numX; }
   // Legendennamen waren früher englisch: unveränderte alte Standardliste durch die deutsche ersetzen
@@ -352,7 +358,7 @@ const $ = (id) => document.getElementById(id);
 const zoom = initZoom($('stage'), $('zoom'));
 
 // Schalter (nur Vorschau, nie im Druck) in der Leiste über der Vorschau: Hilfslinien und Hilfsfarben
-const toggles = [['guides', 'Hilfslinien'], ['tints', 'Hilfsfarben'], ['snap', 'Einrasten']].map(([key, text]) => {
+const toggles = [['guides', t('Hilfslinien')], ['tints', t('Hilfsfarben')], ['snap', t('Einrasten')]].map(([key, text]) => {
   const label = Object.assign(document.createElement('label'), { className: 'guides-toggle', innerHTML: `<input type="checkbox"> ${text}` });
   label.firstChild.addEventListener('input', (e) => { set[key] = e.target.checked; draw(); });
   return [key, label];
@@ -364,18 +370,18 @@ $('zoom').append(...toggles.map(([, l]) => l));
 function summary() {
   const shown = (only) => (typeof only === 'function' ? only(set) : !only || only === layout.id);
   const lines = FIELDS.filter(([title]) => !COVER.has(title) && !MOOD.has(title)).map(([title, fields]) => [title, fields.filter(([key, , , , only]) => key !== 'testPrint' && shown(only)).map(([key, label, type, o]) => {
-    const name = Array.isArray(label) ? label[layout.mirrored?.(set) ? 0 : 1] : label;
+    const name = t(Array.isArray(label) ? label[layout.mirrored?.(set) ? 0 : 1] : label);
     const gray = type === 'color' && /^#([0-9a-f]{2})\1\1$/i.test(set[key]) ? parseInt(set[key].slice(1, 3), 16) : null; // Grautöne wie im Panel als Zahl
-    const v = type === 'select' ? o.opts[set[key]] : type === 'checkbox' ? (set[key] ? 'ja' : 'nein') : gray !== null ? `${gray} (${set[key]})` : set[key];
+    const v = type === 'select' ? t(o.opts[set[key]]) : type === 'checkbox' ? (set[key] ? t('ja') : t('nein')) : gray !== null ? `${gray} (${set[key]})` : set[key];
     return `${name}: ${v}`;
-  }).join(' · ')]).filter(([, t]) => t);
-  return [['Testdruck', `${new Date().toLocaleDateString('de-DE')} · ${layout.label} · ${layout.perSheet * set.sheets} Seiten`], ...lines];
+  }).join(' · ')]).filter(([, text]) => text);
+  return [[t('Testdruck'), `${new Date().toLocaleDateString(locale)} · ${t(layout.label)} · ${tn('{n} Seiten', layout.perSheet * set.sheets)}`], ...lines.map(([h, x]) => [t(h), x])];
 }
 
 function draw() {
   for (const [key, label] of toggles) label.firstChild.checked = set[key];
   toggles.find(([k]) => k === 'snap')[1].hidden = layout.id !== 'cover'; // Einrasten gibt es nur beim Cover
-  try { localStorage.setItem('jt-settings', JSON.stringify(set)); } catch {}
+  try { localStorage.setItem('jt-settings' + SK, JSON.stringify(set)); } catch {}
   $('panel').hidden = !!layout.info;
   $('print').hidden = !!layout.info;
   $('testprint').hidden = !layout.booklet;
@@ -383,7 +389,7 @@ function draw() {
   $('zoom').hidden = !layout.render;
   $('stage').innerHTML = layout.info ? INFO : layout.render
     ? layout.render(set.testPrint && layout.booklet ? { ...set, note: summary() } : set).map((s) => `<figure><figcaption>${s.title}</figcaption>${s.svg}</figure>`).join('')
-    : `<p class="placeholder">${layout.label}: noch nicht implementiert</p>`;
+    : `<p class="placeholder">${t(layout.label)}: ${t('noch nicht implementiert')}</p>`;
   for (const [node, mirrored, plain] of dynLabels) node.data = layout.mirrored?.(set) ? mirrored : plain;
   for (const [el, only, cover] of onlyFor) {
     el.hidden = (cover ? layout.id !== cover : !layout.booklet) || (typeof only === 'function' ? !only(set) : only !== undefined && only !== layout.id);
@@ -396,7 +402,7 @@ function draw() {
   }
   paintFg();
   zoom.apply();
-  $('info').textContent = layout.booklet ? `${layout.perSheet * set.sheets} Seiten` : '';
+  $('info').textContent = layout.booklet ? tn('{n} Seiten', layout.perSheet * set.sheets) : '';
 }
 
 // Felder mit zwei Beschriftungen: [Textknoten, Innen/Außen-Variante, Links/Rechts-Variante]
@@ -418,9 +424,9 @@ function field([key, label, type, o = {}, only], cover) {
         el.value = '';
         draw();
       });
-      wrap.append(label, el);
+      wrap.append(t(label), el);
     } else {
-      wrap.append(btn(label, () => { o.fn(); syncFields(); draw(); }));
+      wrap.append(btn(t(label), () => { o.fn(); syncFields(); draw(); }));
     }
     onlyFor.push([wrap, only, cover]);
     return wrap;
@@ -429,17 +435,17 @@ function field([key, label, type, o = {}, only], cover) {
     // zwei kurze Zahlenfelder (x, y) in einer Zeile: key + 'X' und key + 'Y'
     const wrap = document.createElement('label');
     wrap.className = 'xy';
-    wrap.append(label);
+    wrap.append(t(label));
     if (o.align) {
       // Ausrichtung des Textes: key + 'A' = l | c | r
-      const sel = Object.assign(document.createElement('select'), { name: key + 'A', title: 'Ausrichtung' });
-      sel.innerHTML = '<option value="l">links</option><option value="c">mitte</option><option value="r">rechts</option>';
+      const sel = Object.assign(document.createElement('select'), { name: key + 'A', title: t('Ausrichtung') });
+      sel.innerHTML = `<option value="l">${t('links')}</option><option value="c">${t('mitte')}</option><option value="r">${t('rechts')}</option>`;
       sel.value = set[key + 'A'];
       sel.addEventListener('input', () => { set[key + 'A'] = sel.value; draw(); });
       wrap.append(sel);
     }
     for (const ax of ['X', 'Y']) {
-      const el = Object.assign(document.createElement('input'), { type: 'number', name: key + ax, step: o.step, title: ax === 'X' ? 'horizontal' : 'vertikal' });
+      const el = Object.assign(document.createElement('input'), { type: 'number', name: key + ax, step: o.step, title: t(ax === 'X' ? 'horizontal' : 'vertikal') });
       el.value = set[key + ax];
       el.addEventListener('input', () => { if (el.valueAsNumber === el.valueAsNumber) { set[key + ax] = el.valueAsNumber; draw(); } });
       const part = document.createElement('span');
@@ -453,7 +459,7 @@ function field([key, label, type, o = {}, only], cover) {
   if (type === 'textarea') {
     el.rows = key === 'title' ? 2 : 3;
   } else if (type === 'select') {
-    el.innerHTML = Object.entries(o.opts).map(([v, t]) => `<option value="${v}">${t}</option>`).join('');
+    el.innerHTML = Object.entries(o.opts).map(([v, text]) => `<option value="${v}">${t(text)}</option>`).join('');
   } else {
     el.type = type;
     Object.assign(el, o);
@@ -472,8 +478,8 @@ function field([key, label, type, o = {}, only], cover) {
   });
   const wrap = document.createElement('label');
   if (type === 'text' || type === 'textarea') wrap.className = 'stack'; // Beschriftung über dem Feld, volle Breite
-  const text = document.createTextNode(Array.isArray(label) ? label[0] : label);
-  if (Array.isArray(label)) dynLabels.push([text, ...label]);
+  const text = document.createTextNode(t(Array.isArray(label) ? label[0] : label));
+  if (Array.isArray(label)) dynLabels.push([text, ...label.map(t)]);
   wrap.append(text, el);
   onlyFor.push([wrap, only, cover]);
   return wrap;
@@ -499,13 +505,13 @@ const btn = (text, fn) => Object.assign(document.createElement('button'), { type
 
 // Favoriten: benannte Einstellungen samt Layout, im Browser gespeichert
 let favs = {};
-try { favs = JSON.parse(localStorage.getItem('jt-favs')) || {}; } catch {}
+try { favs = JSON.parse(localStorage.getItem('jt-favs' + SK)) || {}; } catch {}
 const favSel = document.createElement('select');
 let favCur = ''; // zuletzt geladener oder gespeicherter Favorit
 const snap = () => JSON.stringify([layout.id, set]);
 let base = snap(); // Stand beim Laden/Speichern: Abweichung = ungespeicherte Änderungen
 const favList = (pick) => {
-  favSel.innerHTML = '<option value="">Favoriten …</option>' + Object.keys(favs).map((n) => `<option>${n.replace(/</g, '&lt;')}</option>`).join('');
+  favSel.innerHTML = `<option value="">${t('Favoriten …')}</option>` + Object.keys(favs).map((n) => `<option>${n.replace(/</g, '&lt;')}</option>`).join('');
   favSel.value = pick || '';
 };
 favList();
@@ -523,11 +529,11 @@ function ask({ title, text, name, buttons }) {
     const row = Object.assign(document.createElement('div'), { className: 'row' });
     const refresh = () => {
       const n = input?.value.trim() ?? '';
-      if (note) note.textContent = !n ? '' : favs[n] ? 'Überschreibt den vorhandenen Favoriten.' : 'Wird als neuer Favorit gespeichert.';
+      if (note) note.textContent = !n ? '' : favs[n] ? t('Überschreibt den vorhandenen Favoriten.') : t('Wird als neuer Favorit gespeichert.');
       for (const [b, needsName] of bs) b.disabled = needsName && !n;
     };
     if (name !== undefined) {
-      input = Object.assign(document.createElement('input'), { type: 'text', value: name, placeholder: 'Name' });
+      input = Object.assign(document.createElement('input'), { type: 'text', value: name, placeholder: t('Name') });
       input.addEventListener('input', refresh);
       input.addEventListener('keydown', (e) => { if (e.key === 'Enter') { const b = bs.find(([x]) => x.dataset.primary); if (b && !b[0].disabled) b[0].click(); } });
       dlg.append(input);
@@ -535,7 +541,7 @@ function ask({ title, text, name, buttons }) {
       if (names.length) {
         const chips = Object.assign(document.createElement('div'), { className: 'chips' });
         for (const n of names) chips.append(btn(n, () => { input.value = n; refresh(); input.focus(); }));
-        dlg.append(Object.assign(document.createElement('p'), { textContent: 'Zum Überschreiben anklicken:' }), chips);
+        dlg.append(Object.assign(document.createElement('p'), { textContent: t('Zum Überschreiben anklicken:') }), chips);
       }
       note = Object.assign(document.createElement('p'), { className: 'note' });
       dlg.append(note);
@@ -555,7 +561,7 @@ function ask({ title, text, name, buttons }) {
 }
 const saveFav = (name) => {
   favs[name] = { layout: layout.render ? layout.id : START.id, set: { ...set } };
-  store('jt-favs', favs);
+  store('jt-favs' + SK, favs);
   favCur = name;
   base = snap();
   favList(name);
@@ -567,7 +573,7 @@ favSel.addEventListener('input', async () => {
   favState();
   if (!f) return;
   if (snap() !== base) {
-    const r = await ask({ title: `„${n}“ laden`, text: 'Die aktuellen Einstellungen sind nicht gespeichert. Erst speichern?', name: favCur, buttons: [['Speichern & laden', 'save', true], ['Ohne Speichern laden', 'load'], ['Abbrechen', 'cancel']] });
+    const r = await ask({ title: LANG === 'de' ? `„${n}“ laden` : `Load “${n}”`, text: t('Die aktuellen Einstellungen sind nicht gespeichert. Erst speichern?'), name: favCur, buttons: [[t('Speichern & laden'), 'save', true], [t('Ohne Speichern laden'), 'load'], [t('Abbrechen'), 'cancel']] });
     if (r.action === 'cancel') { favList(favCur); favState(); return; }
     if (r.action === 'save') { saveFav(r.name); if (r.name === n) return; } // dieselbe Zielwahl: nur überschrieben, nichts zu laden
   }
@@ -576,22 +582,22 @@ favSel.addEventListener('input', async () => {
   base = snap();
 });
 // Favoriten oben als eigener Block: Auswahl über die ganze Breite, darunter drei gleich breite Tasten
-const delBtn = btn('Löschen', async () => {
+const delBtn = btn(t('Löschen'), async () => {
   const n = favSel.value;
   if (!favs[n]) return;
-  const r = await ask({ title: `„${n}“ löschen?`, text: 'Der Favorit wird aus diesem Browser entfernt.', buttons: [['Löschen', 'del'], ['Abbrechen', 'cancel']] });
+  const r = await ask({ title: LANG === 'de' ? `„${n}“ löschen?` : `Delete “${n}”?`, text: t('Der Favorit wird aus diesem Browser entfernt.'), buttons: [[t('Löschen'), 'del'], [t('Abbrechen'), 'cancel']] });
   if (r.action !== 'del') return;
   delete favs[n];
-  store('jt-favs', favs);
+  store('jt-favs' + SK, favs);
   if (favCur === n) favCur = '';
   favList();
   favState();
 });
-tools.append(favSel, btn('Merken', async () => {
-  const r = await ask({ title: 'Favorit speichern', name: favCur, buttons: [['Speichern', 'save', true], ['Abbrechen', 'cancel']] });
+tools.append(favSel, btn(t('Merken'), async () => {
+  const r = await ask({ title: t('Favorit speichern'), name: favCur, buttons: [[t('Speichern'), 'save', true], [t('Abbrechen'), 'cancel']] });
   if (r.action === 'save') saveFav(r.name);
-}), delBtn, btn('Zurücksetzen', () => { apply({}, START); favCur = ''; favList(); base = snap(); favState(); }));
-tools.querySelector('button:nth-of-type(3)').title = 'Alle Einstellungen auf die Standardwerte setzen';
+}), delBtn, btn(t('Zurücksetzen'), () => { apply({}, START); favCur = ''; favList(); base = snap(); favState(); }));
+tools.querySelector('button:nth-of-type(3)').title = t('Alle Einstellungen auf die Standardwerte setzen');
 const favState = () => { delBtn.disabled = !favs[favSel.value]; };
 favState();
 
@@ -611,17 +617,17 @@ function exportJson() {
 async function importJson(file) {
   let data;
   try { data = JSON.parse(await file.text()); } catch {}
-  if (!data || data.type !== FILE_TYPE) { await ask({ title: 'Import nicht möglich', text: 'Die Datei ist keine Export-Datei dieser App.', buttons: [['OK', 'cancel']] }); return; }
+  if (!data || data.type !== FILE_TYPE) { await ask({ title: t('Import nicht möglich'), text: t('Die Datei ist keine Export-Datei dieser App.'), buttons: [['OK', 'cancel']] }); return; }
   const incoming = Object.fromEntries(Object.entries(data.favs && typeof data.favs === 'object' ? data.favs : {}).map(([n, f]) => [n, { layout: layoutOf(f?.layout).id, set: clean(f?.set) }]));
   const names = Object.keys(incoming), over = names.filter((n) => favs[n]).length, hasSet = data.set && typeof data.set === 'object';
-  const parts = [hasSet ? 'aktuelle Einstellungen' : '', names.length ? `${names.length} Favorit${names.length === 1 ? '' : 'en'}${over ? ` (${over} überschreiben vorhandene)` : ''}` : ''].filter(Boolean);
-  if (!parts.length) { await ask({ title: 'Import nicht möglich', text: 'Die Datei enthält nichts zum Importieren.', buttons: [['OK', 'cancel']] }); return; }
-  const buttons = [['Importieren', 'all'], ...(hasSet && names.length ? [['Nur Einstellungen', 'set'], ['Nur Favoriten', 'favs']] : []), ['Abbrechen', 'cancel']];
-  const r = await ask({ title: 'Import', text: `Die Datei enthält: ${parts.join(' und ')}. Aktuelle Einstellungen werden bei „Importieren“ ersetzt.`, buttons });
+  const parts = [hasSet ? t('aktuelle Einstellungen') : '', names.length ? (LANG === 'de' ? `${names.length} Favorit${names.length === 1 ? '' : 'en'}${over ? ` (${over} überschreiben vorhandene)` : ''}` : `${names.length} favorite${names.length === 1 ? '' : 's'}${over ? ` (${over} overwrite existing)` : ''}`) : ''].filter(Boolean);
+  if (!parts.length) { await ask({ title: t('Import nicht möglich'), text: t('Die Datei enthält nichts zum Importieren.'), buttons: [['OK', 'cancel']] }); return; }
+  const buttons = [[t('Importieren'), 'all'], ...(hasSet && names.length ? [[t('Nur Einstellungen'), 'set'], [t('Nur Favoriten'), 'favs']] : []), [t('Abbrechen'), 'cancel']];
+  const r = await ask({ title: t('Import'), text: LANG === 'de' ? `Die Datei enthält: ${parts.join(' und ')}. Aktuelle Einstellungen werden bei „Importieren“ ersetzt.` : `The file contains: ${parts.join(' and ')}. “Import” replaces the current settings.`, buttons });
   if (r.action === 'cancel') return;
   if (r.action !== 'set' && names.length) {
     Object.assign(favs, incoming);
-    store('jt-favs', favs);
+    store('jt-favs' + SK, favs);
     favList(favSel.value);
     favState();
   }
@@ -684,14 +690,14 @@ FIELDS.forEach(([title, fields]) => {
   body.append(...fields.map((d) => field(d, COVER.has(title) ? 'cover' : MOOD.has(title) ? 'mood' : '')));
   // Reset der Karte: setzt nur ihre Felder auf die Standardwerte
   const keys = fields.flatMap(([k, , type, o]) => type === 'xy' ? [k + 'X', k + 'Y', ...(o?.align ? [k + 'A'] : [])] : type === 'file' || type === 'action' ? [] : [k]);
-  const reset = Object.assign(document.createElement('button'), { type: 'button', className: 'reset', textContent: '↺', title: 'Diese Karte auf die Standardwerte zurücksetzen' });
+  const reset = Object.assign(document.createElement('button'), { type: 'button', className: 'reset', textContent: '↺', title: t('Diese Karte auf die Standardwerte zurücksetzen') });
   reset.addEventListener('click', (e) => {
     e.preventDefault(); // nicht auf-/zuklappen
     for (const k of keys) if (k in DEFAULTS) set[k] = DEFAULTS[k];
     syncFields();
     draw();
   });
-  const head = Object.assign(document.createElement('summary'), { textContent: title });
+  const head = Object.assign(document.createElement('summary'), { textContent: t(title) });
   head.append(reset);
   sec.append(head, body);
   $('panel').append(sec);
@@ -717,7 +723,7 @@ function presets(after, keys, values, text, paint, map = (v) => v) {
 
 // 16/32/48 Seiten → A4-Blätter je nach Layout (A5: 4 Seiten/Blatt, A6: 8)
 // Schriftfarben passend zum Monat (Haupt-, Dunkelton, Akzent, Hell, Weiß); die Leiste folgt dem gewählten Monat
-const FG = [['Haupt', 2], ['Dunkel', 6], ['Akzent', 4], ['Hell', 3], ['Weiß', 5]];
+const FG = [['Haupt', 2], ['Dunkel', 6], ['Akzent', 4], ['Hell', 3], ['Weiß', 5]].map(([n, i]) => [t(n), i]);
 const fgRow = Object.assign(document.createElement('div'), { className: 'presets' });
 const fgBtns = FG.map(([text, i]) => {
   const b = btn(text, () => {
@@ -736,7 +742,7 @@ function paintFg() {
   }
 }
 
-presets('sheets', ['sheets'], [16, 32, 48], (n) => `${n} S.`, false, (n) => n / layout.perSheet);
+presets('sheets', ['sheets'], [16, 32, 48], (n) => tn('{n} S.', n), false, (n) => n / layout.perSheet);
 presets('mo', ['mt', 'mb', 'mi', 'mo'], [0, 5, 10], (mm) => `${mm} mm`);
 
 const tabs = new Map();
@@ -747,7 +753,7 @@ function show(l) {
   draw();
 }
 for (const l of LAYOUTS) {
-  const b = btn(l.label, () => show(l));
+  const b = btn(t(l.label), () => show(l));
   tabs.set(l.id, b);
   $('layouts').append(b);
 }
@@ -846,6 +852,15 @@ $('stage').addEventListener('wheel', (e) => {
 }, { passive: false });
 $('testprint').firstChild.addEventListener('input', (e) => { set.testPrint = e.target.checked; draw(); });
 $('print').addEventListener('click', () => window.print());
+
+// feste Texte aus index.html und Sprachwahl
+$('testprint').title = t('Alle Einstellungen als Text auf Seite 1 drucken');
+$('testprint').lastChild.textContent = ` ${t('Testdruck')}`;
+$('print').textContent = t('Drucken');
+$('resizer').title = t('Breite ziehen · Doppelklick: zurücksetzen');
+const langSel = Object.assign(document.createElement('select'), { id: 'lang', title: 'Language / Sprache', innerHTML: '<option value="de">Deutsch</option><option value="en">English</option>', value: LANG });
+langSel.addEventListener('input', () => setLang(langSel.value));
+$('print').after(langSel);
 
 loadImage().then(() => draw()); // gespeichertes Cover-Bild nachladen
 show(layout);

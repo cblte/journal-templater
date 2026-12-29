@@ -1,4 +1,5 @@
 // Zoom der Vorschau: Fit-Presets oder fester Faktor. Setzt die Blattbreite als CSS-Variable --w.
+import { t } from './i18n.js';
 
 const MM = 96 / 25.4; // px pro mm bei 100 %
 const PAD = 48; // Stage-Innenabstand links+rechts bzw. oben+unten
@@ -27,9 +28,9 @@ export function initZoom(stage, bar) {
   const step = (m) => { zoom = clamp(factor * m); apply(); }; // stufenlos (Mausrad)
   const stepPct = (d) => { zoom = clamp(Math.round(factor * 20) / 20 + d); apply(); }; // ±5-%-Raster (Buttons)
 
-  bar.innerHTML = `<button data-z="sheet">Ganzes Blatt</button><button data-z="page">Seitenbreite</button>` +
-    `<button data-z="width">Blattbreite</button><button data-z="1">100 %</button><button data-z="2">200 %</button>` +
-    `<button data-d="-0.05" title="Verkleinern (−5 %)">−</button><output></output><button data-d="0.05" title="Vergrößern (+5 %)">+</button>`;
+  bar.innerHTML = `<button data-z="sheet">${t('Ganzes Blatt')}</button><button data-z="page">${t('Seitenbreite')}</button>` +
+    `<button data-z="width">${t('Blattbreite')}</button><button data-z="1">100 %</button><button data-z="2">200 %</button>` +
+    `<button data-d="-0.05" title="${t('Verkleinern (−5 %)')}">−</button><output></output><button data-d="0.05" title="${t('Vergrößern (+5 %)')}">+</button>`;
   bar.addEventListener('click', (e) => {
     const b = e.target.closest('button');
     if (!b) return;

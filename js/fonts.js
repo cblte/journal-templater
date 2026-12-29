@@ -1,3 +1,5 @@
+import { t } from './i18n.js';
+
 // Schriftauswahl für Cover und Monatsübersicht: Schlüssel → [Name, CSS-Familie, kursiv?]
 export const FONT = {
   jost: ['Jost', "Jost, Futura, 'Century Gothic', sans-serif"],
@@ -16,4 +18,4 @@ export const FONT = {
   caveat: ['Caveat', "Caveat, 'Bradley Hand', cursive"],
   amatic: ['Amatic SC', "'Amatic SC', 'Arial Narrow', sans-serif"],
 };
-export const FONTS = Object.fromEntries(Object.entries(FONT).map(([k, [name]]) => [k, name]));
+export const FONTS = Object.fromEntries(Object.entries(FONT).map(([k, [name]]) => [k, t(name)]));

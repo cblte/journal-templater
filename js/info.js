@@ -1,17 +1,18 @@
 // Inhalt des Info-Reiters: Hinweise, Anleitungen und Farben nach Monat.
 
 import { MONTHS } from './months.js';
+import { LANG, t } from './i18n.js';
 
 // Je Monat alle fünf Farben als Chips (Hauptfarbe, hell, Akzent, Text auf Hauptfarbe, Text auf hell/Akzent); Klick kopiert den Farbwert
 // Beschriftung hell auf dunklen Farbflächen, dunkel auf hellen
 const dark = (h) => (0.299 * parseInt(h.slice(1, 3), 16) + 0.587 * parseInt(h.slice(3, 5), 16) + 0.114 * parseInt(h.slice(5, 7), 16)) < 140;
-const CHIPS = ['Haupt', 'Hell', 'Akzent', 'Text auf Haupt', 'Text auf Hell'];
+const CHIPS = ['Haupt', 'Hell', 'Akzent', 'Text auf Haupt', 'Text auf Hell'].map(t);
 const swatches = MONTHS.map(([m, name, ...c]) =>
   `<div class="swatch"><b>${m}</b><i>${name}</i>` +
-  c.map((hex, i) => `<button type="button" class="chip" data-hex="${hex}" title="${CHIPS[i]}: Farbwert kopieren" style="background:${hex};color:${dark(hex) ? '#fff' : '#222'}"><span>${CHIPS[i]}</span><code>${hex}</code></button>`).join('') +
+  c.map((hex, i) => `<button type="button" class="chip" data-hex="${hex}" title="${CHIPS[i]}: ${t('Farbwert kopieren')}" style="background:${hex};color:${dark(hex) ? '#fff' : '#222'}"><span>${CHIPS[i]}</span><code>${hex}</code></button>`).join('') +
   '</div>').join('');
 
-export const INFO = `
+const DE = `
 <article class="info">
   <h1>Info</h1>
 
@@ -42,3 +43,37 @@ export const INFO = `
   <p>Als Vorlage für Cover, Umschläge und die Monatsübersicht. Jeder Monat hat fünf Farben, ein Klick auf eine Farbe kopiert ihren Farbwert.</p>
   <div class="swatches">${swatches}</div>
 </article>`;
+
+const EN = `
+<article class="info">
+  <h1>Info</h1>
+
+  <h2>About the project</h2>
+  <p>Journal Templater creates pages for hand-bound notebooks and prints them to scale on A4.
+  Everything runs in your browser, nothing is uploaded. Your browser remembers the settings.</p>
+
+  <h2>Printing</h2>
+  <ol>
+    <li>Pick a layout at the top, then set pattern, spacing and margins.</li>
+    <li>In the print dialog: <b>A4 landscape</b> (portrait for “A4 portrait”), scale <b>100 %</b>, margins <b>none</b>, background graphics <b>on</b>.</li>
+    <li>Print double-sided, <b>flip along the short edge</b>. For “long edge”, change it in the panel.</li>
+    <li>One A4 sheet (4 pages) is enough for a test.</li>
+  </ol>
+
+  <h2>Folding and binding an A5 booklet</h2>
+  <ol>
+    <li>Fold each printed sheet in half.</li>
+    <li>Nest the sheets, sheet 1 on the outside. Or stack them and glue the spine if you chose “in a row”.</li>
+    <li>Staple or sew along the fold. Leave some room in the inner margin for the binding.</li>
+  </ol>
+
+  <h2>Page numbers</h2>
+  <p>“Outside” and “inside” refer to the fold and are mirrored on left and right pages.
+  If you use the booklet in landscape, rotate the number by 90° or 270°.</p>
+
+  <h2>Colors by month</h2>
+  <p>A template for covers, jackets and the month overview. Each month has five colors; click a color to copy its value.</p>
+  <div class="swatches">${swatches}</div>
+</article>`;
+
+export const INFO = LANG === 'de' ? DE : EN;

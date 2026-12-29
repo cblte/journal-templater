@@ -2,6 +2,7 @@
 // 210 × 148,5 bzw. 297 × 210 (links Rückseite, rechts Vorderseite, Rücken in der Mitte), beim A6-Heft auf einem größeren Papier mit Beschnitt;
 // gedruckt wird sie um 90° gedreht auf das Hochformat-Papier (wie die Innenseiten: Seitenoberkante zeigt nach rechts).
 import { MONTHS } from './months.js';
+import { t, DEC } from './i18n.js';
 
 // Doppelseite je Heftformat; SPREAD/PANEL folgen der Einstellung (gesetzt in paper(), das jede Geometrie zuerst aufruft)
 const SPREADS = { a6: { w: 210, h: 148.5 }, a5: { w: 297, h: 210 } };
@@ -119,7 +120,7 @@ function colors(s) {
 // Text mit Zeilenumbruch (Enter oder „|"), Block um (x, y) vertikal zentriert (top: erste Zeile bei y); x% / y% beziehen sich auf die Cover-Seite.
 // ctx.fgFor(Rahmen, Wunschfarbe) wählt die lesbare Farbe, ctx.outline(Farbe) liefert die Kontur-Attribute.
 // Bullet-Journal-Key: Zeichen (u = halbe Zeichengröße) und vorkonfigurierte Namen in derselben Reihenfolge
-export const KEY_NAMES = ['Aufgabe', 'Ereignis', 'Termin', 'In Arbeit', 'Erledigt', 'Abgesagt', 'Verschoben', 'Notiz', 'Idee', 'Recherche', 'Dringend'];
+export const KEY_NAMES = ['Aufgabe', 'Ereignis', 'Termin', 'In Arbeit', 'Erledigt', 'Abgesagt', 'Verschoben', 'Notiz', 'Idee', 'Recherche', 'Dringend'].map(t);
 function glyph(i, x, y, u, fg, set = 'bujo') {
   const p = (a, b) => `${f(x + a * u)} ${f(y + b * u)}`, ring = (r, fill) => `<circle cx="${f(x)}" cy="${f(y)}" r="${f(r * u)}"${fill ? ` fill="${fg}"` : ''}/>`;
   const line = (d) => `<path d="${d}"/>`;
@@ -169,18 +170,18 @@ function frameArt(kind, box, pad, w, fg) {
 }
 
 // Buchdaten für das Cover: Zeilen „Name: Wert“ aus den gewählten Angaben und den Heft-Einstellungen
-const PATTERNS = { lines: 'Linien', grid: 'Kariert', cells: 'Kariert (U-Form)', dots: 'Punkte', blank: 'Blanko' };
+const PATTERNS = Object.fromEntries(Object.entries({ lines: 'Linien', grid: 'Kariert', cells: 'Kariert (U-Form)', dots: 'Punkte', blank: 'Blanko' }).map(([k, v]) => [k, t(v)]));
 export function bookStats(s) {
-  const a5 = s.coverFmt === 'a5', sheets = +s.sheets || 0, nr = (n) => String(+n).replace('.', ',');
+  const a5 = s.coverFmt === 'a5', sheets = +s.sheets || 0, nr = (n) => String(+n).replace('.', DEC);
   const edges = [s.mt, s.mb, s.mi, s.mo], margins = edges.every((v) => v === edges[0]) ? `${nr(edges[0])} mm` : `${edges.map(nr).join(' / ')} mm`;
   const rows = [
-    ['statFormat', 'Format', a5 ? `A5 ${s.orient === 'portrait' ? 'quer' : 'hoch'}` : `A6 ${s.a6 === 'landscape' ? 'quer' : 'hoch'}`],
-    ['statPages', 'Seiten', sheets * (a5 ? 4 : 8)],
-    ['statSheets', 'A4-Blätter', sheets],
-    ['statPattern', 'Muster', PATTERNS[s.type] || s.type],
-    ['statGap', 'Abstand', `${nr(s.gap)} mm`],
-    ['statWidth', 'Strichstärke', `${nr(s.width)} mm`],
-    ['statMargins', 'Ränder', margins],
+    ['statFormat', t('Format'), a5 ? `A5 ${t(s.orient === 'portrait' ? 'quer' : 'hoch')}` : `A6 ${t(s.a6 === 'landscape' ? 'quer' : 'hoch')}`],
+    ['statPages', t('Seiten'), sheets * (a5 ? 4 : 8)],
+    ['statSheets', t('A4-Blätter'), sheets],
+    ['statPattern', t('Muster'), PATTERNS[s.type] || s.type],
+    ['statGap', t('Abstand'), `${nr(s.gap)} mm`],
+    ['statWidth', t('Strichstärke'), `${nr(s.width)} mm`],
+    ['statMargins', t('Ränder'), margins],
   ];
   const items = rows.filter(([k]) => s[k]).map(([, name, v]) => `${name}: ${v}`);
   if (s.statsFlow !== 'inline') return items.join('\n');
@@ -386,7 +387,7 @@ export function render(s) {
     ? `<g class="guides" stroke="#e0218a" stroke-width="0.25">${view.snap.x != null ? `<path d="M${f(view.snap.x)} 0V${f(DH)}"/>` : ''}${view.snap.y != null ? `<path d="M0 ${f(view.snap.y)}H${f(DW)}"/>` : ''}</g>` : '';
   const svg = (cls, w, h, inner, view = `0 0 ${f(w)} ${f(h)}`) => `<svg class="${cls}" xmlns="http://www.w3.org/2000/svg" viewBox="${view}" width="${f(w)}mm" height="${f(h)}mm">${inner}</svg>`;
   const figs = [{
-    title: `Cover · Entwurf (Rückseite links, Vorderseite rechts) · Papier ${PW} × ${PH} mm`,
+    title: `${t('Cover · Entwurf (Rückseite links, Vorderseite rechts) · Papier')} ${PW} × ${PH} mm`,
     // Bildschirm: aufrechter Entwurf; Druck: um 90° gedrehtes Hochformat
     svg: svg('cover-design' + (place ? ' movable' : ''), DW, DH, (bg ? '' : `<rect width="${f(DW)}" height="${f(DH)}" fill="${carton}"/>`) + body + tint + guides + snapLines(false)) + (view.dragging ? '' : svg('cover-print', PW, PH, `<g transform="translate(${f(PW)},0) rotate(90)">${body.replace(/cv-clip/g, 'cv-clip-p')}</g>`)),
   }];
@@ -395,7 +396,7 @@ export function render(s) {
     // Wenden über die kurze Seitenkante (Hochformat: oben) ergibt dieselbe Drehung wie die Außenseite; über die lange Kante um 90° andersherum
     const turn = s.inFlip === 'long' ? `translate(0,${f(DW)}) rotate(-90)` : `translate(${f(PW)},0) rotate(90)`;
     figs.push({
-      title: 'Cover · Innenseite (links Vorderdeckel innen, rechts Rückdeckel innen) · Rückseite desselben Papiers',
+      title: t('Cover · Innenseite (links Vorderdeckel innen, rechts Rückdeckel innen) · Rückseite desselben Papiers'),
       svg: svg('cover-design', DW, DH, (bg ? '' : `<rect width="${f(DW)}" height="${f(DH)}" fill="${carton}"/>`) + body2 + tint + guides + snapLines(true)) +
         svg('cover-print', PW, PH, `<g transform="${turn}">${body2}</g>`),
     });

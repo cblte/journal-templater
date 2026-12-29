@@ -4,10 +4,11 @@
 // Kopfzeile: Monat und KW; je Tag eine Überschriftzeile (Wochentag, Tageszahl) unter einer Linie in der Wochenfarbe; darunter schreibt man auf dem Muster.
 import { FONT } from './fonts.js';
 import { MONTHS } from './months.js';
+import { WEEKDAYS, t } from './i18n.js';
 
 const f = (n) => +n.toFixed(3);
 const esc = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;');
-const DAYS = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'];
+const DAYS = [1, 2, 3, 4, 5, 6, 0].map((i) => WEEKDAYS[i]);
 
 // Montag der i-ten Woche (KW wkWeek im Jahr wkYear ist Woche 0)
 function monday(set, i) {
@@ -37,7 +38,7 @@ export function week(label, { nx, ny, gx, gy }, set, skip, cut, i, left) {
 
   // Kopfzeile (eine Rasterzeile): Monatsname links, daneben die Kalenderwoche; bei zwei Seiten bleibt sie rechts leer, damit alle Felder gleich hoch sind
   if (left) text += `<text x="${f(x0 + 1 + tx)}" y="${f(gy + (row + (set.wkHeadRow === false ? 0 : 1)) * gap - 0.8 + ty)}" ${font} font-size="${f(+set.wkTitleSize > 0 ? +set.wkTitleSize : fs)}" fill="${color}">${MONTHS[m][0]}` +
-    `<tspan font-size="${f(fs * 0.7)}" fill="#777" dx="2.5">KW ${String(isoWeek(thu)).padStart(2, '0')}</tspan></text>`;
+    `<tspan font-size="${f(fs * 0.7)}" fill="#777" dx="2.5">${t('KW')} ${String(isoWeek(thu)).padStart(2, '0')}</tspan></text>`;
   if (set.wkHeadRow !== false) row += 1; // sonst steht die Kopfzeile im oberen Rand über der ersten Linie und braucht keine Rasterzeile
 
   // Felder: Zeilen aus Tagen (zwei Tage = Spalten nebeneinander)

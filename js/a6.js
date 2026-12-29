@@ -3,6 +3,7 @@
 // quer: A6-Seiten liegen quer im Slot (oben gebunden); hoch: A6 hochkant, 90° gedreht in den Slot gesetzt.
 import { page } from './page.js';
 import { sheetPages } from './a5.js';
+import { tn, t } from './i18n.js';
 
 const W = 297, H = 210, CUT = W / 2, FOLD = H / 2;
 
@@ -56,7 +57,7 @@ export function render(set) {
       const g = back && set.flip === 'short' ? `<g transform="rotate(180 ${W / 2} ${H / 2})">${body}</g>` : body;
       const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}mm" height="${H}mm"`;
       out.push({
-        title: `A4-Bogen ${k} · ${back ? 'Rückseite' : 'Vorderseite'} (Seite ${titles.join(' · ')})`,
+        title: `${tn('A4-Bogen {n}', k)} · ${t(back ? 'Rückseite' : 'Vorderseite')} (${t('Seite')} ${titles.join(' · ')})`,
         svg: portrait
           ? `${svg} class="cover-print">${g}</svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${H} ${W}" class="cover-design"><g transform="translate(0,${W}) rotate(-90)">${g}</g></svg>`
           : `${svg}>${g}</svg>`,

@@ -1,47 +1,56 @@
 # Journal Templater
 
-Kleine Web-App (HTML/CSS/JS, kein Build) zum Drucken von Notizbuch-Vorlagen auf A4.
+A small web app (plain HTML/CSS/JS, no build step) that prints notebook templates to scale on A4. Everything runs in the browser, nothing is uploaded. Settings are stored in the browser.
 
-Layouts (Topbar):
-- **DIN A5 Notebook auf A4** – A4 quer (A5 hoch) oder A4 hoch (A5 quer, oben gebunden), mittig gefaltet, Blätter ineinandergelegt. Seitenfolge für Duplex stimmt (kurze oder lange Kante).
-- **DIN A6 Notebook auf A4** – A4 quer, einmal schneiden, A5-Blätter falten (Cut-and-Stack, 8 Seiten je Bogen). A6 quer oder hoch (90° gedreht).
-- **Moodtracker** – A6-Karten (quer) auf A4 quer, bis zu vier je Blatt: Stimmungsstufen zum Ausmalen, Einflüsse (Gewohnheiten) und eine Spalte je Tag. Stufen, Einflüsse, Monat, Tage und Farben einstellbar; auch beide Monatshälften auf einem Blatt.
-- **Info** – Hinweise, Druck- und Bindeanleitung, Farben nach Monat für Cover.
+The interface is available in English and German (selector at the top right; `?lang=en` or `?lang=de` in the URL also works). German documentation: [README.de.md](README.de.md).
 
-Einstellbar: Falzmarken, Hilfslinien (Zählung der Spalten/Reihen) und Hilfsfarben (Zahlenfeld, A5-Blätter), beide nur in der Vorschau, Blattzahl (Presets 16/32/48 Seiten), Muster (Linien, Kariert, Kariert U-Form, Punkte, Blanko), Abstand, Farbe (Standard #dcdcdc, Grau-Presets), Strichstärke (0,2 mm), Ränder (Presets 0/5/10 mm), Kopfzone (freie Zeilen oben), Seitenzahl (Position, 90°-Drehung), Duplex-Kante.
+## Layouts
 
-Testdruck: Haken „Testdruck" in der Topbar druckt alle Einstellungen als Text auf Seite 1 (weiß hinterlegt).
+- **A5 notebook on A4** – A4 landscape (A5 portrait) or A4 portrait (A5 landscape, bound at the top). Sheets are folded in the middle and nested, or folded one by one and stacked for glue binding. Page order is correct for duplex printing (short or long edge). Optional month overview, monthly check-in with brain dump, and a weekly planner.
+- **A6 notebook on A4** – A4 landscape, cut once, fold the A5 sheets (cut and stack, 8 pages per sheet). A6 landscape or portrait.
+- **Cover** – cover and inside pages for A6 or A5 booklets, colors by month, optional image.
+- **Mood tracker** – A6 cards on A4 landscape, up to four per sheet, double-sided: mood levels to color in, influences (habits) and one column per day.
+- **Info** – printing and binding notes, colors by month.
 
-Der Browser merkt sich Einstellungen und Layout. „Standard" setzt alles zurück (A6 hoch, 48 Seiten, Kariert U-Form 80 %, Zahl außen unten); „Merken" legt die aktuellen Einstellungen als benannten Favoriten ab.
+Patterns: lines, grid, grid (U-shape), dots, blank. Adjustable spacing, color, line weight, margins, header zone, page numbers, fold marks. The “Test print” checkbox prints all settings as text on page 1. “Save” stores the current settings as a named favorite; export and import work with JSON files.
 
-## Starten
+## Run
 
 ```bash
 python3 -m http.server 9000
 # http://localhost:9000
 ```
 
-## Druck
+### Docker
 
-A4 quer, Skalierung 100 %, Ränder keine, Hintergrundgrafiken an, Duplex über die kurze Kante.
-
-## Aufbau
-
-```text
-index.html     Grundgerüst
-css/app.css    Oberfläche + Druck-CSS
-js/page.js     Muster + Seitenzahl einer Seite (wiederverwendbar)
-js/a5.js       A5-Heft auf A4: Seitenfolge/Aufteilung
-js/main.js     Panel, Presets, Rendering
-js/a6.js       A6-Heft: A4 schneiden, A5 falten (quer oder hoch)
-js/info.js     Inhalt des Info-Reiters
-js/zoom.js     Zoom der Vorschau (Fit-Presets, Strg+Mausrad)
-legacy/        alter Stand, nur als Referenz (v. a. A6-Logik)
-archiv/        zurückgestellt: einzelseiten/ (A5-Vorlagen für 6-Loch-Ringordner, läuft unter /archiv/einzelseiten/)
+```bash
+docker build -t journal-templater .
+docker run --rm -p 8080:80 journal-templater
+# http://localhost:8080
 ```
 
-Cover-Reiter: Innenseite (Lineal, Linien/Punkte/Kariert mit Überschrift, Freitext), Bild-Upload (bleibt im Browser, verkleinert), Schrift passt sich dem Untergrund an (optional mit Rahmen). Entwurf einer aufrechten Doppelseite (links Rückseite, rechts Vorderseite) mit Monatsfarben, Titel, Untertitel, Schnitt-/Falzmarken und Tackerpunkten. Heft A6 (A5-Blatt gefaltet, Doppelseite 210 × 148,5) oder A5 (A4-Blatt gefaltet, Doppelseite 297 × 210, randlos auf A4 – gut für ein Bild über das ganze Blatt). Papier beim A6-Heft A4 (Beschnitt rundum), A5 oder frei (z. B. 160 × 220); gedruckt wird um 90° gedreht auf Hochformat. Monatsfarben stehen in `js/months.js` (auch im Info-Reiter).
+## Printing
 
-## Schriften
+A4 landscape, scale 100 %, no margins, background graphics on, double-sided, flip along the short edge.
 
-Die Auswahl enthält die macOS-Systemschriften (Futura, Avenir, Gill Sans, Optima, Georgia, Baskerville, Didot u. a.) und fünf selbst gehostete Google Fonts in `fonts/` (Jost, Cormorant Garamond, Playfair Display, Caveat, Amatic SC; SIL Open Font License). Eingebunden über `css/fonts.css`, nur lateinischer Zeichensatz inkl. Umlaute.
+## Structure
+
+```text
+index.html     shell
+css/app.css    UI and print CSS
+js/main.js     panel, presets, rendering
+js/page.js     pattern and page number of one page
+js/a5.js       A5 booklet on A4: page order
+js/a6.js       A6 booklet: cut A4, fold A5
+js/week.js     weekly planner
+js/mood.js     mood tracker cards
+js/cover.js    cover designer
+js/i18n.js     language selection, t()
+js/en.js       English texts (key = German text from the code)
+js/info.js     content of the Info tab
+js/zoom.js     preview zoom
+```
+
+New language: add the texts to `js/en.js` (or a new file) and extend `js/i18n.js`. Missing texts stay German and are listed in `window.__missing` in the browser console.
+
+Fonts in `fonts/` are served from this repository (Google Fonts, SIL Open Font License).

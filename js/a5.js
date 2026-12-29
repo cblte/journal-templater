@@ -2,6 +2,7 @@
 // landscape: A4 quer, zwei A5-Hochformat-Seiten nebeneinander (Falz senkrecht).
 // portrait:  A4 hoch, zwei A5-Querformat-Seiten übereinander (Falz waagrecht, oben gebunden).
 import { page } from './page.js';
+import { tn, t } from './i18n.js';
 
 // Blattgröße und Seitenbreite in mm
 export const size = (set) => (set.orient === 'portrait' ? { w: 210, h: 297, pw: 210 } : { w: 297, h: 210, pw: 148.5 });
@@ -43,7 +44,7 @@ export function render(set) {
       // Langkanten-Duplex: Rückseite steht für den Drucker auf dem Kopf
       const g = back && set.flip === 'long' ? `<g transform="rotate(180 ${W / 2} ${H / 2})">${body}</g>` : body;
       out.push({
-        title: `Blatt ${k} · ${back ? 'Rückseite' : 'Vorderseite'} (Seite ${a} | ${b})`,
+        title: `${tn('Blatt {n}', k)} · ${t(back ? 'Rückseite' : 'Vorderseite')} (${t('Seite')} ${a} | ${b})`,
         svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}mm" height="${H}mm">${g}</svg>`,
       });
     }
