@@ -29,6 +29,13 @@ const DE = `
     <li>Zum Testen genügt 1 A4-Blatt (4 Seiten).</li>
   </ol>
 
+  <h2>Papier</h2>
+  <p>Gute Erfahrungen gemacht mit:</p>
+  <ul>
+    <li><b>Innenseiten:</b> Clairefontaine 90 g, Clairefontaine DCP, PRO DESIGN 100 g und 160 g</li>
+    <li><b>Cover:</b> 200 g und Kraftpapier</li>
+  </ul>
+
   <h2>A5-Heft falten und binden</h2>
   <ol>
     <li>Jedes bedruckte Blatt in der Mitte falten.</li>
@@ -61,6 +68,13 @@ const EN = `
     <li>Print double-sided, <b>flip along the short edge</b>. For “long edge”, change it in the panel.</li>
     <li>One A4 sheet (4 pages) is enough for a test.</li>
   </ol>
+
+  <h2>Paper</h2>
+  <p>Good experiences with:</p>
+  <ul>
+    <li><b>Inside pages:</b> Clairefontaine 90 gsm, Clairefontaine DCP, PRO DESIGN 100 gsm and 160 gsm</li>
+    <li><b>Covers:</b> 200 gsm and kraft paper</li>
+  </ul>
 
   <h2>Folding and binding an A5 booklet</h2>
   <ol>
