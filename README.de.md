@@ -45,3 +45,7 @@ Cover-Reiter: Innenseite (Lineal, Linien/Punkte/Kariert mit Überschrift, Freite
 ## Schriften
 
 Die Auswahl enthält die macOS-Systemschriften (Futura, Avenir, Gill Sans, Optima, Georgia, Baskerville, Didot u. a.) und fünf selbst gehostete Google Fonts in `fonts/` (Jost, Cormorant Garamond, Playfair Display, Caveat, Amatic SC; SIL Open Font License). Eingebunden über `css/fonts.css`, nur lateinischer Zeichensatz inkl. Umlaute.
+
+## Lizenz
+
+MIT, siehe [LICENSE](LICENSE). Die Schriften in `fonts/` stehen unter der SIL Open Font License.

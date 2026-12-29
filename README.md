@@ -54,3 +54,7 @@ js/zoom.js     preview zoom
 New language: add the texts to `js/en.js` (or a new file) and extend `js/i18n.js`. Missing texts stay German and are listed in `window.__missing` in the browser console.
 
 Fonts in `fonts/` are served from this repository (Google Fonts, SIL Open Font License).
+
+## License
+
+MIT, see [LICENSE](LICENSE). The fonts in `fonts/` are under the SIL Open Font License.
