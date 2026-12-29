@@ -120,6 +120,9 @@ export const EN = {
   'Abstand vom Papierrand (mm)': 'Distance from paper edge (mm)', 'Horizontal': 'Horizontal', 'Vertikal': 'Vertical', 'Keine': 'None', 'Drehung': 'Rotation', 'Versatz (mm)': 'Offset (mm)',
   'Feldbreite (Rasterzellen)': 'Box width (grid cells)', 'Feldhöhe (Rasterzellen)': 'Box height (grid cells)', 'Feld weiß hinterlegen': 'White background behind the number',
   'Falz-/Schnittmarken drucken': 'Print fold/cut marks',
+  // PocketMod
+  'PocketMod · A4 quer, 8 Seiten': 'PocketMod · A4 landscape, 8 pages', 'PocketMod': 'PocketMod', 'Rand (mm)': 'Margin (mm)', 'Seitenzahlen (Seite 2–7)': 'Page numbers (pages 2–7)',
+  'wie Standard-Muster': 'default pattern', 'Seite 1 (Cover)': 'Page 1 (cover)', 'Seite 4': 'Page 4', 'Seite 5': 'Page 5', 'Seite 6': 'Page 6', 'Seite 7': 'Page 7', 'Seite 8 (Rückseite)': 'Page 8 (back)',
   // Blätter, Bögen
   'Seite': 'Page', 'Blatt {n}': 'Sheet {n}', 'A4-Bogen {n}': 'A4 sheet {n}',
   'Cover · Entwurf (Rückseite links, Vorderseite rechts) · Papier': 'Cover · design (back left, front right) · paper',

@@ -9,6 +9,7 @@ The interface is available in English and German (selector at the top right; `?l
 - **A5 notebook on A4** – A4 landscape (A5 portrait) or A4 portrait (A5 landscape, bound at the top). Sheets are folded in the middle and nested, or folded one by one and stacked for glue binding. Page order is correct for duplex printing (short or long edge). Optional month overview, monthly check-in with brain dump, and a weekly planner.
 - **A6 notebook on A4** – A4 landscape, cut once, fold the A5 sheets (cut and stack, 8 pages per sheet). A6 landscape or portrait.
 - **Cover** – cover and inside pages for A6 or A5 booklets, colors by month, optional image.
+- **PocketMod** – one A4 sheet cut once and folded into an 8-page mini booklet; every page has its own pattern.
 - **Mood tracker** – A6 cards on A4 landscape, up to four per sheet, double-sided: mood levels to color in, influences (habits) and one column per day.
 - **Info** – printing and binding notes, colors by month.
 

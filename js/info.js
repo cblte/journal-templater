@@ -43,6 +43,13 @@ const DE = `
     <li>Am Falz heften oder nähen. Der Innenrand sollte etwas Platz für die Bindung lassen.</li>
   </ol>
 
+  <h2>PocketMod falten</h2>
+  <ol>
+    <li>Ein A4-Blatt, einseitig bedruckt. Alle Falzmarken am Rand vorfalten und wieder öffnen.</li>
+    <li>Entlang der gestrichelten Linie in der Mitte einschneiden, nur zwischen den beiden mittleren Spalten.</li>
+    <li>Das Blatt waagrecht in der Mitte falten, die Enden zur Mitte schieben, bis ein Kreuz entsteht, und zum Heftchen zusammenklappen. Seite 1 ist das Cover.</li>
+  </ol>
+
   <h2>Seitenzahlen</h2>
   <p>„Außen“ und „Innen“ beziehen sich auf den Falz und werden auf linken und rechten Seiten gespiegelt.
   Wer das Heft quer benutzt, dreht die Zahl um 90° oder 270°.</p>
@@ -81,6 +88,13 @@ const EN = `
     <li>Fold each printed sheet in half.</li>
     <li>Nest the sheets, sheet 1 on the outside. Or stack them and glue the spine if you chose “in a row”.</li>
     <li>Staple or sew along the fold. Leave some room in the inner margin for the binding.</li>
+  </ol>
+
+  <h2>Folding a PocketMod</h2>
+  <ol>
+    <li>Use one A4 sheet, printed on one side. Pre-fold along all fold marks at the edge and open it again.</li>
+    <li>Cut along the dashed line in the middle, only between the two middle columns.</li>
+    <li>Fold the sheet in half horizontally, push the ends toward the middle until they form a cross, and fold it flat into a booklet. Page 1 is the cover.</li>
   </ol>
 
   <h2>Page numbers</h2>

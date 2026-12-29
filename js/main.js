@@ -4,6 +4,7 @@ import { FONTS, KEY_NAMES, dragInfo, hasImage, setImage, clearImage, loadImage, 
 import { MONTHS } from './months.js';
 import { render as renderMood, size as sizeMood } from './mood.js';
 import { INFO } from './info.js';
+import { render as renderPocket, size as sizePocket } from './pocket.js';
 import { initZoom } from './zoom.js';
 import { LANG, t, tn, setLang, locale } from './i18n.js';
 
@@ -15,6 +16,7 @@ const LAYOUTS = [
   { id: 'a6', booklet: true, label: 'DIN A6 Notebook auf A4', render: renderA6, size: sizeA6, perSheet: psA6, mirrored: mirA6 },
   { id: 'cover', label: 'Cover', render: renderCover, size: sizeCover, pageCss: cssCover },
   { id: 'mood', label: 'Moodtracker', render: renderMood, size: sizeMood },
+  { id: 'pocket', booklet: true, label: 'PocketMod', render: renderPocket, size: sizePocket, perSheet: 8, total: 8, mirrored: () => false },
   { id: 'info', label: 'Info', info: true },
 ];
 
@@ -38,6 +40,7 @@ const DEFAULTS = {
   ciOn: false, mvGap: 5, mvType: 'auto', ciGap: 5, ciType: 'auto', bdDivider: false, ciHint1: 'Was hat mich beschäftigt? Wie war mein Stresslevel?', ciHint2: 'Schlaf, Bewegung, Zipperlein – was fällt auf?', ciHint3: 'Wie liefen meine Routinen und Beziehungen? Was war mir wichtig?', ciTitleHint: 'Was lief nicht gut? Was ändere ich?', ciHintSize: 2.6, ciHintFont: 'jost', ciTitleA: 'l', ciH1A: 'l', ciH2A: 'l', ciH3A: 'l', bdTitleA: 'l', bdH1A: 'l', bdH2A: 'l', ciTitleX: 0, ciTitleY: 1, ciH1X: 0, ciH1Y: 1, ciH2X: 0, ciH2Y: 1, ciH3X: 0, ciH3Y: 1, bdTitleX: 0, bdTitleY: 1, bdH1X: 0, bdH1Y: 1, bdH2X: 0, bdH2Y: 1, ciTitle: 'Monats-Fazit', ciH1: 'Kopf & Stimmung', ciH2: 'Körper & Energie', ciH3: 'Umfeld & Alltag', bdTitle: 'Brain Dump', bdH1: 'Arbeit', bdH2: 'Privat / Admin', ciFont: 'serif', ciSize: 5.5, ciTitleSize: 8, ciRuleW: 0.3,
   mvOn: false, mvMonth: new Date().getMonth(), mvYear: new Date().getFullYear(), mvWeekendBg: true, mvWeekend: '#f0f0f0', mvWeekendTone: 'soft', mvHabits: 5, mvHabitGrid: true, mvCal: false, mvRule: false, mvRuleTone: 'main', mvRuleColor: '#8c8c8c', mvRuleW: 0.3, mvCalPage: '2', mvText2: 'Highlights', mvDayLetter: true, mvTitleTone: 'main', mvTitleColor: '#3E5669', mvTextTone: 'default', mvTextColor: '#444444', mvMonthSize: 9, mvNumSize: 2.9, mvDaySize: 2.9, mvText2Size: 4.5, mvHead3Size: 9, mvText3Size: 3, mvCalSize: 2.75, mvPos2: false, mvPos3: false, mvText2Font: 'serif', mvHead3Font: 'serif', mvText3Font: 'jost', mvText2X: 0, mvText2Y: 0, mvHead3: '', mvText3: '', mvMonthX: 5, mvMonthY: 5, mvNumX: 0, mvHead3X: 0, mvHead3Y: 0, mvText3X: 0, mvText3Y: 0, mvMonthFont: 'serif', mvDayFont: 'jost', mvNumFont: 'jost',
   inOn: false, inLFont: 'auto', inRFont: 'auto', inFont: 'jost', inKeySet: 'bujo', inClear: true, inFlip: 'short', inKeyNames: KEY_NAMES.join('\n'), inLKey: false, inLKeySize: 3.2, inRKey: false, inRKeySize: 3.2,
+  pkMargin: 5, pkGap: 4, pkNum: true, pk1: 'blank', pk2: 'auto', pk3: 'auto', pk4: 'auto', pk5: 'auto', pk6: 'auto', pk7: 'auto', pk8: 'blank',
   inLHead: 'Notizen', inLHeadSize: 6, inLPattern: 'lines', inLGap: 7, inLRuler: 'outer', inLRulerInset: 0, inLRulerShift: 0, inLText: '', inLSize: 3.5, inLAlign: 'left', inLX: 12, inLY: 40,
   inRHead: '', inRHeadSize: 6, inRPattern: 'dots', inRGap: 5, inRRuler: 'none', inRRulerInset: 0, inRRulerShift: 0, inRText: '', inRSize: 3.5, inRAlign: 'left', inRX: 12, inRY: 40,
   bind: 'nest', flip: 'short', numBg: true, numPlace: 'grid', numDist: 6, numColor: '#c8c8c8', foldMarks: true, frame: false, frameLen: 1, guides: false, tints: false, snap: true, testPrint: false,
@@ -170,7 +173,7 @@ const FIELDS = [
     ['orient', 'Blatt', 'select', SEL({ landscape: 'A4 quer (A5 hoch)', portrait: 'A4 hoch (A5 quer)' }), 'a5'],
     ['a6', 'Seiten', 'select', SEL({ landscape: 'A6 quer', portrait: 'A6 hoch (90° gedreht)' }), 'a6'],
     ['bind', 'Heften', 'select', SEL({ nest: 'ineinander (Mitte heften)', row: 'in Reihe (Blätter einzeln falten, stapeln)' }), 'a5'],
-    ['sheets', 'A4-Blätter', 'number', { min: 1, max: 40, step: 1 }]]],
+    ['sheets', 'A4-Blätter', 'number', { min: 1, max: 40, step: 1 }, () => layout.id !== 'pocket']]],
   ['Monatsübersicht', [
     ['mvOn', 'Monatsübersicht (Seite 2 und 3)', 'checkbox', {}, 'a5'],
     ['mvType', 'Muster auf diesen Seiten', 'select', SEL({ auto: 'wie Heft', lines: 'Linien', grid: 'Kariert', cells: 'Kariert (U-Form)', dots: 'Punkte', blank: 'Blanko' }), (s) => s.mvOn && layout.id === 'a5'],
@@ -304,9 +307,22 @@ const FIELDS = [
     ['ciSize', 'Feld-Überschriften: Größe (mm, 0=auto)', 'number', { min: 0, step: 0.5 }, (s) => s.ciOn && layout.id === 'a5'],
     ['ciRuleW', 'Linie unter Überschrift: Stärke (mm)', 'number', { min: 0.05, step: 0.05 }, (s) => s.ciOn && layout.id === 'a5'],
   ]],
+  ['PocketMod', [
+    ['pkMargin', 'Rand (mm)', 'number', { min: 0, step: 0.5 }],
+    ['pkGap', 'Abstand (mm)', 'number', { min: 2, step: 0.5 }],
+    ['pkNum', 'Seitenzahlen (Seite 2–7)', 'checkbox'],
+    ['pk1', 'Seite 1 (Cover)', 'select', SEL({ auto: 'wie Standard-Muster', lines: 'Linien', grid: 'Kariert', cells: 'Kariert (U-Form)', dots: 'Punkte', blank: 'Blanko' })],
+    ['pk2', 'Seite 2', 'select', SEL({ auto: 'wie Standard-Muster', lines: 'Linien', grid: 'Kariert', cells: 'Kariert (U-Form)', dots: 'Punkte', blank: 'Blanko' })],
+    ['pk3', 'Seite 3', 'select', SEL({ auto: 'wie Standard-Muster', lines: 'Linien', grid: 'Kariert', cells: 'Kariert (U-Form)', dots: 'Punkte', blank: 'Blanko' })],
+    ['pk4', 'Seite 4', 'select', SEL({ auto: 'wie Standard-Muster', lines: 'Linien', grid: 'Kariert', cells: 'Kariert (U-Form)', dots: 'Punkte', blank: 'Blanko' })],
+    ['pk5', 'Seite 5', 'select', SEL({ auto: 'wie Standard-Muster', lines: 'Linien', grid: 'Kariert', cells: 'Kariert (U-Form)', dots: 'Punkte', blank: 'Blanko' })],
+    ['pk6', 'Seite 6', 'select', SEL({ auto: 'wie Standard-Muster', lines: 'Linien', grid: 'Kariert', cells: 'Kariert (U-Form)', dots: 'Punkte', blank: 'Blanko' })],
+    ['pk7', 'Seite 7', 'select', SEL({ auto: 'wie Standard-Muster', lines: 'Linien', grid: 'Kariert', cells: 'Kariert (U-Form)', dots: 'Punkte', blank: 'Blanko' })],
+    ['pk8', 'Seite 8 (Rückseite)', 'select', SEL({ auto: 'wie Standard-Muster', lines: 'Linien', grid: 'Kariert', cells: 'Kariert (U-Form)', dots: 'Punkte', blank: 'Blanko' })],
+  ]],
   ['Muster', [
     ['type', 'Muster', 'select', SEL({ lines: 'Linien', grid: 'Kariert', cells: 'Kariert (U-Form)', dots: 'Punkte', blank: 'Blanko' })],
-    ['gap', 'Abstand (mm)', 'number', { min: 2, step: 0.5 }],
+    ['gap', 'Abstand (mm)', 'number', { min: 2, step: 0.5 }, () => layout.id !== 'pocket'],
     ['cellFrac', 'U-Form: Strichhöhe (%)', 'number', { min: 30, max: 100, step: 5 }, (s) => s.type === 'cells'],
     ['color', 'Farbe', 'color'],
     ['width', 'Stärke (mm)', 'number', { min: 0.05, step: 0.05 }],
@@ -314,8 +330,8 @@ const FIELDS = [
     ['frameLen', 'Rahmen: Armlänge (Zellen)', 'number', { min: 0.5, step: 0.5 }, (s) => s.frame],
   ]],
   ['Ränder (mm)', [
-    ['mt', 'Oben', 'number', { min: 0 }], ['mb', 'Unten', 'number', { min: 0 }],
-    ['mi', ['Innen (Falz)', 'Links'], 'number', { min: 0 }], ['mo', ['Außen', 'Rechts'], 'number', { min: 0 }],
+    ['mt', 'Oben', 'number', { min: 0 }, () => layout.id !== 'pocket'], ['mb', 'Unten', 'number', { min: 0 }, () => layout.id !== 'pocket'],
+    ['mi', ['Innen (Falz)', 'Links'], 'number', { min: 0 }, () => layout.id !== 'pocket'], ['mo', ['Außen', 'Rechts'], 'number', { min: 0 }, () => layout.id !== 'pocket'],
   ]],
   ['Seitenzahl', [
     ['headRows', 'Kopfzone (Zeilen)', 'number', { min: 0, step: 1 }],
@@ -335,7 +351,7 @@ const FIELDS = [
   ['Marken', [
     ['foldMarks', 'Falz-/Schnittmarken drucken', 'checkbox'],
   ]],
-  ['Duplex', [['flip', 'Wenden über', 'select', SEL({ short: 'Kurze Kante', long: 'Lange Kante' })]]],
+  ['Duplex', [['flip', 'Wenden über', 'select', SEL({ short: 'Kurze Kante', long: 'Lange Kante' }), () => layout.id !== 'pocket']]],
 ];
 
 // Vorgabetexte in der gewählten Sprache
@@ -375,7 +391,7 @@ function summary() {
     const v = type === 'select' ? t(o.opts[set[key]]) : type === 'checkbox' ? (set[key] ? t('ja') : t('nein')) : gray !== null ? `${gray} (${set[key]})` : set[key];
     return `${name}: ${v}`;
   }).join(' · ')]).filter(([, text]) => text);
-  return [[t('Testdruck'), `${new Date().toLocaleDateString(locale)} · ${t(layout.label)} · ${tn('{n} Seiten', layout.perSheet * set.sheets)}`], ...lines.map(([h, x]) => [t(h), x])];
+  return [[t('Testdruck'), `${new Date().toLocaleDateString(locale)} · ${t(layout.label)} · ${tn('{n} Seiten', layout.total ?? layout.perSheet * set.sheets)}`], ...lines.map(([h, x]) => [t(h), x])];
 }
 
 function draw() {
@@ -384,7 +400,7 @@ function draw() {
   try { localStorage.setItem('jt-settings' + SK, JSON.stringify(set)); } catch {}
   $('panel').hidden = !!layout.info;
   $('print').hidden = !!layout.info;
-  $('testprint').hidden = !layout.booklet;
+  $('testprint').hidden = !layout.booklet || layout.id === 'pocket';
   $('testprint').firstChild.checked = set.testPrint;
   $('zoom').hidden = !layout.render;
   $('stage').innerHTML = layout.info ? INFO : layout.render
@@ -402,13 +418,14 @@ function draw() {
   }
   paintFg();
   zoom.apply();
-  $('info').textContent = layout.booklet ? tn('{n} Seiten', layout.perSheet * set.sheets) : '';
+  $('info').textContent = layout.booklet ? tn('{n} Seiten', layout.total ?? layout.perSheet * set.sheets) : '';
 }
 
 // Felder mit zwei Beschriftungen: [Textknoten, Innen/Außen-Variante, Links/Rechts-Variante]
 const dynLabels = [];
 const onlyFor = []; // alle Felder: [Element, Layout-ID oder Funktion(set) oder undefined, Cover-Feld?]
-const MOOD = new Set(['Moodtracker']); // Block nur für den Moodtracker-Reiter
+const MOOD = new Set(['Moodtracker', 'PocketMod']); // Blöcke nur für den jeweiligen Reiter (Layout-ID siehe OWNER)
+const OWNER = { Moodtracker: 'mood', PocketMod: 'pocket' };
 const COVER = new Set(['Papier & Farbe', 'Bild', 'Lesbarkeit', 'Titel', 'Untertitel', 'Freitext Vorderseite', 'Freitext Rückseite', 'Buchdaten', 'Signatur', 'Innenseite', 'Innen links (Vorderdeckel)', 'Innen rechts (Rückdeckel)', 'Cover-Marken']); // Blöcke nur für den Cover-Reiter
 
 function field([key, label, type, o = {}, only], cover) {
@@ -687,7 +704,7 @@ FIELDS.forEach(([title, fields]) => {
     try { localStorage.setItem('jt-open', JSON.stringify(openState)); } catch {}
   });
   const body = Object.assign(document.createElement('div'), { className: 'fields' });
-  body.append(...fields.map((d) => field(d, COVER.has(title) ? 'cover' : MOOD.has(title) ? 'mood' : '')));
+  body.append(...fields.map((d) => field(d, COVER.has(title) ? 'cover' : MOOD.has(title) ? OWNER[title] : '')));
   // Reset der Karte: setzt nur ihre Felder auf die Standardwerte
   const keys = fields.flatMap(([k, , type, o]) => type === 'xy' ? [k + 'X', k + 'Y', ...(o?.align ? [k + 'A'] : [])] : type === 'file' || type === 'action' ? [] : [k]);
   const reset = Object.assign(document.createElement('button'), { type: 'button', className: 'reset', textContent: '↺', title: t('Diese Karte auf die Standardwerte zurücksetzen') });
