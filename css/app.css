@@ -34,7 +34,7 @@ body {
 
 .brand { font-family: var(--serif); font-size: 18px; font-style: italic; }
 
-.layouts { display: flex; gap: 4px; height: 100%; }
+.layouts { display: flex; gap: 4px; height: 100%; margin-right: auto; } /* schiebt Testdruck, Drucken und Sprache nach rechts, auch wenn Testdruck fehlt */
 
 .layouts button {
   border: 0;
@@ -60,7 +60,7 @@ body {
 .placeholder { color: var(--muted); }
 
 .testprint[hidden] { display: none; }
-.testprint { margin-left: auto; display: flex; align-items: center; gap: 6px; cursor: pointer; }
+.testprint { display: flex; align-items: center; gap: 6px; cursor: pointer; }
 
 .topbar button#print {
   border: 0;
