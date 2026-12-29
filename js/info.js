@@ -19,6 +19,7 @@ const DE = `
   <h2>Über das Projekt</h2>
   <p>Der Journal Templater erzeugt Seiten für selbstgebundene Notizbücher und druckt sie maßstabsgetreu
   auf A4. Alles läuft im Browser, es wird nichts hochgeladen. Einstellungen merkt sich der Browser.</p>
+  <p>Quellcode und Lizenz (MIT): <a href="https://github.com/cblte/journal-templater" target="_blank" rel="noopener">github.com/cblte/journal-templater</a></p>
 
   <h2>Drucken</h2>
   <ol>
@@ -51,6 +52,7 @@ const EN = `
   <h2>About the project</h2>
   <p>Journal Templater creates pages for hand-bound notebooks and prints them to scale on A4.
   Everything runs in your browser, nothing is uploaded. Your browser remembers the settings.</p>
+  <p>Source code and license (MIT): <a href="https://github.com/cblte/journal-templater" target="_blank" rel="noopener">github.com/cblte/journal-templater</a></p>
 
   <h2>Printing</h2>
   <ol>
