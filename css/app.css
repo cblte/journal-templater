@@ -146,7 +146,7 @@ body {
 .chip { display: flex; justify-content: space-between; align-items: center; padding: 4px 8px; font: inherit; font-size: 12px; border: 1px solid #0002; border-radius: 4px; cursor: pointer; }
 .chip code { font-size: 11px; opacity: 0.85; }
 .panel input[type="checkbox"] { width: auto; }
-.guides-toggle { margin-left: auto; display: flex; align-items: center; gap: 6px; cursor: pointer; }
+.guides-toggle { margin-left: 12px; display: flex; align-items: center; gap: 6px; cursor: pointer; }
 .panel label[hidden], .panel details[hidden] { display: none; }
 
 button, input, select { color: inherit; }
